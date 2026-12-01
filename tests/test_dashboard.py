@@ -1,0 +1,33 @@
+"""Tests for the static dashboard builder and renderer."""
+
+import json
+
+from plpredict import dashboard, storage
+from tests.test_model import synthetic_league
+
+
+def test_build_and_render_dashboard(tmp_path):
+    df, _, _, _ = synthetic_league(n_seasons=2, seed=42, first_season=2023, truncate_last=100)
+    con = storage.connect(":memory:")
+    storage.upsert_matches(con, df)
+
+    data = dashboard.build_dashboard_data(
+        con,
+        season=2024,
+        n_sims=200,
+        include_backtest=False,
+    )
+    assert data["meta"]["season"] == 2024
+    assert data["meta"]["matches_played"] == 100
+    assert data["meta"]["fixtures_remaining"] == 280
+    assert len(data["standings"]) == 20
+    assert len(data["fixtures"]) == 280
+
+    out_dir = tmp_path / "docs"
+    index = dashboard.render_dashboard(data, out_dir=out_dir)
+    assert index.exists()
+    for fname in ("index.html", "styles.css", "app.js", "data.json"):
+        assert (out_dir / fname).exists()
+
+    loaded = json.loads((out_dir / "data.json").read_text(encoding="utf-8"))
+    assert loaded["meta"]["season_label"] == "2024/25"

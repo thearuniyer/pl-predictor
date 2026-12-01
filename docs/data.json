@@ -1,0 +1,2940 @@
+{
+  "meta": {
+    "season": 2026,
+    "season_label": "2026/27",
+    "generated_at": "2026-12-01 16:39 UTC",
+    "last_match_date": "2026-11-29",
+    "matches_played": 120,
+    "fixtures_remaining": 260,
+    "n_sims": 10000,
+    "home_adv": 0.189,
+    "rho": -0.058,
+    "half_life_days": 365.0
+  },
+  "standings": [
+    {
+      "team": "Arsenal",
+      "mp": 12,
+      "w": 9,
+      "d": 2,
+      "l": 1,
+      "gf": 19,
+      "ga": 9,
+      "gd": 10,
+      "pts": 29,
+      "attack": 0.557,
+      "defence": 0.612,
+      "rating": 1.169,
+      "exp_points": 82.4,
+      "exp_position": 1.29,
+      "p_title": 0.7784,
+      "p_top4": 0.9973,
+      "p_relegation": 0.0
+    },
+    {
+      "team": "Manchester City",
+      "mp": 12,
+      "w": 7,
+      "d": 2,
+      "l": 3,
+      "gf": 24,
+      "ga": 16,
+      "gd": 8,
+      "pts": 23,
+      "attack": 0.664,
+      "defence": 0.355,
+      "rating": 1.019,
+      "exp_points": 73.9,
+      "exp_position": 2.46,
+      "p_title": 0.1631,
+      "p_top4": 0.936,
+      "p_relegation": 0.0
+    },
+    {
+      "team": "Liverpool",
+      "mp": 12,
+      "w": 6,
+      "d": 4,
+      "l": 2,
+      "gf": 19,
+      "ga": 11,
+      "gd": 8,
+      "pts": 22,
+      "attack": 0.575,
+      "defence": 0.232,
+      "rating": 0.807,
+      "exp_points": 68.6,
+      "exp_position": 3.61,
+      "p_title": 0.0421,
+      "p_top4": 0.7791,
+      "p_relegation": 0.0
+    },
+    {
+      "team": "Brighton and Hove Albion",
+      "mp": 12,
+      "w": 7,
+      "d": 1,
+      "l": 4,
+      "gf": 26,
+      "ga": 10,
+      "gd": 16,
+      "pts": 22,
+      "attack": 0.428,
+      "defence": 0.188,
+      "rating": 0.616,
+      "exp_points": 63.8,
+      "exp_position": 4.94,
+      "p_title": 0.0106,
+      "p_top4": 0.5211,
+      "p_relegation": 0.0
+    },
+    {
+      "team": "Brentford",
+      "mp": 12,
+      "w": 5,
+      "d": 5,
+      "l": 2,
+      "gf": 24,
+      "ga": 11,
+      "gd": 13,
+      "pts": 20,
+      "attack": 0.448,
+      "defence": 0.125,
+      "rating": 0.573,
+      "exp_points": 60.4,
+      "exp_position": 6.2,
+      "p_title": 0.004,
+      "p_top4": 0.2868,
+      "p_relegation": 0.0002
+    },
+    {
+      "team": "AFC Bournemouth",
+      "mp": 12,
+      "w": 6,
+      "d": 3,
+      "l": 3,
+      "gf": 20,
+      "ga": 15,
+      "gd": 5,
+      "pts": 21,
+      "attack": 0.37,
+      "defence": 0.09,
+      "rating": 0.46,
+      "exp_points": 57.9,
+      "exp_position": 7.41,
+      "p_title": 0.0008,
+      "p_top4": 0.1548,
+      "p_relegation": 0.0007
+    },
+    {
+      "team": "Leeds United",
+      "mp": 12,
+      "w": 5,
+      "d": 5,
+      "l": 2,
+      "gf": 17,
+      "ga": 9,
+      "gd": 8,
+      "pts": 20,
+      "attack": 0.249,
+      "defence": 0.151,
+      "rating": 0.4,
+      "exp_points": 55.0,
+      "exp_position": 8.67,
+      "p_title": 0.0003,
+      "p_top4": 0.0796,
+      "p_relegation": 0.0014
+    },
+    {
+      "team": "Hull City",
+      "mp": 12,
+      "w": 4,
+      "d": 5,
+      "l": 3,
+      "gf": 16,
+      "ga": 13,
+      "gd": 3,
+      "pts": 17,
+      "attack": 0.22,
+      "defence": 0.324,
+      "rating": 0.543,
+      "exp_points": 54.9,
+      "exp_position": 8.74,
+      "p_title": 0.0003,
+      "p_top4": 0.078,
+      "p_relegation": 0.0018
+    },
+    {
+      "team": "Chelsea",
+      "mp": 12,
+      "w": 5,
+      "d": 1,
+      "l": 6,
+      "gf": 22,
+      "ga": 23,
+      "gd": -1,
+      "pts": 16,
+      "attack": 0.455,
+      "defence": 0.015,
+      "rating": 0.47,
+      "exp_points": 53.9,
+      "exp_position": 9.28,
+      "p_title": 0.0,
+      "p_top4": 0.0567,
+      "p_relegation": 0.0035
+    },
+    {
+      "team": "Newcastle United",
+      "mp": 12,
+      "w": 4,
+      "d": 4,
+      "l": 4,
+      "gf": 16,
+      "ga": 18,
+      "gd": -2,
+      "pts": 16,
+      "attack": 0.406,
+      "defence": 0.05,
+      "rating": 0.456,
+      "exp_points": 53.5,
+      "exp_position": 9.51,
+      "p_title": 0.0003,
+      "p_top4": 0.0467,
+      "p_relegation": 0.0044
+    },
+    {
+      "team": "Aston Villa",
+      "mp": 12,
+      "w": 3,
+      "d": 6,
+      "l": 3,
+      "gf": 16,
+      "ga": 19,
+      "gd": -3,
+      "pts": 15,
+      "attack": 0.374,
+      "defence": 0.071,
+      "rating": 0.445,
+      "exp_points": 52.3,
+      "exp_position": 10.07,
+      "p_title": 0.0,
+      "p_top4": 0.0367,
+      "p_relegation": 0.007
+    },
+    {
+      "team": "Tottenham Hotspur",
+      "mp": 12,
+      "w": 5,
+      "d": 3,
+      "l": 4,
+      "gf": 14,
+      "ga": 11,
+      "gd": 3,
+      "pts": 18,
+      "attack": 0.286,
+      "defence": 0.029,
+      "rating": 0.314,
+      "exp_points": 49.5,
+      "exp_position": 11.41,
+      "p_title": 0.0,
+      "p_top4": 0.0146,
+      "p_relegation": 0.0174
+    },
+    {
+      "team": "Everton",
+      "mp": 12,
+      "w": 4,
+      "d": 5,
+      "l": 3,
+      "gf": 13,
+      "ga": 15,
+      "gd": -2,
+      "pts": 17,
+      "attack": 0.079,
+      "defence": 0.161,
+      "rating": 0.24,
+      "exp_points": 48.2,
+      "exp_position": 12.14,
+      "p_title": 0.0001,
+      "p_top4": 0.0075,
+      "p_relegation": 0.0276
+    },
+    {
+      "team": "Nottingham Forest",
+      "mp": 12,
+      "w": 3,
+      "d": 3,
+      "l": 6,
+      "gf": 12,
+      "ga": 17,
+      "gd": -5,
+      "pts": 12,
+      "attack": 0.198,
+      "defence": 0.097,
+      "rating": 0.295,
+      "exp_points": 45.0,
+      "exp_position": 13.58,
+      "p_title": 0.0,
+      "p_top4": 0.0032,
+      "p_relegation": 0.08
+    },
+    {
+      "team": "Manchester United",
+      "mp": 12,
+      "w": 1,
+      "d": 5,
+      "l": 6,
+      "gf": 14,
+      "ga": 27,
+      "gd": -13,
+      "pts": 8,
+      "attack": 0.364,
+      "defence": -0.022,
+      "rating": 0.342,
+      "exp_points": 42.6,
+      "exp_position": 14.72,
+      "p_title": 0.0,
+      "p_top4": 0.0009,
+      "p_relegation": 0.1584
+    },
+    {
+      "team": "Fulham",
+      "mp": 12,
+      "w": 2,
+      "d": 5,
+      "l": 5,
+      "gf": 12,
+      "ga": 15,
+      "gd": -3,
+      "pts": 11,
+      "attack": 0.154,
+      "defence": 0.113,
+      "rating": 0.267,
+      "exp_points": 42.6,
+      "exp_position": 14.59,
+      "p_title": 0.0,
+      "p_top4": 0.001,
+      "p_relegation": 0.1378
+    },
+    {
+      "team": "Sunderland",
+      "mp": 12,
+      "w": 2,
+      "d": 3,
+      "l": 7,
+      "gf": 8,
+      "ga": 19,
+      "gd": -11,
+      "pts": 9,
+      "attack": -0.069,
+      "defence": 0.11,
+      "rating": 0.041,
+      "exp_points": 36.5,
+      "exp_position": 17.1,
+      "p_title": 0.0,
+      "p_top4": 0.0,
+      "p_relegation": 0.4801
+    },
+    {
+      "team": "Crystal Palace",
+      "mp": 12,
+      "w": 2,
+      "d": 1,
+      "l": 9,
+      "gf": 14,
+      "ga": 30,
+      "gd": -16,
+      "pts": 7,
+      "attack": 0.156,
+      "defence": -0.079,
+      "rating": 0.077,
+      "exp_points": 34.3,
+      "exp_position": 17.85,
+      "p_title": 0.0,
+      "p_top4": 0.0,
+      "p_relegation": 0.6428
+    },
+    {
+      "team": "Coventry",
+      "mp": 12,
+      "w": 4,
+      "d": 0,
+      "l": 8,
+      "gf": 13,
+      "ga": 24,
+      "gd": -11,
+      "pts": 12,
+      "attack": 0.145,
+      "defence": -0.295,
+      "rating": -0.15,
+      "exp_points": 34.0,
+      "exp_position": 18.05,
+      "p_title": 0.0,
+      "p_top4": 0.0,
+      "p_relegation": 0.6832
+    },
+    {
+      "team": "Ipswich Town",
+      "mp": 12,
+      "w": 3,
+      "d": 3,
+      "l": 6,
+      "gf": 17,
+      "ga": 24,
+      "gd": -7,
+      "pts": 12,
+      "attack": 0.144,
+      "defence": -0.332,
+      "rating": -0.188,
+      "exp_points": 32.8,
+      "exp_position": 18.38,
+      "p_title": 0.0,
+      "p_top4": 0.0,
+      "p_relegation": 0.7537
+    }
+  ],
+  "fixtures": [
+    {
+      "home": "AFC Bournemouth",
+      "away": "Arsenal",
+      "xg_home": 0.95,
+      "xg_away": 1.59,
+      "p_home": 0.2175,
+      "p_draw": 0.2646,
+      "p_away": 0.5179
+    },
+    {
+      "home": "AFC Bournemouth",
+      "away": "Aston Villa",
+      "xg_home": 1.63,
+      "xg_away": 1.33,
+      "p_home": 0.4387,
+      "p_draw": 0.255,
+      "p_away": 0.3062
+    },
+    {
+      "home": "AFC Bournemouth",
+      "away": "Brighton and Hove Albion",
+      "xg_home": 1.45,
+      "xg_away": 1.4,
+      "p_home": 0.3789,
+      "p_draw": 0.2637,
+      "p_away": 0.3574
+    },
+    {
+      "home": "AFC Bournemouth",
+      "away": "Chelsea",
+      "xg_home": 1.72,
+      "xg_away": 1.44,
+      "p_home": 0.4378,
+      "p_draw": 0.2455,
+      "p_away": 0.3166
+    },
+    {
+      "home": "AFC Bournemouth",
+      "away": "Coventry",
+      "xg_home": 2.35,
+      "xg_away": 1.06,
+      "p_home": 0.6567,
+      "p_draw": 0.1927,
+      "p_away": 0.1506
+    },
+    {
+      "home": "AFC Bournemouth",
+      "away": "Crystal Palace",
+      "xg_home": 1.89,
+      "xg_away": 1.07,
+      "p_home": 0.5601,
+      "p_draw": 0.235,
+      "p_away": 0.2049
+    },
+    {
+      "home": "AFC Bournemouth",
+      "away": "Fulham",
+      "xg_home": 1.56,
+      "xg_away": 1.07,
+      "p_home": 0.4812,
+      "p_draw": 0.2668,
+      "p_away": 0.2521
+    },
+    {
+      "home": "AFC Bournemouth",
+      "away": "Hull City",
+      "xg_home": 1.27,
+      "xg_away": 1.14,
+      "p_home": 0.3854,
+      "p_draw": 0.2907,
+      "p_away": 0.3239
+    },
+    {
+      "home": "AFC Bournemouth",
+      "away": "Ipswich Town",
+      "xg_home": 2.44,
+      "xg_away": 1.06,
+      "p_home": 0.673,
+      "p_draw": 0.185,
+      "p_away": 0.142
+    },
+    {
+      "home": "AFC Bournemouth",
+      "away": "Manchester City",
+      "xg_home": 1.23,
+      "xg_away": 1.78,
+      "p_home": 0.2577,
+      "p_draw": 0.2456,
+      "p_away": 0.4967
+    },
+    {
+      "home": "AFC Bournemouth",
+      "away": "Manchester United",
+      "xg_home": 1.79,
+      "xg_away": 1.31,
+      "p_home": 0.4796,
+      "p_draw": 0.2437,
+      "p_away": 0.2767
+    },
+    {
+      "home": "AFC Bournemouth",
+      "away": "Newcastle United",
+      "xg_home": 1.66,
+      "xg_away": 1.37,
+      "p_home": 0.4381,
+      "p_draw": 0.2513,
+      "p_away": 0.3105
+    },
+    {
+      "home": "AFC Bournemouth",
+      "away": "Tottenham Hotspur",
+      "xg_home": 1.7,
+      "xg_away": 1.22,
+      "p_home": 0.4806,
+      "p_draw": 0.2521,
+      "p_away": 0.2673
+    },
+    {
+      "home": "Arsenal",
+      "away": "AFC Bournemouth",
+      "xg_home": 1.93,
+      "xg_away": 0.79,
+      "p_home": 0.6371,
+      "p_draw": 0.2236,
+      "p_away": 0.1394
+    },
+    {
+      "home": "Arsenal",
+      "away": "Aston Villa",
+      "xg_home": 1.96,
+      "xg_away": 0.79,
+      "p_home": 0.644,
+      "p_draw": 0.2196,
+      "p_away": 0.1364
+    },
+    {
+      "home": "Arsenal",
+      "away": "Brentford",
+      "xg_home": 1.86,
+      "xg_away": 0.85,
+      "p_home": 0.6062,
+      "p_draw": 0.2336,
+      "p_away": 0.1602
+    },
+    {
+      "home": "Arsenal",
+      "away": "Brighton and Hove Albion",
+      "xg_home": 1.75,
+      "xg_away": 0.83,
+      "p_home": 0.5847,
+      "p_draw": 0.246,
+      "p_away": 0.1693
+    },
+    {
+      "home": "Arsenal",
+      "away": "Crystal Palace",
+      "xg_home": 2.28,
+      "xg_away": 0.63,
+      "p_home": 0.7427,
+      "p_draw": 0.175,
+      "p_away": 0.0824
+    },
+    {
+      "home": "Arsenal",
+      "away": "Fulham",
+      "xg_home": 1.88,
+      "xg_away": 0.63,
+      "p_home": 0.6674,
+      "p_draw": 0.221,
+      "p_away": 0.1116
+    },
+    {
+      "home": "Arsenal",
+      "away": "Ipswich Town",
+      "xg_home": 2.94,
+      "xg_away": 0.63,
+      "p_home": 0.8352,
+      "p_draw": 0.116,
+      "p_away": 0.0488
+    },
+    {
+      "home": "Arsenal",
+      "away": "Liverpool",
+      "xg_home": 1.67,
+      "xg_away": 0.96,
+      "p_home": 0.5331,
+      "p_draw": 0.2564,
+      "p_away": 0.2105
+    },
+    {
+      "home": "Arsenal",
+      "away": "Manchester United",
+      "xg_home": 2.15,
+      "xg_away": 0.78,
+      "p_home": 0.6844,
+      "p_draw": 0.1982,
+      "p_away": 0.1174
+    },
+    {
+      "home": "Arsenal",
+      "away": "Newcastle United",
+      "xg_home": 2.01,
+      "xg_away": 0.81,
+      "p_home": 0.6465,
+      "p_draw": 0.216,
+      "p_away": 0.1375
+    },
+    {
+      "home": "Arsenal",
+      "away": "Nottingham Forest",
+      "xg_home": 1.91,
+      "xg_away": 0.66,
+      "p_home": 0.6661,
+      "p_draw": 0.219,
+      "p_away": 0.1149
+    },
+    {
+      "home": "Arsenal",
+      "away": "Sunderland",
+      "xg_home": 1.89,
+      "xg_away": 0.51,
+      "p_home": 0.7026,
+      "p_draw": 0.2117,
+      "p_away": 0.0857
+    },
+    {
+      "home": "Arsenal",
+      "away": "Tottenham Hotspur",
+      "xg_home": 2.05,
+      "xg_away": 0.72,
+      "p_home": 0.6783,
+      "p_draw": 0.2064,
+      "p_away": 0.1153
+    },
+    {
+      "home": "Aston Villa",
+      "away": "AFC Bournemouth",
+      "xg_home": 1.6,
+      "xg_away": 1.35,
+      "p_home": 0.4286,
+      "p_draw": 0.2561,
+      "p_away": 0.3153
+    },
+    {
+      "home": "Aston Villa",
+      "away": "Brighton and Hove Albion",
+      "xg_home": 1.46,
+      "xg_away": 1.43,
+      "p_home": 0.375,
+      "p_draw": 0.262,
+      "p_away": 0.363
+    },
+    {
+      "home": "Aston Villa",
+      "away": "Chelsea",
+      "xg_home": 1.73,
+      "xg_away": 1.47,
+      "p_home": 0.4338,
+      "p_draw": 0.2443,
+      "p_away": 0.3219
+    },
+    {
+      "home": "Aston Villa",
+      "away": "Coventry",
+      "xg_home": 2.36,
+      "xg_away": 1.08,
+      "p_home": 0.6539,
+      "p_draw": 0.1927,
+      "p_away": 0.1534
+    },
+    {
+      "home": "Aston Villa",
+      "away": "Crystal Palace",
+      "xg_home": 1.9,
+      "xg_away": 1.09,
+      "p_home": 0.557,
+      "p_draw": 0.2346,
+      "p_away": 0.2084
+    },
+    {
+      "home": "Aston Villa",
+      "away": "Everton",
+      "xg_home": 1.49,
+      "xg_away": 1.01,
+      "p_home": 0.4777,
+      "p_draw": 0.2745,
+      "p_away": 0.2478
+    },
+    {
+      "home": "Aston Villa",
+      "away": "Hull City",
+      "xg_home": 1.27,
+      "xg_away": 1.16,
+      "p_home": 0.382,
+      "p_draw": 0.2891,
+      "p_away": 0.3289
+    },
+    {
+      "home": "Aston Villa",
+      "away": "Ipswich Town",
+      "xg_home": 2.45,
+      "xg_away": 1.08,
+      "p_home": 0.6703,
+      "p_draw": 0.185,
+      "p_away": 0.1447
+    },
+    {
+      "home": "Aston Villa",
+      "away": "Leeds United",
+      "xg_home": 1.51,
+      "xg_away": 1.19,
+      "p_home": 0.4382,
+      "p_draw": 0.2682,
+      "p_away": 0.2936
+    },
+    {
+      "home": "Aston Villa",
+      "away": "Liverpool",
+      "xg_home": 1.39,
+      "xg_away": 1.66,
+      "p_home": 0.317,
+      "p_draw": 0.2513,
+      "p_away": 0.4317
+    },
+    {
+      "home": "Aston Villa",
+      "away": "Manchester United",
+      "xg_home": 1.79,
+      "xg_away": 1.34,
+      "p_home": 0.4758,
+      "p_draw": 0.2428,
+      "p_away": 0.2813
+    },
+    {
+      "home": "Aston Villa",
+      "away": "Newcastle United",
+      "xg_home": 1.67,
+      "xg_away": 1.4,
+      "p_home": 0.4342,
+      "p_draw": 0.2502,
+      "p_away": 0.3156
+    },
+    {
+      "home": "Aston Villa",
+      "away": "Tottenham Hotspur",
+      "xg_home": 1.71,
+      "xg_away": 1.24,
+      "p_home": 0.4771,
+      "p_draw": 0.2512,
+      "p_away": 0.2717
+    },
+    {
+      "home": "Brentford",
+      "away": "AFC Bournemouth",
+      "xg_home": 1.73,
+      "xg_away": 1.28,
+      "p_home": 0.4739,
+      "p_draw": 0.2488,
+      "p_away": 0.2772
+    },
+    {
+      "home": "Brentford",
+      "away": "Arsenal",
+      "xg_home": 1.03,
+      "xg_away": 1.54,
+      "p_home": 0.2454,
+      "p_draw": 0.2697,
+      "p_away": 0.4849
+    },
+    {
+      "home": "Brentford",
+      "away": "Aston Villa",
+      "xg_home": 1.76,
+      "xg_away": 1.28,
+      "p_home": 0.4806,
+      "p_draw": 0.2462,
+      "p_away": 0.2732
+    },
+    {
+      "home": "Brentford",
+      "away": "Brighton and Hove Albion",
+      "xg_home": 1.57,
+      "xg_away": 1.35,
+      "p_home": 0.4183,
+      "p_draw": 0.2585,
+      "p_away": 0.3232
+    },
+    {
+      "home": "Brentford",
+      "away": "Coventry",
+      "xg_home": 2.54,
+      "xg_away": 1.02,
+      "p_home": 0.6986,
+      "p_draw": 0.1746,
+      "p_away": 0.1269
+    },
+    {
+      "home": "Brentford",
+      "away": "Crystal Palace",
+      "xg_home": 2.05,
+      "xg_away": 1.03,
+      "p_home": 0.6025,
+      "p_draw": 0.2196,
+      "p_away": 0.1779
+    },
+    {
+      "home": "Brentford",
+      "away": "Fulham",
+      "xg_home": 1.69,
+      "xg_away": 1.03,
+      "p_home": 0.5217,
+      "p_draw": 0.2546,
+      "p_away": 0.2237
+    },
+    {
+      "home": "Brentford",
+      "away": "Hull City",
+      "xg_home": 1.37,
+      "xg_away": 1.1,
+      "p_home": 0.4224,
+      "p_draw": 0.2839,
+      "p_away": 0.2937
+    },
+    {
+      "home": "Brentford",
+      "away": "Ipswich Town",
+      "xg_home": 2.64,
+      "xg_away": 1.02,
+      "p_home": 0.7145,
+      "p_draw": 0.1666,
+      "p_away": 0.1189
+    },
+    {
+      "home": "Brentford",
+      "away": "Leeds United",
+      "xg_home": 1.63,
+      "xg_away": 1.13,
+      "p_home": 0.4819,
+      "p_draw": 0.2597,
+      "p_away": 0.2584
+    },
+    {
+      "home": "Brentford",
+      "away": "Manchester City",
+      "xg_home": 1.33,
+      "xg_away": 1.71,
+      "p_home": 0.2911,
+      "p_draw": 0.2489,
+      "p_away": 0.46
+    },
+    {
+      "home": "Brentford",
+      "away": "Manchester United",
+      "xg_home": 1.93,
+      "xg_away": 1.27,
+      "p_home": 0.523,
+      "p_draw": 0.2328,
+      "p_away": 0.2443
+    },
+    {
+      "home": "Brentford",
+      "away": "Newcastle United",
+      "xg_home": 1.8,
+      "xg_away": 1.32,
+      "p_home": 0.4805,
+      "p_draw": 0.2427,
+      "p_away": 0.2768
+    },
+    {
+      "home": "Brighton and Hove Albion",
+      "away": "AFC Bournemouth",
+      "xg_home": 1.69,
+      "xg_away": 1.2,
+      "p_home": 0.4828,
+      "p_draw": 0.2528,
+      "p_away": 0.2643
+    },
+    {
+      "home": "Brighton and Hove Albion",
+      "away": "Chelsea",
+      "xg_home": 1.83,
+      "xg_away": 1.31,
+      "p_home": 0.4905,
+      "p_draw": 0.241,
+      "p_away": 0.2686
+    },
+    {
+      "home": "Brighton and Hove Albion",
+      "away": "Coventry",
+      "xg_home": 2.49,
+      "xg_away": 0.96,
+      "p_home": 0.7034,
+      "p_draw": 0.1758,
+      "p_away": 0.1208
+    },
+    {
+      "home": "Brighton and Hove Albion",
+      "away": "Everton",
+      "xg_home": 1.58,
+      "xg_away": 0.9,
+      "p_home": 0.5265,
+      "p_draw": 0.2666,
+      "p_away": 0.207
+    },
+    {
+      "home": "Brighton and Hove Albion",
+      "away": "Fulham",
+      "xg_home": 1.65,
+      "xg_away": 0.97,
+      "p_home": 0.5285,
+      "p_draw": 0.2581,
+      "p_away": 0.2134
+    },
+    {
+      "home": "Brighton and Hove Albion",
+      "away": "Hull City",
+      "xg_home": 1.34,
+      "xg_away": 1.03,
+      "p_home": 0.4302,
+      "p_draw": 0.2893,
+      "p_away": 0.2806
+    },
+    {
+      "home": "Brighton and Hove Albion",
+      "away": "Ipswich Town",
+      "xg_home": 2.58,
+      "xg_away": 0.96,
+      "p_home": 0.7191,
+      "p_draw": 0.1677,
+      "p_away": 0.1132
+    },
+    {
+      "home": "Brighton and Hove Albion",
+      "away": "Liverpool",
+      "xg_home": 1.47,
+      "xg_away": 1.47,
+      "p_home": 0.3696,
+      "p_draw": 0.2589,
+      "p_away": 0.3715
+    },
+    {
+      "home": "Brighton and Hove Albion",
+      "away": "Manchester City",
+      "xg_home": 1.3,
+      "xg_away": 1.61,
+      "p_home": 0.3022,
+      "p_draw": 0.2572,
+      "p_away": 0.4406
+    },
+    {
+      "home": "Brighton and Hove Albion",
+      "away": "Manchester United",
+      "xg_home": 1.89,
+      "xg_away": 1.19,
+      "p_home": 0.5315,
+      "p_draw": 0.2359,
+      "p_away": 0.2326
+    },
+    {
+      "home": "Brighton and Hove Albion",
+      "away": "Nottingham Forest",
+      "xg_home": 1.68,
+      "xg_away": 1.01,
+      "p_home": 0.5242,
+      "p_draw": 0.2555,
+      "p_away": 0.2203
+    },
+    {
+      "home": "Brighton and Hove Albion",
+      "away": "Sunderland",
+      "xg_home": 1.66,
+      "xg_away": 0.77,
+      "p_home": 0.5788,
+      "p_draw": 0.2552,
+      "p_away": 0.166
+    },
+    {
+      "home": "Brighton and Hove Albion",
+      "away": "Tottenham Hotspur",
+      "xg_home": 1.8,
+      "xg_away": 1.1,
+      "p_home": 0.5308,
+      "p_draw": 0.2439,
+      "p_away": 0.2253
+    },
+    {
+      "home": "Chelsea",
+      "away": "Arsenal",
+      "xg_home": 1.03,
+      "xg_away": 1.72,
+      "p_home": 0.2202,
+      "p_draw": 0.2516,
+      "p_away": 0.5282
+    },
+    {
+      "home": "Chelsea",
+      "away": "Aston Villa",
+      "xg_home": 1.77,
+      "xg_away": 1.43,
+      "p_home": 0.4511,
+      "p_draw": 0.2425,
+      "p_away": 0.3063
+    },
+    {
+      "home": "Chelsea",
+      "away": "Brentford",
+      "xg_home": 1.68,
+      "xg_away": 1.54,
+      "p_home": 0.4068,
+      "p_draw": 0.2448,
+      "p_away": 0.3484
+    },
+    {
+      "home": "Chelsea",
+      "away": "Coventry",
+      "xg_home": 2.56,
+      "xg_away": 1.14,
+      "p_home": 0.6759,
+      "p_draw": 0.1787,
+      "p_away": 0.1455
+    },
+    {
+      "home": "Chelsea",
+      "away": "Crystal Palace",
+      "xg_home": 2.06,
+      "xg_away": 1.15,
+      "p_home": 0.5774,
+      "p_draw": 0.221,
+      "p_away": 0.2015
+    },
+    {
+      "home": "Chelsea",
+      "away": "Everton",
+      "xg_home": 1.62,
+      "xg_away": 1.07,
+      "p_home": 0.4959,
+      "p_draw": 0.2611,
+      "p_away": 0.243
+    },
+    {
+      "home": "Chelsea",
+      "away": "Fulham",
+      "xg_home": 1.7,
+      "xg_away": 1.15,
+      "p_home": 0.4961,
+      "p_draw": 0.2529,
+      "p_away": 0.251
+    },
+    {
+      "home": "Chelsea",
+      "away": "Ipswich Town",
+      "xg_home": 2.65,
+      "xg_away": 1.14,
+      "p_home": 0.6924,
+      "p_draw": 0.171,
+      "p_away": 0.1366
+    },
+    {
+      "home": "Chelsea",
+      "away": "Liverpool",
+      "xg_home": 1.51,
+      "xg_away": 1.75,
+      "p_home": 0.3279,
+      "p_draw": 0.2418,
+      "p_away": 0.4303
+    },
+    {
+      "home": "Chelsea",
+      "away": "Manchester City",
+      "xg_home": 1.33,
+      "xg_away": 1.91,
+      "p_home": 0.2615,
+      "p_draw": 0.234,
+      "p_away": 0.5046
+    },
+    {
+      "home": "Chelsea",
+      "away": "Newcastle United",
+      "xg_home": 1.81,
+      "xg_away": 1.48,
+      "p_home": 0.4504,
+      "p_draw": 0.239,
+      "p_away": 0.3106
+    },
+    {
+      "home": "Chelsea",
+      "away": "Nottingham Forest",
+      "xg_home": 1.73,
+      "xg_away": 1.2,
+      "p_home": 0.4907,
+      "p_draw": 0.2501,
+      "p_away": 0.2593
+    },
+    {
+      "home": "Chelsea",
+      "away": "Sunderland",
+      "xg_home": 1.7,
+      "xg_away": 0.92,
+      "p_home": 0.5523,
+      "p_draw": 0.2524,
+      "p_away": 0.1953
+    },
+    {
+      "home": "Coventry",
+      "away": "AFC Bournemouth",
+      "xg_home": 1.28,
+      "xg_away": 1.95,
+      "p_home": 0.2441,
+      "p_draw": 0.2318,
+      "p_away": 0.5241
+    },
+    {
+      "home": "Coventry",
+      "away": "Arsenal",
+      "xg_home": 0.76,
+      "xg_away": 2.34,
+      "p_home": 0.0985,
+      "p_draw": 0.1774,
+      "p_away": 0.7241
+    },
+    {
+      "home": "Coventry",
+      "away": "Aston Villa",
+      "xg_home": 1.3,
+      "xg_away": 1.95,
+      "p_home": 0.2483,
+      "p_draw": 0.2312,
+      "p_away": 0.5205
+    },
+    {
+      "home": "Coventry",
+      "away": "Brentford",
+      "xg_home": 1.23,
+      "xg_away": 2.1,
+      "p_home": 0.213,
+      "p_draw": 0.2187,
+      "p_away": 0.5683
+    },
+    {
+      "home": "Coventry",
+      "away": "Chelsea",
+      "xg_home": 1.38,
+      "xg_away": 2.12,
+      "p_home": 0.2414,
+      "p_draw": 0.219,
+      "p_away": 0.5397
+    },
+    {
+      "home": "Coventry",
+      "away": "Everton",
+      "xg_home": 1.19,
+      "xg_away": 1.45,
+      "p_home": 0.3022,
+      "p_draw": 0.273,
+      "p_away": 0.4248
+    },
+    {
+      "home": "Coventry",
+      "away": "Ipswich Town",
+      "xg_home": 1.95,
+      "xg_away": 1.55,
+      "p_home": 0.466,
+      "p_draw": 0.2293,
+      "p_away": 0.3047
+    },
+    {
+      "home": "Coventry",
+      "away": "Leeds United",
+      "xg_home": 1.2,
+      "xg_away": 1.72,
+      "p_home": 0.2599,
+      "p_draw": 0.2503,
+      "p_away": 0.4898
+    },
+    {
+      "home": "Coventry",
+      "away": "Liverpool",
+      "xg_home": 1.11,
+      "xg_away": 2.39,
+      "p_home": 0.1561,
+      "p_draw": 0.1913,
+      "p_away": 0.6526
+    },
+    {
+      "home": "Coventry",
+      "away": "Manchester City",
+      "xg_home": 0.98,
+      "xg_away": 2.61,
+      "p_home": 0.1146,
+      "p_draw": 0.1665,
+      "p_away": 0.7189
+    },
+    {
+      "home": "Coventry",
+      "away": "Manchester United",
+      "xg_home": 1.43,
+      "xg_away": 1.93,
+      "p_home": 0.2794,
+      "p_draw": 0.2319,
+      "p_away": 0.4887
+    },
+    {
+      "home": "Coventry",
+      "away": "Nottingham Forest",
+      "xg_home": 1.27,
+      "xg_away": 1.64,
+      "p_home": 0.2898,
+      "p_draw": 0.2561,
+      "p_away": 0.4541
+    },
+    {
+      "home": "Coventry",
+      "away": "Tottenham Hotspur",
+      "xg_home": 1.36,
+      "xg_away": 1.79,
+      "p_home": 0.2865,
+      "p_draw": 0.243,
+      "p_away": 0.4705
+    },
+    {
+      "home": "Crystal Palace",
+      "away": "AFC Bournemouth",
+      "xg_home": 1.29,
+      "xg_away": 1.57,
+      "p_home": 0.3077,
+      "p_draw": 0.2607,
+      "p_away": 0.4316
+    },
+    {
+      "home": "Crystal Palace",
+      "away": "Arsenal",
+      "xg_home": 0.77,
+      "xg_away": 1.89,
+      "p_home": 0.1391,
+      "p_draw": 0.2272,
+      "p_away": 0.6338
+    },
+    {
+      "home": "Crystal Palace",
+      "away": "Aston Villa",
+      "xg_home": 1.31,
+      "xg_away": 1.57,
+      "p_home": 0.3127,
+      "p_draw": 0.2594,
+      "p_away": 0.4279
+    },
+    {
+      "home": "Crystal Palace",
+      "away": "Brentford",
+      "xg_home": 1.25,
+      "xg_away": 1.69,
+      "p_home": 0.2752,
+      "p_draw": 0.2521,
+      "p_away": 0.4727
+    },
+    {
+      "home": "Crystal Palace",
+      "away": "Brighton and Hove Albion",
+      "xg_home": 1.17,
+      "xg_away": 1.66,
+      "p_home": 0.2624,
+      "p_draw": 0.2562,
+      "p_away": 0.4814
+    },
+    {
+      "home": "Crystal Palace",
+      "away": "Chelsea",
+      "xg_home": 1.39,
+      "xg_away": 1.71,
+      "p_home": 0.3081,
+      "p_draw": 0.248,
+      "p_away": 0.4439
+    },
+    {
+      "home": "Crystal Palace",
+      "away": "Coventry",
+      "xg_home": 1.9,
+      "xg_away": 1.25,
+      "p_home": 0.5189,
+      "p_draw": 0.2357,
+      "p_away": 0.2454
+    },
+    {
+      "home": "Crystal Palace",
+      "away": "Everton",
+      "xg_home": 1.2,
+      "xg_away": 1.17,
+      "p_home": 0.3608,
+      "p_draw": 0.2937,
+      "p_away": 0.3456
+    },
+    {
+      "home": "Crystal Palace",
+      "away": "Fulham",
+      "xg_home": 1.26,
+      "xg_away": 1.26,
+      "p_home": 0.358,
+      "p_draw": 0.2834,
+      "p_away": 0.3585
+    },
+    {
+      "home": "Crystal Palace",
+      "away": "Leeds United",
+      "xg_home": 1.21,
+      "xg_away": 1.39,
+      "p_home": 0.3207,
+      "p_draw": 0.2771,
+      "p_away": 0.4022
+    },
+    {
+      "home": "Crystal Palace",
+      "away": "Manchester United",
+      "xg_home": 1.44,
+      "xg_away": 1.56,
+      "p_home": 0.3471,
+      "p_draw": 0.2556,
+      "p_away": 0.3973
+    },
+    {
+      "home": "Crystal Palace",
+      "away": "Sunderland",
+      "xg_home": 1.26,
+      "xg_away": 1.01,
+      "p_home": 0.414,
+      "p_draw": 0.2978,
+      "p_away": 0.2882
+    },
+    {
+      "home": "Crystal Palace",
+      "away": "Tottenham Hotspur",
+      "xg_home": 1.37,
+      "xg_away": 1.44,
+      "p_home": 0.3517,
+      "p_draw": 0.2658,
+      "p_away": 0.3825
+    },
+    {
+      "home": "Everton",
+      "away": "AFC Bournemouth",
+      "xg_home": 1.19,
+      "xg_away": 1.23,
+      "p_home": 0.3459,
+      "p_draw": 0.2898,
+      "p_away": 0.3643
+    },
+    {
+      "home": "Everton",
+      "away": "Arsenal",
+      "xg_home": 0.71,
+      "xg_away": 1.49,
+      "p_home": 0.1711,
+      "p_draw": 0.2771,
+      "p_away": 0.5518
+    },
+    {
+      "home": "Everton",
+      "away": "Aston Villa",
+      "xg_home": 1.22,
+      "xg_away": 1.24,
+      "p_home": 0.3511,
+      "p_draw": 0.288,
+      "p_away": 0.3609
+    },
+    {
+      "home": "Everton",
+      "away": "Brentford",
+      "xg_home": 1.15,
+      "xg_away": 1.33,
+      "p_home": 0.3149,
+      "p_draw": 0.2844,
+      "p_away": 0.4007
+    },
+    {
+      "home": "Everton",
+      "away": "Brighton and Hove Albion",
+      "xg_home": 1.08,
+      "xg_away": 1.31,
+      "p_home": 0.3009,
+      "p_draw": 0.2902,
+      "p_away": 0.4089
+    },
+    {
+      "home": "Everton",
+      "away": "Fulham",
+      "xg_home": 1.17,
+      "xg_away": 0.99,
+      "p_home": 0.3899,
+      "p_draw": 0.3085,
+      "p_away": 0.3015
+    },
+    {
+      "home": "Everton",
+      "away": "Hull City",
+      "xg_home": 0.95,
+      "xg_away": 1.06,
+      "p_home": 0.3085,
+      "p_draw": 0.3228,
+      "p_away": 0.3687
+    },
+    {
+      "home": "Everton",
+      "away": "Leeds United",
+      "xg_home": 1.12,
+      "xg_away": 1.09,
+      "p_home": 0.3552,
+      "p_draw": 0.3055,
+      "p_away": 0.3393
+    },
+    {
+      "home": "Everton",
+      "away": "Manchester City",
+      "xg_home": 0.92,
+      "xg_away": 1.65,
+      "p_home": 0.2012,
+      "p_draw": 0.2579,
+      "p_away": 0.5409
+    },
+    {
+      "home": "Everton",
+      "away": "Newcastle United",
+      "xg_home": 1.24,
+      "xg_away": 1.28,
+      "p_home": 0.3502,
+      "p_draw": 0.2835,
+      "p_away": 0.3663
+    },
+    {
+      "home": "Everton",
+      "away": "Nottingham Forest",
+      "xg_home": 1.19,
+      "xg_away": 1.04,
+      "p_home": 0.3851,
+      "p_draw": 0.3039,
+      "p_away": 0.311
+    },
+    {
+      "home": "Everton",
+      "away": "Sunderland",
+      "xg_home": 1.17,
+      "xg_away": 0.79,
+      "p_home": 0.4389,
+      "p_draw": 0.3192,
+      "p_away": 0.2419
+    },
+    {
+      "home": "Everton",
+      "away": "Tottenham Hotspur",
+      "xg_home": 1.27,
+      "xg_away": 1.13,
+      "p_home": 0.3879,
+      "p_draw": 0.2907,
+      "p_away": 0.3214
+    },
+    {
+      "home": "Fulham",
+      "away": "Arsenal",
+      "xg_home": 0.76,
+      "xg_away": 1.56,
+      "p_home": 0.176,
+      "p_draw": 0.268,
+      "p_away": 0.556
+    },
+    {
+      "home": "Fulham",
+      "away": "Aston Villa",
+      "xg_home": 1.31,
+      "xg_away": 1.3,
+      "p_home": 0.3643,
+      "p_draw": 0.2778,
+      "p_away": 0.3579
+    },
+    {
+      "home": "Fulham",
+      "away": "Brentford",
+      "xg_home": 1.24,
+      "xg_away": 1.4,
+      "p_home": 0.3264,
+      "p_draw": 0.275,
+      "p_away": 0.3986
+    },
+    {
+      "home": "Fulham",
+      "away": "Brighton and Hove Albion",
+      "xg_home": 1.17,
+      "xg_away": 1.37,
+      "p_home": 0.3118,
+      "p_draw": 0.2807,
+      "p_away": 0.4075
+    },
+    {
+      "home": "Fulham",
+      "away": "Coventry",
+      "xg_home": 1.89,
+      "xg_away": 1.03,
+      "p_home": 0.5685,
+      "p_draw": 0.2345,
+      "p_away": 0.197
+    },
+    {
+      "home": "Fulham",
+      "away": "Everton",
+      "xg_home": 1.2,
+      "xg_away": 0.97,
+      "p_home": 0.4055,
+      "p_draw": 0.3068,
+      "p_away": 0.2877
+    },
+    {
+      "home": "Fulham",
+      "away": "Ipswich Town",
+      "xg_home": 1.96,
+      "xg_away": 1.03,
+      "p_home": 0.5845,
+      "p_draw": 0.2276,
+      "p_away": 0.1879
+    },
+    {
+      "home": "Fulham",
+      "away": "Leeds United",
+      "xg_home": 1.21,
+      "xg_away": 1.15,
+      "p_home": 0.3687,
+      "p_draw": 0.2946,
+      "p_away": 0.3367
+    },
+    {
+      "home": "Fulham",
+      "away": "Liverpool",
+      "xg_home": 1.12,
+      "xg_away": 1.59,
+      "p_home": 0.2608,
+      "p_draw": 0.2634,
+      "p_away": 0.4757
+    },
+    {
+      "home": "Fulham",
+      "away": "Manchester City",
+      "xg_home": 0.99,
+      "xg_away": 1.74,
+      "p_home": 0.2073,
+      "p_draw": 0.2497,
+      "p_away": 0.5429
+    },
+    {
+      "home": "Fulham",
+      "away": "Nottingham Forest",
+      "xg_home": 1.28,
+      "xg_away": 1.09,
+      "p_home": 0.3999,
+      "p_draw": 0.2925,
+      "p_away": 0.3076
+    },
+    {
+      "home": "Fulham",
+      "away": "Sunderland",
+      "xg_home": 1.26,
+      "xg_away": 0.83,
+      "p_home": 0.4562,
+      "p_draw": 0.3057,
+      "p_away": 0.2381
+    },
+    {
+      "home": "Fulham",
+      "away": "Tottenham Hotspur",
+      "xg_home": 1.37,
+      "xg_away": 1.19,
+      "p_home": 0.4026,
+      "p_draw": 0.2798,
+      "p_away": 0.3176
+    },
+    {
+      "home": "Hull City",
+      "away": "AFC Bournemouth",
+      "xg_home": 1.38,
+      "xg_away": 1.05,
+      "p_home": 0.4362,
+      "p_draw": 0.2853,
+      "p_away": 0.2785
+    },
+    {
+      "home": "Hull City",
+      "away": "Arsenal",
+      "xg_home": 0.82,
+      "xg_away": 1.26,
+      "p_home": 0.2329,
+      "p_draw": 0.3062,
+      "p_away": 0.4609
+    },
+    {
+      "home": "Hull City",
+      "away": "Chelsea",
+      "xg_home": 1.48,
+      "xg_away": 1.14,
+      "p_home": 0.4435,
+      "p_draw": 0.2722,
+      "p_away": 0.2843
+    },
+    {
+      "home": "Hull City",
+      "away": "Coventry",
+      "xg_home": 2.02,
+      "xg_away": 0.84,
+      "p_home": 0.6443,
+      "p_draw": 0.2152,
+      "p_away": 0.1405
+    },
+    {
+      "home": "Hull City",
+      "away": "Crystal Palace",
+      "xg_home": 1.63,
+      "xg_away": 0.85,
+      "p_home": 0.5524,
+      "p_draw": 0.2603,
+      "p_away": 0.1873
+    },
+    {
+      "home": "Hull City",
+      "away": "Fulham",
+      "xg_home": 1.34,
+      "xg_away": 0.84,
+      "p_home": 0.4773,
+      "p_draw": 0.295,
+      "p_away": 0.2277
+    },
+    {
+      "home": "Hull City",
+      "away": "Leeds United",
+      "xg_home": 1.29,
+      "xg_away": 0.93,
+      "p_home": 0.442,
+      "p_draw": 0.2983,
+      "p_away": 0.2597
+    },
+    {
+      "home": "Hull City",
+      "away": "Liverpool",
+      "xg_home": 1.19,
+      "xg_away": 1.29,
+      "p_home": 0.3348,
+      "p_draw": 0.2859,
+      "p_away": 0.3793
+    },
+    {
+      "home": "Hull City",
+      "away": "Manchester City",
+      "xg_home": 1.06,
+      "xg_away": 1.41,
+      "p_home": 0.2752,
+      "p_draw": 0.282,
+      "p_away": 0.4427
+    },
+    {
+      "home": "Hull City",
+      "away": "Newcastle United",
+      "xg_home": 1.43,
+      "xg_away": 1.09,
+      "p_home": 0.4426,
+      "p_draw": 0.2786,
+      "p_away": 0.2789
+    },
+    {
+      "home": "Hull City",
+      "away": "Nottingham Forest",
+      "xg_home": 1.37,
+      "xg_away": 0.88,
+      "p_home": 0.4735,
+      "p_draw": 0.2916,
+      "p_away": 0.2349
+    },
+    {
+      "home": "Hull City",
+      "away": "Sunderland",
+      "xg_home": 1.35,
+      "xg_away": 0.68,
+      "p_home": 0.5231,
+      "p_draw": 0.2968,
+      "p_away": 0.1801
+    },
+    {
+      "home": "Hull City",
+      "away": "Tottenham Hotspur",
+      "xg_home": 1.46,
+      "xg_away": 0.96,
+      "p_home": 0.48,
+      "p_draw": 0.2788,
+      "p_away": 0.2413
+    },
+    {
+      "home": "Ipswich Town",
+      "away": "Arsenal",
+      "xg_home": 0.76,
+      "xg_away": 2.43,
+      "p_home": 0.0923,
+      "p_draw": 0.1688,
+      "p_away": 0.7389
+    },
+    {
+      "home": "Ipswich Town",
+      "away": "Brentford",
+      "xg_home": 1.23,
+      "xg_away": 2.18,
+      "p_home": 0.2029,
+      "p_draw": 0.2122,
+      "p_away": 0.585
+    },
+    {
+      "home": "Ipswich Town",
+      "away": "Brighton and Hove Albion",
+      "xg_home": 1.16,
+      "xg_away": 2.14,
+      "p_home": 0.193,
+      "p_draw": 0.2144,
+      "p_away": 0.5926
+    },
+    {
+      "home": "Ipswich Town",
+      "away": "Chelsea",
+      "xg_home": 1.37,
+      "xg_away": 2.2,
+      "p_home": 0.2303,
+      "p_draw": 0.2131,
+      "p_away": 0.5566
+    },
+    {
+      "home": "Ipswich Town",
+      "away": "Coventry",
+      "xg_home": 1.87,
+      "xg_away": 1.61,
+      "p_home": 0.4378,
+      "p_draw": 0.2322,
+      "p_away": 0.33
+    },
+    {
+      "home": "Ipswich Town",
+      "away": "Crystal Palace",
+      "xg_home": 1.51,
+      "xg_away": 1.63,
+      "p_home": 0.35,
+      "p_draw": 0.2488,
+      "p_away": 0.4012
+    },
+    {
+      "home": "Ipswich Town",
+      "away": "Everton",
+      "xg_home": 1.19,
+      "xg_away": 1.51,
+      "p_home": 0.2922,
+      "p_draw": 0.2686,
+      "p_away": 0.4392
+    },
+    {
+      "home": "Ipswich Town",
+      "away": "Hull City",
+      "xg_home": 1.01,
+      "xg_away": 1.74,
+      "p_home": 0.2124,
+      "p_draw": 0.2498,
+      "p_away": 0.5378
+    },
+    {
+      "home": "Ipswich Town",
+      "away": "Leeds United",
+      "xg_home": 1.2,
+      "xg_away": 1.79,
+      "p_home": 0.2497,
+      "p_draw": 0.2449,
+      "p_away": 0.5054
+    },
+    {
+      "home": "Ipswich Town",
+      "away": "Manchester City",
+      "xg_home": 0.98,
+      "xg_away": 2.71,
+      "p_home": 0.1071,
+      "p_draw": 0.1584,
+      "p_away": 0.7345
+    },
+    {
+      "home": "Ipswich Town",
+      "away": "Manchester United",
+      "xg_home": 1.43,
+      "xg_away": 2.01,
+      "p_home": 0.268,
+      "p_draw": 0.2269,
+      "p_away": 0.505
+    },
+    {
+      "home": "Ipswich Town",
+      "away": "Newcastle United",
+      "xg_home": 1.33,
+      "xg_away": 2.09,
+      "p_home": 0.2346,
+      "p_draw": 0.2206,
+      "p_away": 0.5448
+    },
+    {
+      "home": "Ipswich Town",
+      "away": "Tottenham Hotspur",
+      "xg_home": 1.36,
+      "xg_away": 1.85,
+      "p_home": 0.2755,
+      "p_draw": 0.2382,
+      "p_away": 0.4863
+    },
+    {
+      "home": "Leeds United",
+      "away": "AFC Bournemouth",
+      "xg_home": 1.42,
+      "xg_away": 1.25,
+      "p_home": 0.403,
+      "p_draw": 0.2735,
+      "p_away": 0.3235
+    },
+    {
+      "home": "Leeds United",
+      "away": "Arsenal",
+      "xg_home": 0.84,
+      "xg_away": 1.5,
+      "p_home": 0.2034,
+      "p_draw": 0.2757,
+      "p_away": 0.5208
+    },
+    {
+      "home": "Leeds United",
+      "away": "Aston Villa",
+      "xg_home": 1.44,
+      "xg_away": 1.25,
+      "p_home": 0.4089,
+      "p_draw": 0.2713,
+      "p_away": 0.3198
+    },
+    {
+      "home": "Leeds United",
+      "away": "Brighton and Hove Albion",
+      "xg_home": 1.28,
+      "xg_away": 1.32,
+      "p_home": 0.3528,
+      "p_draw": 0.2782,
+      "p_away": 0.369
+    },
+    {
+      "home": "Leeds United",
+      "away": "Chelsea",
+      "xg_home": 1.53,
+      "xg_away": 1.36,
+      "p_home": 0.4079,
+      "p_draw": 0.2611,
+      "p_away": 0.331
+    },
+    {
+      "home": "Leeds United",
+      "away": "Everton",
+      "xg_home": 1.32,
+      "xg_away": 0.93,
+      "p_home": 0.4487,
+      "p_draw": 0.2954,
+      "p_away": 0.256
+    },
+    {
+      "home": "Leeds United",
+      "away": "Fulham",
+      "xg_home": 1.38,
+      "xg_away": 1.0,
+      "p_home": 0.4491,
+      "p_draw": 0.286,
+      "p_away": 0.2649
+    },
+    {
+      "home": "Leeds United",
+      "away": "Hull City",
+      "xg_home": 1.12,
+      "xg_away": 1.07,
+      "p_home": 0.3589,
+      "p_draw": 0.3073,
+      "p_away": 0.3338
+    },
+    {
+      "home": "Leeds United",
+      "away": "Ipswich Town",
+      "xg_home": 2.16,
+      "xg_away": 0.99,
+      "p_home": 0.6347,
+      "p_draw": 0.2075,
+      "p_away": 0.1578
+    },
+    {
+      "home": "Leeds United",
+      "away": "Liverpool",
+      "xg_home": 1.23,
+      "xg_away": 1.53,
+      "p_home": 0.299,
+      "p_draw": 0.2656,
+      "p_away": 0.4355
+    },
+    {
+      "home": "Leeds United",
+      "away": "Manchester City",
+      "xg_home": 1.09,
+      "xg_away": 1.67,
+      "p_home": 0.2403,
+      "p_draw": 0.2561,
+      "p_away": 0.5036
+    },
+    {
+      "home": "Leeds United",
+      "away": "Nottingham Forest",
+      "xg_home": 1.41,
+      "xg_away": 1.05,
+      "p_home": 0.4443,
+      "p_draw": 0.2823,
+      "p_away": 0.2733
+    },
+    {
+      "home": "Leeds United",
+      "away": "Sunderland",
+      "xg_home": 1.39,
+      "xg_away": 0.8,
+      "p_home": 0.5002,
+      "p_draw": 0.2902,
+      "p_away": 0.2096
+    },
+    {
+      "home": "Liverpool",
+      "away": "AFC Bournemouth",
+      "xg_home": 1.96,
+      "xg_away": 1.15,
+      "p_home": 0.5572,
+      "p_draw": 0.2295,
+      "p_away": 0.2133
+    },
+    {
+      "home": "Liverpool",
+      "away": "Aston Villa",
+      "xg_home": 2.0,
+      "xg_away": 1.15,
+      "p_home": 0.5643,
+      "p_draw": 0.2263,
+      "p_away": 0.2094
+    },
+    {
+      "home": "Liverpool",
+      "away": "Brentford",
+      "xg_home": 1.89,
+      "xg_away": 1.24,
+      "p_home": 0.5207,
+      "p_draw": 0.2358,
+      "p_away": 0.2434
+    },
+    {
+      "home": "Liverpool",
+      "away": "Chelsea",
+      "xg_home": 2.12,
+      "xg_away": 1.25,
+      "p_home": 0.5672,
+      "p_draw": 0.2178,
+      "p_away": 0.2149
+    },
+    {
+      "home": "Liverpool",
+      "away": "Coventry",
+      "xg_home": 2.89,
+      "xg_away": 0.92,
+      "p_home": 0.7725,
+      "p_draw": 0.1409,
+      "p_away": 0.0866
+    },
+    {
+      "home": "Liverpool",
+      "away": "Crystal Palace",
+      "xg_home": 2.32,
+      "xg_away": 0.93,
+      "p_home": 0.6815,
+      "p_draw": 0.1891,
+      "p_away": 0.1294
+    },
+    {
+      "home": "Liverpool",
+      "away": "Everton",
+      "xg_home": 1.83,
+      "xg_away": 0.86,
+      "p_home": 0.5969,
+      "p_draw": 0.2373,
+      "p_away": 0.1657
+    },
+    {
+      "home": "Liverpool",
+      "away": "Hull City",
+      "xg_home": 1.55,
+      "xg_away": 0.99,
+      "p_home": 0.4978,
+      "p_draw": 0.2687,
+      "p_away": 0.2335
+    },
+    {
+      "home": "Liverpool",
+      "away": "Ipswich Town",
+      "xg_home": 2.99,
+      "xg_away": 0.92,
+      "p_home": 0.787,
+      "p_draw": 0.1328,
+      "p_away": 0.0802
+    },
+    {
+      "home": "Liverpool",
+      "away": "Leeds United",
+      "xg_home": 1.85,
+      "xg_away": 1.02,
+      "p_home": 0.5619,
+      "p_draw": 0.2388,
+      "p_away": 0.1994
+    },
+    {
+      "home": "Liverpool",
+      "away": "Newcastle United",
+      "xg_home": 2.04,
+      "xg_away": 1.19,
+      "p_home": 0.5652,
+      "p_draw": 0.2231,
+      "p_away": 0.2118
+    },
+    {
+      "home": "Liverpool",
+      "away": "Sunderland",
+      "xg_home": 1.92,
+      "xg_away": 0.74,
+      "p_home": 0.6479,
+      "p_draw": 0.2218,
+      "p_away": 0.1302
+    },
+    {
+      "home": "Liverpool",
+      "away": "Tottenham Hotspur",
+      "xg_home": 2.09,
+      "xg_away": 1.06,
+      "p_home": 0.6053,
+      "p_draw": 0.2164,
+      "p_away": 0.1782
+    },
+    {
+      "home": "Manchester City",
+      "away": "Arsenal",
+      "xg_home": 1.27,
+      "xg_away": 1.22,
+      "p_home": 0.3693,
+      "p_draw": 0.285,
+      "p_away": 0.3457
+    },
+    {
+      "home": "Manchester City",
+      "away": "Aston Villa",
+      "xg_home": 2.19,
+      "xg_away": 1.02,
+      "p_home": 0.6339,
+      "p_draw": 0.206,
+      "p_away": 0.1601
+    },
+    {
+      "home": "Manchester City",
+      "away": "Brentford",
+      "xg_home": 2.07,
+      "xg_away": 1.1,
+      "p_home": 0.5922,
+      "p_draw": 0.2189,
+      "p_away": 0.1889
+    },
+    {
+      "home": "Manchester City",
+      "away": "Chelsea",
+      "xg_home": 2.31,
+      "xg_away": 1.1,
+      "p_home": 0.639,
+      "p_draw": 0.1977,
+      "p_away": 0.1633
+    },
+    {
+      "home": "Manchester City",
+      "away": "Crystal Palace",
+      "xg_home": 2.54,
+      "xg_away": 0.82,
+      "p_home": 0.7423,
+      "p_draw": 0.163,
+      "p_away": 0.0947
+    },
+    {
+      "home": "Manchester City",
+      "away": "Everton",
+      "xg_home": 2.0,
+      "xg_away": 0.76,
+      "p_home": 0.659,
+      "p_draw": 0.2141,
+      "p_away": 0.127
+    },
+    {
+      "home": "Manchester City",
+      "away": "Hull City",
+      "xg_home": 1.7,
+      "xg_away": 0.87,
+      "p_home": 0.5625,
+      "p_draw": 0.2525,
+      "p_away": 0.1851
+    },
+    {
+      "home": "Manchester City",
+      "away": "Leeds United",
+      "xg_home": 2.02,
+      "xg_away": 0.9,
+      "p_home": 0.6282,
+      "p_draw": 0.2181,
+      "p_away": 0.1537
+    },
+    {
+      "home": "Manchester City",
+      "away": "Liverpool",
+      "xg_home": 1.86,
+      "xg_away": 1.25,
+      "p_home": 0.5119,
+      "p_draw": 0.2385,
+      "p_away": 0.2495
+    },
+    {
+      "home": "Manchester City",
+      "away": "Manchester United",
+      "xg_home": 2.4,
+      "xg_away": 1.01,
+      "p_home": 0.6765,
+      "p_draw": 0.1862,
+      "p_away": 0.1373
+    },
+    {
+      "home": "Manchester City",
+      "away": "Newcastle United",
+      "xg_home": 2.23,
+      "xg_away": 1.05,
+      "p_home": 0.6356,
+      "p_draw": 0.2029,
+      "p_away": 0.1615
+    },
+    {
+      "home": "Manchester City",
+      "away": "Nottingham Forest",
+      "xg_home": 2.13,
+      "xg_away": 0.85,
+      "p_home": 0.6616,
+      "p_draw": 0.2047,
+      "p_away": 0.1337
+    },
+    {
+      "home": "Manchester City",
+      "away": "Tottenham Hotspur",
+      "xg_home": 2.28,
+      "xg_away": 0.93,
+      "p_home": 0.6721,
+      "p_draw": 0.1935,
+      "p_away": 0.1344
+    },
+    {
+      "home": "Manchester United",
+      "away": "Arsenal",
+      "xg_home": 0.94,
+      "xg_away": 1.78,
+      "p_home": 0.1905,
+      "p_draw": 0.2442,
+      "p_away": 0.5653
+    },
+    {
+      "home": "Manchester United",
+      "away": "Brighton and Hove Albion",
+      "xg_home": 1.44,
+      "xg_away": 1.57,
+      "p_home": 0.3446,
+      "p_draw": 0.2551,
+      "p_away": 0.4004
+    },
+    {
+      "home": "Manchester United",
+      "away": "Chelsea",
+      "xg_home": 1.71,
+      "xg_away": 1.61,
+      "p_home": 0.4011,
+      "p_draw": 0.2406,
+      "p_away": 0.3583
+    },
+    {
+      "home": "Manchester United",
+      "away": "Coventry",
+      "xg_home": 2.33,
+      "xg_away": 1.18,
+      "p_home": 0.6262,
+      "p_draw": 0.1984,
+      "p_away": 0.1755
+    },
+    {
+      "home": "Manchester United",
+      "away": "Crystal Palace",
+      "xg_home": 1.88,
+      "xg_away": 1.19,
+      "p_home": 0.5282,
+      "p_draw": 0.237,
+      "p_away": 0.2348
+    },
+    {
+      "home": "Manchester United",
+      "away": "Everton",
+      "xg_home": 1.48,
+      "xg_away": 1.11,
+      "p_home": 0.4506,
+      "p_draw": 0.2736,
+      "p_away": 0.2759
+    },
+    {
+      "home": "Manchester United",
+      "away": "Fulham",
+      "xg_home": 1.55,
+      "xg_away": 1.19,
+      "p_home": 0.4497,
+      "p_draw": 0.2648,
+      "p_away": 0.2855
+    },
+    {
+      "home": "Manchester United",
+      "away": "Hull City",
+      "xg_home": 1.26,
+      "xg_away": 1.27,
+      "p_home": 0.3549,
+      "p_draw": 0.2829,
+      "p_away": 0.3623
+    },
+    {
+      "home": "Manchester United",
+      "away": "Leeds United",
+      "xg_home": 1.49,
+      "xg_away": 1.31,
+      "p_home": 0.409,
+      "p_draw": 0.2651,
+      "p_away": 0.3259
+    },
+    {
+      "home": "Manchester United",
+      "away": "Liverpool",
+      "xg_home": 1.38,
+      "xg_away": 1.82,
+      "p_home": 0.2866,
+      "p_draw": 0.2406,
+      "p_away": 0.4728
+    },
+    {
+      "home": "Manchester United",
+      "away": "Newcastle United",
+      "xg_home": 1.65,
+      "xg_away": 1.53,
+      "p_home": 0.4025,
+      "p_draw": 0.2465,
+      "p_away": 0.351
+    },
+    {
+      "home": "Manchester United",
+      "away": "Nottingham Forest",
+      "xg_home": 1.58,
+      "xg_away": 1.25,
+      "p_home": 0.4438,
+      "p_draw": 0.2614,
+      "p_away": 0.2948
+    },
+    {
+      "home": "Manchester United",
+      "away": "Sunderland",
+      "xg_home": 1.56,
+      "xg_away": 0.95,
+      "p_home": 0.5068,
+      "p_draw": 0.2687,
+      "p_away": 0.2245
+    },
+    {
+      "home": "Newcastle United",
+      "away": "Brentford",
+      "xg_home": 1.6,
+      "xg_away": 1.49,
+      "p_home": 0.3982,
+      "p_draw": 0.2512,
+      "p_away": 0.3506
+    },
+    {
+      "home": "Newcastle United",
+      "away": "Brighton and Hove Albion",
+      "xg_home": 1.5,
+      "xg_away": 1.46,
+      "p_home": 0.3805,
+      "p_draw": 0.2579,
+      "p_away": 0.3616
+    },
+    {
+      "home": "Newcastle United",
+      "away": "Chelsea",
+      "xg_home": 1.79,
+      "xg_away": 1.5,
+      "p_home": 0.4403,
+      "p_draw": 0.2401,
+      "p_away": 0.3196
+    },
+    {
+      "home": "Newcastle United",
+      "away": "Coventry",
+      "xg_home": 2.44,
+      "xg_away": 1.1,
+      "p_home": 0.6627,
+      "p_draw": 0.1871,
+      "p_away": 0.1502
+    },
+    {
+      "home": "Newcastle United",
+      "away": "Crystal Palace",
+      "xg_home": 1.96,
+      "xg_away": 1.11,
+      "p_home": 0.5652,
+      "p_draw": 0.2292,
+      "p_away": 0.2056
+    },
+    {
+      "home": "Newcastle United",
+      "away": "Fulham",
+      "xg_home": 1.62,
+      "xg_away": 1.11,
+      "p_home": 0.4852,
+      "p_draw": 0.2607,
+      "p_away": 0.254
+    },
+    {
+      "home": "Newcastle United",
+      "away": "Ipswich Town",
+      "xg_home": 2.53,
+      "xg_away": 1.1,
+      "p_home": 0.6792,
+      "p_draw": 0.1794,
+      "p_away": 0.1414
+    },
+    {
+      "home": "Newcastle United",
+      "away": "Leeds United",
+      "xg_home": 1.56,
+      "xg_away": 1.22,
+      "p_home": 0.4448,
+      "p_draw": 0.2635,
+      "p_away": 0.2917
+    },
+    {
+      "home": "Newcastle United",
+      "away": "Manchester City",
+      "xg_home": 1.27,
+      "xg_away": 1.85,
+      "p_home": 0.2569,
+      "p_draw": 0.2394,
+      "p_away": 0.5036
+    },
+    {
+      "home": "Newcastle United",
+      "away": "Manchester United",
+      "xg_home": 1.85,
+      "xg_away": 1.37,
+      "p_home": 0.483,
+      "p_draw": 0.2382,
+      "p_away": 0.2788
+    },
+    {
+      "home": "Newcastle United",
+      "away": "Nottingham Forest",
+      "xg_home": 1.64,
+      "xg_away": 1.16,
+      "p_home": 0.48,
+      "p_draw": 0.2577,
+      "p_away": 0.2623
+    },
+    {
+      "home": "Newcastle United",
+      "away": "Sunderland",
+      "xg_home": 1.62,
+      "xg_away": 0.89,
+      "p_home": 0.5402,
+      "p_draw": 0.2613,
+      "p_away": 0.1985
+    },
+    {
+      "home": "Newcastle United",
+      "away": "Tottenham Hotspur",
+      "xg_home": 1.76,
+      "xg_away": 1.27,
+      "p_home": 0.4843,
+      "p_draw": 0.2464,
+      "p_away": 0.2693
+    },
+    {
+      "home": "Nottingham Forest",
+      "away": "AFC Bournemouth",
+      "xg_home": 1.35,
+      "xg_away": 1.31,
+      "p_home": 0.3701,
+      "p_draw": 0.2748,
+      "p_away": 0.3551
+    },
+    {
+      "home": "Nottingham Forest",
+      "away": "Aston Villa",
+      "xg_home": 1.37,
+      "xg_away": 1.32,
+      "p_home": 0.3757,
+      "p_draw": 0.2729,
+      "p_away": 0.3514
+    },
+    {
+      "home": "Nottingham Forest",
+      "away": "Brentford",
+      "xg_home": 1.3,
+      "xg_away": 1.42,
+      "p_home": 0.3368,
+      "p_draw": 0.2707,
+      "p_away": 0.3925
+    },
+    {
+      "home": "Nottingham Forest",
+      "away": "Brighton and Hove Albion",
+      "xg_home": 1.22,
+      "xg_away": 1.39,
+      "p_home": 0.3217,
+      "p_draw": 0.2765,
+      "p_away": 0.4017
+    },
+    {
+      "home": "Nottingham Forest",
+      "away": "Crystal Palace",
+      "xg_home": 1.59,
+      "xg_away": 1.06,
+      "p_home": 0.4904,
+      "p_draw": 0.2639,
+      "p_away": 0.2457
+    },
+    {
+      "home": "Nottingham Forest",
+      "away": "Everton",
+      "xg_home": 1.25,
+      "xg_away": 0.98,
+      "p_home": 0.4176,
+      "p_draw": 0.3004,
+      "p_away": 0.282
+    },
+    {
+      "home": "Nottingham Forest",
+      "away": "Fulham",
+      "xg_home": 1.31,
+      "xg_away": 1.06,
+      "p_home": 0.4172,
+      "p_draw": 0.2906,
+      "p_away": 0.2922
+    },
+    {
+      "home": "Nottingham Forest",
+      "away": "Hull City",
+      "xg_home": 1.07,
+      "xg_away": 1.13,
+      "p_home": 0.3301,
+      "p_draw": 0.307,
+      "p_away": 0.3628
+    },
+    {
+      "home": "Nottingham Forest",
+      "away": "Ipswich Town",
+      "xg_home": 2.05,
+      "xg_away": 1.05,
+      "p_home": 0.5997,
+      "p_draw": 0.2195,
+      "p_away": 0.1808
+    },
+    {
+      "home": "Nottingham Forest",
+      "away": "Liverpool",
+      "xg_home": 1.17,
+      "xg_away": 1.61,
+      "p_home": 0.2693,
+      "p_draw": 0.2603,
+      "p_away": 0.4704
+    },
+    {
+      "home": "Nottingham Forest",
+      "away": "Manchester United",
+      "xg_home": 1.5,
+      "xg_away": 1.3,
+      "p_home": 0.4128,
+      "p_draw": 0.2646,
+      "p_away": 0.3226
+    },
+    {
+      "home": "Nottingham Forest",
+      "away": "Newcastle United",
+      "xg_home": 1.4,
+      "xg_away": 1.36,
+      "p_home": 0.3747,
+      "p_draw": 0.2687,
+      "p_away": 0.3566
+    },
+    {
+      "home": "Nottingham Forest",
+      "away": "Sunderland",
+      "xg_home": 1.32,
+      "xg_away": 0.85,
+      "p_home": 0.4693,
+      "p_draw": 0.2981,
+      "p_away": 0.2326
+    },
+    {
+      "home": "Sunderland",
+      "away": "AFC Bournemouth",
+      "xg_home": 1.03,
+      "xg_away": 1.3,
+      "p_home": 0.288,
+      "p_draw": 0.2936,
+      "p_away": 0.4184
+    },
+    {
+      "home": "Sunderland",
+      "away": "Aston Villa",
+      "xg_home": 1.05,
+      "xg_away": 1.3,
+      "p_home": 0.2925,
+      "p_draw": 0.2922,
+      "p_away": 0.4153
+    },
+    {
+      "home": "Sunderland",
+      "away": "Brentford",
+      "xg_home": 0.99,
+      "xg_away": 1.4,
+      "p_home": 0.2597,
+      "p_draw": 0.2844,
+      "p_away": 0.4559
+    },
+    {
+      "home": "Sunderland",
+      "away": "Coventry",
+      "xg_home": 1.51,
+      "xg_away": 1.04,
+      "p_home": 0.4761,
+      "p_draw": 0.2719,
+      "p_away": 0.2519
+    },
+    {
+      "home": "Sunderland",
+      "away": "Crystal Palace",
+      "xg_home": 1.22,
+      "xg_away": 1.05,
+      "p_home": 0.393,
+      "p_draw": 0.3001,
+      "p_away": 0.3069
+    },
+    {
+      "home": "Sunderland",
+      "away": "Everton",
+      "xg_home": 0.96,
+      "xg_away": 0.97,
+      "p_home": 0.3321,
+      "p_draw": 0.331,
+      "p_away": 0.3369
+    },
+    {
+      "home": "Sunderland",
+      "away": "Hull City",
+      "xg_home": 0.82,
+      "xg_away": 1.12,
+      "p_home": 0.258,
+      "p_draw": 0.3253,
+      "p_away": 0.4167
+    },
+    {
+      "home": "Sunderland",
+      "away": "Ipswich Town",
+      "xg_home": 1.57,
+      "xg_away": 1.03,
+      "p_home": 0.491,
+      "p_draw": 0.2663,
+      "p_away": 0.2426
+    },
+    {
+      "home": "Sunderland",
+      "away": "Liverpool",
+      "xg_home": 0.89,
+      "xg_away": 1.59,
+      "p_home": 0.2043,
+      "p_draw": 0.2649,
+      "p_away": 0.5309
+    },
+    {
+      "home": "Sunderland",
+      "away": "Manchester City",
+      "xg_home": 0.79,
+      "xg_away": 1.74,
+      "p_home": 0.1605,
+      "p_draw": 0.2457,
+      "p_away": 0.5938
+    },
+    {
+      "home": "Sunderland",
+      "away": "Manchester United",
+      "xg_home": 1.15,
+      "xg_away": 1.29,
+      "p_home": 0.3232,
+      "p_draw": 0.2881,
+      "p_away": 0.3887
+    },
+    {
+      "home": "Sunderland",
+      "away": "Newcastle United",
+      "xg_home": 1.07,
+      "xg_away": 1.34,
+      "p_home": 0.291,
+      "p_draw": 0.2873,
+      "p_away": 0.4217
+    },
+    {
+      "home": "Sunderland",
+      "away": "Nottingham Forest",
+      "xg_home": 1.02,
+      "xg_away": 1.09,
+      "p_home": 0.3256,
+      "p_draw": 0.3137,
+      "p_away": 0.3607
+    },
+    {
+      "home": "Tottenham Hotspur",
+      "away": "AFC Bournemouth",
+      "xg_home": 1.47,
+      "xg_away": 1.41,
+      "p_home": 0.3828,
+      "p_draw": 0.2623,
+      "p_away": 0.3549
+    },
+    {
+      "home": "Tottenham Hotspur",
+      "away": "Arsenal",
+      "xg_home": 0.87,
+      "xg_away": 1.7,
+      "p_home": 0.185,
+      "p_draw": 0.2528,
+      "p_away": 0.5622
+    },
+    {
+      "home": "Tottenham Hotspur",
+      "away": "Brentford",
+      "xg_home": 1.42,
+      "xg_away": 1.52,
+      "p_home": 0.3478,
+      "p_draw": 0.2587,
+      "p_away": 0.3935
+    },
+    {
+      "home": "Tottenham Hotspur",
+      "away": "Brighton and Hove Albion",
+      "xg_home": 1.33,
+      "xg_away": 1.49,
+      "p_home": 0.3321,
+      "p_draw": 0.2644,
+      "p_away": 0.4035
+    },
+    {
+      "home": "Tottenham Hotspur",
+      "away": "Chelsea",
+      "xg_home": 1.58,
+      "xg_away": 1.53,
+      "p_home": 0.3863,
+      "p_draw": 0.2503,
+      "p_away": 0.3635
+    },
+    {
+      "home": "Tottenham Hotspur",
+      "away": "Fulham",
+      "xg_home": 1.44,
+      "xg_away": 1.13,
+      "p_home": 0.4327,
+      "p_draw": 0.2766,
+      "p_away": 0.2907
+    },
+    {
+      "home": "Tottenham Hotspur",
+      "away": "Hull City",
+      "xg_home": 1.16,
+      "xg_away": 1.21,
+      "p_home": 0.3417,
+      "p_draw": 0.2935,
+      "p_away": 0.3648
+    },
+    {
+      "home": "Tottenham Hotspur",
+      "away": "Leeds United",
+      "xg_home": 1.38,
+      "xg_away": 1.25,
+      "p_home": 0.3937,
+      "p_draw": 0.2759,
+      "p_away": 0.3304
+    },
+    {
+      "home": "Tottenham Hotspur",
+      "away": "Liverpool",
+      "xg_home": 1.27,
+      "xg_away": 1.73,
+      "p_home": 0.2767,
+      "p_draw": 0.2489,
+      "p_away": 0.4743
+    },
+    {
+      "home": "Tottenham Hotspur",
+      "away": "Manchester City",
+      "xg_home": 1.13,
+      "xg_away": 1.89,
+      "p_home": 0.2187,
+      "p_draw": 0.236,
+      "p_away": 0.5453
+    },
+    {
+      "home": "Tottenham Hotspur",
+      "away": "Manchester United",
+      "xg_home": 1.64,
+      "xg_away": 1.4,
+      "p_home": 0.4274,
+      "p_draw": 0.2519,
+      "p_away": 0.3207
+    },
+    {
+      "home": "Tottenham Hotspur",
+      "away": "Nottingham Forest",
+      "xg_home": 1.46,
+      "xg_away": 1.18,
+      "p_home": 0.4271,
+      "p_draw": 0.2728,
+      "p_away": 0.3001
+    },
+    {
+      "home": "Tottenham Hotspur",
+      "away": "Sunderland",
+      "xg_home": 1.44,
+      "xg_away": 0.91,
+      "p_home": 0.4877,
+      "p_draw": 0.2823,
+      "p_away": 0.23
+    }
+  ],
+  "backtest": [
+    {
+      "season": 2017,
+      "label": "2017/18",
+      "n": 380,
+      "models": {
+        "plpredict model": {
+          "brier": 0.5791,
+          "rps": 0.1944,
+          "log_loss": 0.9804
+        },
+        "climatology baseline": {
+          "brier": 0.647,
+          "rps": 0.2264,
+          "log_loss": 1.071
+        },
+        "538 SPI (archived)": {
+          "brier": 0.5632,
+          "rps": 0.1875,
+          "log_loss": 0.9475
+        }
+      }
+    },
+    {
+      "season": 2018,
+      "label": "2018/19",
+      "n": 380,
+      "models": {
+        "plpredict model": {
+          "brier": 0.5267,
+          "rps": 0.1876,
+          "log_loss": 0.9024
+        },
+        "climatology baseline": {
+          "brier": 0.6303,
+          "rps": 0.2377,
+          "log_loss": 1.0441
+        },
+        "538 SPI (archived)": {
+          "brier": 0.5215,
+          "rps": 0.1856,
+          "log_loss": 0.8908
+        }
+      }
+    },
+    {
+      "season": 2019,
+      "label": "2019/20",
+      "n": 380,
+      "models": {
+        "plpredict model": {
+          "brier": 0.574,
+          "rps": 0.1978,
+          "log_loss": 0.9675
+        },
+        "climatology baseline": {
+          "brier": 0.6442,
+          "rps": 0.2302,
+          "log_loss": 1.0657
+        },
+        "538 SPI (archived)": {
+          "brier": 0.5799,
+          "rps": 0.2006,
+          "log_loss": 0.9794
+        }
+      }
+    },
+    {
+      "season": 2020,
+      "label": "2020/21",
+      "n": 380,
+      "models": {
+        "plpredict model": {
+          "brier": 0.6103,
+          "rps": 0.2188,
+          "log_loss": 1.0256
+        },
+        "climatology baseline": {
+          "brier": 0.6647,
+          "rps": 0.2469,
+          "log_loss": 1.0905
+        },
+        "538 SPI (archived)": {
+          "brier": 0.603,
+          "rps": 0.2158,
+          "log_loss": 1.0151
+        }
+      }
+    },
+    {
+      "season": 2021,
+      "label": "2021/22",
+      "n": 380,
+      "models": {
+        "plpredict model": {
+          "brier": 0.5666,
+          "rps": 0.196,
+          "log_loss": 0.9585
+        },
+        "climatology baseline": {
+          "brier": 0.6479,
+          "rps": 0.235,
+          "log_loss": 1.0696
+        },
+        "538 SPI (archived)": {
+          "brier": 0.5594,
+          "rps": 0.192,
+          "log_loss": 0.9458
+        }
+      }
+    },
+    {
+      "season": 2022,
+      "label": "2022/23",
+      "n": 380,
+      "models": {
+        "plpredict model": {
+          "brier": 0.5976,
+          "rps": 0.2107,
+          "log_loss": 1.0028
+        },
+        "climatology baseline": {
+          "brier": 0.6337,
+          "rps": 0.2286,
+          "log_loss": 1.0508
+        },
+        "538 SPI (archived)": {
+          "brier": 0.5815,
+          "rps": 0.2032,
+          "log_loss": 0.978
+        }
+      }
+    },
+    {
+      "season": 2023,
+      "label": "2023/24",
+      "n": 380,
+      "models": {
+        "plpredict model": {
+          "brier": 0.5458,
+          "rps": 0.1893,
+          "log_loss": 0.9266
+        },
+        "climatology baseline": {
+          "brier": 0.6368,
+          "rps": 0.2337,
+          "log_loss": 1.0535
+        }
+      }
+    },
+    {
+      "season": 2024,
+      "label": "2024/25",
+      "n": 380,
+      "models": {
+        "plpredict model": {
+          "brier": 0.5915,
+          "rps": 0.204,
+          "log_loss": 0.9887
+        },
+        "climatology baseline": {
+          "brier": 0.6562,
+          "rps": 0.2355,
+          "log_loss": 1.0818
+        }
+      }
+    },
+    {
+      "season": 2025,
+      "label": "2025/26",
+      "n": 380,
+      "models": {
+        "plpredict model": {
+          "brier": 0.6176,
+          "rps": 0.2095,
+          "log_loss": 1.0333
+        },
+        "climatology baseline": {
+          "brier": 0.6565,
+          "rps": 0.2278,
+          "log_loss": 1.0851
+        }
+      }
+    },
+    {
+      "season": 2026,
+      "label": "2026/27",
+      "n": 120,
+      "models": {
+        "plpredict model": {
+          "brier": 0.6604,
+          "rps": 0.2304,
+          "log_loss": 1.1808
+        },
+        "climatology baseline": {
+          "brier": 0.6586,
+          "rps": 0.2287,
+          "log_loss": 1.0875
+        }
+      }
+    }
+  ]
+}

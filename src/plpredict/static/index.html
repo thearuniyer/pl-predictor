@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Premier League Predictions — plpredict</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="masthead">
+    <div class="container masthead-inner">
+      <div class="brand">
+        <span class="brand-tag">PLPREDICT</span>
+        <h1>Premier League Predictions</h1>
+        <p class="subtitle" id="subtitle">Loading season forecast…</p>
+      </div>
+      <div class="header-controls">
+        <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle dark mode">
+          <span id="theme-icon">☾</span>
+          <span id="theme-label">Dark</span>
+        </button>
+      </div>
+    </div>
+    <nav class="tabs-bar">
+      <div class="container tabs-inner" role="tablist">
+        <button class="tab active" data-tab="forecast" role="tab" aria-selected="true">Season Forecast</button>
+        <button class="tab" data-tab="fixtures" role="tab" aria-selected="false">Remaining Matches</button>
+        <button class="tab" data-tab="backtest" role="tab" aria-selected="false">Backtest &amp; Ratings</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container main-content">
+    <section class="summary-strip" id="summary-strip"></section>
+
+    <section id="tab-forecast" class="tab-panel active">
+      <div class="panel-header">
+        <div>
+          <h2>Projected Final Table</h2>
+          <p class="panel-note">
+            Click any column header to sort. Attack (ATT) and Defence (DEF) are log-strengths from a
+            time-decayed Dixon-Coles Poisson model; probabilities come from <span id="sims-count">10,000</span> Monte Carlo season simulations.
+          </p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="forecast-table" id="forecast-table">
+          <thead>
+            <tr>
+              <th class="col-rank" data-sort="rank">#</th>
+              <th class="col-team" data-sort="team">Team</th>
+              <th class="num" data-sort="mp" title="Matches Played">MP</th>
+              <th class="num" data-sort="gd" title="Goal Difference">GD</th>
+              <th class="num" data-sort="pts" title="Current Points">PTS</th>
+              <th class="num rating-col" data-sort="attack" title="Attack log-strength (higher = more goals scored)">ATT</th>
+              <th class="num rating-col" data-sort="defence" title="Defence log-strength (higher = fewer goals conceded)">DEF</th>
+              <th class="num" data-sort="exp_points" title="Simulated expected final points">PROJ. PTS</th>
+              <th class="num heat-col" data-sort="p_title">WIN LEAGUE</th>
+              <th class="num heat-col" data-sort="p_top4">TOP 4</th>
+              <th class="num heat-col" data-sort="p_relegation">RELEGATE</th>
+            </tr>
+          </thead>
+          <tbody id="forecast-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-fixtures" class="tab-panel">
+      <div class="panel-header fixtures-header">
+        <div>
+          <h2>Remaining Unplayed Matchups</h2>
+          <p class="panel-note">
+            Every remaining ordered (Home vs. Away) pairing for the season, grouped by club.
+            Bars show Home Win / Draw / Away Win probabilities alongside expected goals.
+          </p>
+        </div>
+        <div class="filter-controls">
+          <label for="club-filter">Club:</label>
+          <select id="club-filter">
+            <option value="ALL">All 20 Clubs</option>
+          </select>
+        </div>
+      </div>
+      <div id="fixtures-container" class="fixtures-grid"></div>
+    </section>
+
+    <section id="tab-backtest" class="tab-panel">
+      <div class="panel-header backtest-header">
+        <div>
+          <h2>Walk-Forward Backtest vs. 538 SPI</h2>
+          <p class="panel-note">
+            Out-of-sample predictions refit every 28 days on strictly prior matches. Lower is better for all three metrics.
+          </p>
+        </div>
+        <div class="metric-pills" id="metric-pills">
+          <button class="pill active" data-metric="brier">Brier Score</button>
+          <button class="pill" data-metric="rps">Ranked Prob. Score</button>
+          <button class="pill" data-metric="log_loss">Log Loss</button>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="card">
+          <h3>Seasonal Accuracy Comparison</h3>
+          <div class="legend" id="bt-legend">
+            <span><i class="dot dot-model"></i>plpredict (Dixon-Coles)</span>
+            <span><i class="dot dot-clim"></i>Climatology Baseline</span>
+            <span><i class="dot dot-spi"></i>538 SPI (Archived, 2017–22)</span>
+          </div>
+          <div id="bt-chart" class="svg-wrap"></div>
+        </div>
+
+        <div class="card">
+          <h3>Current Team Strengths (Attack vs. Defence)</h3>
+          <p class="panel-note">Top-right = strong attack &amp; strong defence.</p>
+          <div id="ratings-chart" class="svg-wrap"></div>
+        </div>
+      </div>
+
+      <div class="card table-card">
+        <h3>Backtest Summary Table</h3>
+        <div class="table-wrap">
+          <table class="forecast-table" id="backtest-table">
+            <thead>
+              <tr>
+                <th>Season</th>
+                <th class="num">Matches</th>
+                <th class="num">plpredict</th>
+                <th class="num">Climatology</th>
+                <th class="num">538 SPI</th>
+              </tr>
+            </thead>
+            <tbody id="backtest-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        Built with <strong>plpredict</strong> — Dixon-Coles Poisson model with exponential time decay
+        (half-life 365 days) &amp; Monte Carlo simulation. Results data from football-data.co.uk;
+        2016–2022 benchmark from FiveThirtyEight SPI archive.
+      </p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
