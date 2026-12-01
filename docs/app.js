@@ -188,6 +188,7 @@ function initBacktest() {
   });
   renderBacktest();
   renderRatingsScatter();
+  renderCalibration();
 }
 
 function renderBacktest() {
@@ -294,6 +295,119 @@ function renderRatingsScatter() {
   document.getElementById("ratings-chart").innerHTML = svg;
 }
 
+function renderCalibration() {
+  const cal = DATA.calibration || {};
+  const m = cal.model;
+  const s = cal.spi;
+  if (!m || !m.bins || !m.bins.length) {
+    document.getElementById("cal-chart").innerHTML = "<p class='panel-note'>Calibration data unavailable.</p>";
+    return;
+  }
+
+  let note = `Expected Calibration Error (ECE): plpredict ${m.ece.toFixed(4)} (${m.n_outcomes.toLocaleString()} outcome predictions)`;
+  if (s && s.bins && s.bins.length) {
+    note += ` · 538 SPI ${s.ece.toFixed(4)} (${s.n_outcomes.toLocaleString()} outcome predictions)`;
+  }
+  document.getElementById("cal-note").textContent = note;
+
+  const W = 680, H = 280, pad = { t: 18, r: 24, b: 36, l: 50 };
+  const plotW = W - pad.l - pad.r;
+  const plotH = H - pad.t - pad.b;
+  const xScale = (v) => pad.l + v * plotW;
+  const yScale = (v) => pad.t + plotH - v * plotH;
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}">`;
+  for (let i = 0; i <= 5; i++) {
+    const v = i * 0.2;
+    const x = xScale(v), y = yScale(v);
+    svg += `<line x1="${pad.l}" y1="${y}" x2="${W - pad.r}" y2="${y}" stroke="var(--border)" />`;
+    svg += `<line x1="${x}" y1="${pad.t}" x2="${x}" y2="${H - pad.b}" stroke="var(--border)" />`;
+    svg += `<text x="${pad.l - 6}" y="${y + 4}" text-anchor="end" font-size="10" fill="var(--muted)">${Math.round(v * 100)}%</text>`;
+    svg += `<text x="${x}" y="${H - 14}" text-anchor="middle" font-size="10" fill="var(--muted)">${Math.round(v * 100)}%</text>`;
+  }
+  svg += `<line x1="${xScale(0)}" y1="${yScale(0)}" x2="${xScale(1)}" y2="${yScale(1)}" stroke="var(--muted)" stroke-dasharray="4,4" />`;
+  svg += `<text x="${W - pad.r}" y="${H - 2}" text-anchor="end" font-size="10" fill="var(--muted)">Predicted Probability →</text>`;
+  svg += `<text x="${pad.l}" y="${pad.t - 5}" font-size="10" fill="var(--muted)">↑ Observed Frequency</text>`;
+
+  const drawSeries = (series, color, label) => {
+    if (!series || !series.bins || !series.bins.length) return;
+    const pts = series.bins.map((b) => `${xScale(b.mean_pred).toFixed(1)},${yScale(b.obs_freq).toFixed(1)}`).join(" ");
+    svg += `<polyline fill="none" stroke="${color}" stroke-width="2" points="${pts}" />`;
+    series.bins.forEach((b) => {
+      const cx = xScale(b.mean_pred).toFixed(1);
+      const cy = yScale(b.obs_freq).toFixed(1);
+      svg += `<circle cx="${cx}" cy="${cy}" r="4.5" fill="${color}"><title>${label}: pred ${(b.mean_pred * 100).toFixed(1)}%, obs ${(b.obs_freq * 100).toFixed(1)}% (n=${b.count})</title></circle>`;
+    });
+  };
+
+  drawSeries(s, "var(--accent-coral)", "538 SPI");
+  drawSeries(m, "var(--accent-blue)", "plpredict");
+  svg += "</svg>";
+  document.getElementById("cal-chart").innerHTML = svg;
+}
+
+function initTrackRecord() {
+  const clubs = DATA.standings.map((s) => s.team).sort();
+  const sel = document.getElementById("track-filter");
+  clubs.forEach((c) => {
+    const opt = document.createElement("option");
+    opt.value = c;
+    opt.textContent = c;
+    sel.appendChild(opt);
+  });
+  sel.addEventListener("change", renderTrackRecord);
+  renderTrackRecord();
+}
+
+function renderTrackRecord() {
+  const tr = DATA.track_record || { summary: { n: 0, hits: 0, accuracy: 0 }, matches: [] };
+  const s = tr.summary;
+  const boxes = [
+    { label: "Matches Scored", value: `${s.n}` },
+    { label: "Top-Pick Accuracy", value: s.n ? `${(s.accuracy * 100).toFixed(1)}% (${s.hits}/${s.n})` : "—" },
+    { label: "Brier Score", value: s.brier !== undefined ? s.brier.toFixed(4) : "—" },
+    { label: "Log Loss", value: s.log_loss !== undefined ? s.log_loss.toFixed(4) : "—" },
+  ];
+  document.getElementById("track-summary").innerHTML = boxes
+    .map((b) => `<div class="stat-box"><div class="stat-label">${b.label}</div><div class="stat-value">${b.value}</div></div>`)
+    .join("");
+
+  const club = document.getElementById("track-filter").value;
+  const rows = club === "ALL" ? tr.matches : tr.matches.filter((m) => m.home === club || m.away === club);
+  const tbody = document.getElementById("track-tbody");
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="6">No scored matches available.</td></tr>';
+    return;
+  }
+  const pickLabel = { H: "Home", D: "Draw", A: "Away" };
+  tbody.innerHTML = rows
+    .map((m) => {
+      const ph = Math.round(m.p_home * 100);
+      const pd = Math.round(m.p_draw * 100);
+      const pa = Math.max(0, 100 - ph - pd);
+      const score = m.home_goals !== null ? `${m.home_goals} – ${m.away_goals}` : m.result;
+      const badge = m.hit
+        ? '<span class="badge-hit">✓ Hit</span>'
+        : '<span class="badge-miss">✗ Miss</span>';
+      return `
+        <tr>
+          <td>${m.date}</td>
+          <td><strong>${m.home}</strong> vs. <strong>${m.away}</strong></td>
+          <td class="num"><strong>${score}</strong></td>
+          <td>
+            <div class="prob-bar">
+              <div class="prob-h" style="width:${ph}%">${ph >= 12 ? ph + "%" : ""}</div>
+              <div class="prob-d" style="width:${pd}%">${pd >= 12 ? pd + "%" : ""}</div>
+              <div class="prob-a" style="width:${pa}%">${pa >= 12 ? pa + "%" : ""}</div>
+            </div>
+          </td>
+          <td class="num">${pickLabel[m.top_pick] || m.top_pick}</td>
+          <td class="num">${badge}</td>
+        </tr>`;
+    })
+    .join("");
+}
+
 async function main() {
   initTheme();
   initTabs();
@@ -304,6 +418,7 @@ async function main() {
   renderTable();
   initFixtures();
   initBacktest();
+  initTrackRecord();
 }
 
 main();

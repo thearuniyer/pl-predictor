@@ -1,9 +1,25 @@
-"""Tests for the static dashboard builder and renderer."""
+"""Tests for the static dashboard builder, calibration, and renderer."""
 
 import json
 
-from plpredict import dashboard, storage
+import pandas as pd
+
+from plpredict import backtest, dashboard, storage
 from tests.test_model import synthetic_league
+
+
+def test_calibration_bins():
+    preds = pd.DataFrame(
+        [
+            {"p_home": 0.8, "p_draw": 0.1, "p_away": 0.1, "result": "H"},
+            {"p_home": 0.8, "p_draw": 0.1, "p_away": 0.1, "result": "H"},
+            {"p_home": 0.1, "p_draw": 0.2, "p_away": 0.7, "result": "A"},
+        ]
+    )
+    cal = backtest.calibration_bins(preds, n_bins=5)
+    assert cal["n_outcomes"] == 9
+    assert sum(b["count"] for b in cal["bins"]) == 9
+    assert 0.0 <= cal["ece"] <= 1.0
 
 
 def test_build_and_render_dashboard(tmp_path):
@@ -15,13 +31,16 @@ def test_build_and_render_dashboard(tmp_path):
         con,
         season=2024,
         n_sims=200,
-        include_backtest=False,
+        include_backtest=True,
     )
     assert data["meta"]["season"] == 2024
     assert data["meta"]["matches_played"] == 100
     assert data["meta"]["fixtures_remaining"] == 280
     assert len(data["standings"]) == 20
     assert len(data["fixtures"]) == 280
+    assert data["calibration"]["model"]["n_outcomes"] == 300
+    assert data["track_record"]["summary"]["n"] == 100
+    assert len(data["track_record"]["matches"]) == 100
 
     out_dir = tmp_path / "docs"
     index = dashboard.render_dashboard(data, out_dir=out_dir)

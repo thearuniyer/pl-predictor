@@ -119,7 +119,8 @@ The static site in `docs/` (`plpredict dashboard`) follows the editorial style o
 
 - **Season Forecast**: Sortable league table with current `MP`, `GD`, `PTS`, model `ATT` / `DEF` log-strengths, `PROJ. PTS`, and probability heatmap cells (`WIN LEAGUE`, `TOP 4`, `RELEGATE`).
 - **Remaining Matches**: Every remaining unplayed `(home, away)` pairing grouped and filterable by club, with expected goals and Home / Draw / Away probability bars.
-- **Backtest & Ratings**: Interactive metric switcher (`Brier Score`, `Ranked Prob. Score`, `Log Loss`) comparing `plpredict`, Climatology, and 538 SPI across seasons, plus an Attack vs. Defence scatter plot.
+- **Track Record**: Current-season out-of-sample pre-match predictions scored match-by-match against actual results, with top-pick accuracy, Brier, and log loss.
+- **Backtest & Ratings**: Interactive metric switcher (`Brier Score`, `Ranked Prob. Score`, `Log Loss`) comparing `plpredict`, Climatology, and 538 SPI across seasons, a probability calibration (reliability) diagram with ECE, and an Attack vs. Defence scatter plot.
 
 ## Known limitations
 
@@ -157,6 +158,9 @@ Walk-forward backtest (`refit_days=28`, `half_life_days=365`, `ridge=1e-3`; lowe
 
 1. ~~Run the real backtest and record the numbers here.~~ (Done)
 2. ~~Build the static dashboard in `docs/`.~~ (Done)
-3. Publish `docs/` via GitHub Pages and refresh it automatically in `.github/workflows/refresh.yml`.
-4. Add xG (FBref / Understat) and a promoted-team prior; check whether each helps in backtest.
-5. Add calibration plots and a live prediction track record scored against results.
+3. ~~Add calibration plots and a live prediction track record scored against results.~~ (Done)
+4. ~~Technical design doc ([DESIGN.md](DESIGN.md)) and codebase readability refactor.~~ (Done)
+5. ~~Automate `docs/` refresh in `.github/workflows/refresh.yml` for GitHub Pages.~~ (Done)
+6. **Live fixture schedule**: Ingest upcoming fixture dates (e.g., `football-data.org` / FPL API) so Remaining Matches show kickoff dates.
+7. **Data-engineering upgrade**: Add explicit Bronze/Silver/Gold layers in DuckDB (raw audit tables, SQL Gold marts for standings/ratings/predictions), a `pipeline_runs` observability table (row counts, checksums, check status), and typed schema contracts.
+8. **Model improvements**: Add a promoted-team prior (e.g., Championship `E1` data) and xG (FBref / Understat), validating each in walk-forward backtest.

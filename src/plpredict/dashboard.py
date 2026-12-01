@@ -16,36 +16,41 @@ STATIC_DIR = Path(__file__).parent / "static"
 
 
 def _current_standings(played: pd.DataFrame, teams: list[str]) -> dict[str, dict]:
+    """Aggregate matches played, W/D/L, goals, goal difference, and points per club."""
     stats = {
-        t: {"mp": 0, "w": 0, "d": 0, "l": 0, "gf": 0, "ga": 0, "gd": 0, "pts": 0}
-        for t in teams
+        team: {"mp": 0, "w": 0, "d": 0, "l": 0, "gf": 0, "ga": 0, "gd": 0, "pts": 0}
+        for team in teams
     }
-    for r in played.itertuples(index=False):
-        if r.home_team not in stats or r.away_team not in stats:
+    for match in played.itertuples(index=False):
+        if match.home_team not in stats or match.away_team not in stats:
             continue
-        hs, as_ = stats[r.home_team], stats[r.away_team]
-        hg, ag = int(r.home_goals), int(r.away_goals)
-        hs["mp"] += 1
-        as_["mp"] += 1
-        hs["gf"] += hg
-        hs["ga"] += ag
-        as_["gf"] += ag
-        as_["ga"] += hg
-        if hg > ag:
-            hs["w"] += 1
-            hs["pts"] += 3
-            as_["l"] += 1
-        elif hg < ag:
-            as_["w"] += 1
-            as_["pts"] += 3
-            hs["l"] += 1
+        home_stats = stats[match.home_team]
+        away_stats = stats[match.away_team]
+        home_goals, away_goals = int(match.home_goals), int(match.away_goals)
+
+        home_stats["mp"] += 1
+        away_stats["mp"] += 1
+        home_stats["gf"] += home_goals
+        home_stats["ga"] += away_goals
+        away_stats["gf"] += away_goals
+        away_stats["ga"] += home_goals
+
+        if home_goals > away_goals:
+            home_stats["w"] += 1
+            home_stats["pts"] += 3
+            away_stats["l"] += 1
+        elif home_goals < away_goals:
+            away_stats["w"] += 1
+            away_stats["pts"] += 3
+            home_stats["l"] += 1
         else:
-            hs["d"] += 1
-            as_["d"] += 1
-            hs["pts"] += 1
-            as_["pts"] += 1
-    for s in stats.values():
-        s["gd"] = s["gf"] - s["ga"]
+            home_stats["d"] += 1
+            away_stats["d"] += 1
+            home_stats["pts"] += 1
+            away_stats["pts"] += 1
+
+    for team_stats in stats.values():
+        team_stats["gd"] = team_stats["gf"] - team_stats["ga"]
     return stats
 
 
@@ -54,26 +59,79 @@ def _remaining_fixtures(
     played: pd.DataFrame,
     teams: list[str],
 ) -> list[dict]:
-    played_pairs = {(r.home_team, r.away_team) for r in played.itertuples(index=False)}
+    """Build expected goals and H/D/A probabilities for every unplayed pairing."""
+    played_pairs = {(match.home_team, match.away_team) for match in played.itertuples(index=False)}
     fixtures = []
     for home in teams:
         for away in teams:
             if home == away or (home, away) in played_pairs:
                 continue
-            lam, mu = fitted.expected_goals(home, away)
-            ph, pd_, pa = fitted.outcome_probs(home, away)
+            home_xg, away_xg = fitted.expected_goals(home, away)
+            p_home, p_draw, p_away = fitted.outcome_probs(home, away)
             fixtures.append(
                 {
                     "home": home,
                     "away": away,
-                    "xg_home": round(lam, 2),
-                    "xg_away": round(mu, 2),
-                    "p_home": round(ph, 4),
-                    "p_draw": round(pd_, 4),
-                    "p_away": round(pa, 4),
+                    "xg_home": round(home_xg, 2),
+                    "xg_away": round(away_xg, 2),
+                    "p_home": round(p_home, 4),
+                    "p_draw": round(p_draw, 4),
+                    "p_away": round(p_away, 4),
                 }
             )
     return fixtures
+
+
+def _score_season_comparison(
+    preds: pd.DataFrame,
+    matches: pd.DataFrame,
+    spi: pd.DataFrame | None,
+    season: int,
+) -> dict:
+    """Compare model, climatology, and (if overlapping) 538 SPI for one season."""
+    if spi is not None and not spi.empty:
+        try:
+            table = backtest.compare(preds, matches, spi)
+        except ValueError:
+            table = backtest.compare(preds, matches, None)
+    else:
+        table = backtest.compare(preds, matches, None)
+
+    models_summary = {
+        name: {
+            "brier": round(float(table.loc[name, "brier"]), 4),
+            "rps": round(float(table.loc[name, "rps"]), 4),
+            "log_loss": round(float(table.loc[name, "log_loss"]), 4),
+        }
+        for name in table.index
+    }
+    return {
+        "season": season,
+        "label": f"{season}/{(season + 1) % 100:02d}",
+        "n": int(table.loc["plpredict model", "n"]),
+        "models": models_summary,
+    }
+
+
+def _compute_calibration(all_preds: list[pd.DataFrame], spi: pd.DataFrame | None) -> dict:
+    """Compute reliability bins for the model and (where matched) 538 SPI."""
+    if not all_preds:
+        return {"model": None, "spi": None}
+
+    combined = pd.concat(all_preds, ignore_index=True)
+    cal_model = backtest.calibration_bins(combined)
+    cal_spi = None
+
+    if spi is not None and not spi.empty:
+        merged = combined.merge(
+            spi[["season", "home_team", "away_team", "prob1", "probtie", "prob2"]],
+            on=["season", "home_team", "away_team"],
+            how="inner",
+        )
+        if not merged.empty:
+            cal_spi = backtest.calibration_bins(merged, p_cols=("prob1", "probtie", "prob2"))
+
+    return {"model": cal_model, "spi": cal_spi}
 
 
 def _backtest_summary(
@@ -82,43 +140,132 @@ def _backtest_summary(
     refit_days: int = 28,
     half_life_days: float = 365.0,
     ridge: float = 1e-3,
-) -> list[dict]:
-    seasons = sorted(int(s) for s in matches["season"].unique())
+) -> tuple[list[dict], dict, dict[int, pd.DataFrame]]:
+    """Run walk-forward backtests across all seasons with prior training history."""
+    seasons = sorted(int(season) for season in matches["season"].unique())
     if len(seasons) < 2:
-        return []
+        return [], {"model": None, "spi": None}, {}
+
     rows = []
-    for s in seasons[1:]:
+    all_preds: list[pd.DataFrame] = []
+    preds_by_season: dict[int, pd.DataFrame] = {}
+
+    for season in seasons[1:]:
         preds = backtest.walk_forward(
             matches,
-            s,
+            season,
             refit_days=refit_days,
             half_life_days=half_life_days,
             ridge=ridge,
         )
         if preds.empty:
             continue
-        used_spi = spi
-        if used_spi is not None and not used_spi.empty:
-            try:
-                table = backtest.compare(preds, matches, used_spi)
-            except ValueError:
-                table = backtest.compare(preds, matches, None)
-        else:
-            table = backtest.compare(preds, matches, None)
+        preds_by_season[season] = preds
+        all_preds.append(preds)
+        rows.append(_score_season_comparison(preds, matches, spi, season))
 
-        entry: dict = {
-            "season": s,
-            "label": f"{s}/{(s + 1) % 100:02d}",
-            "n": int(table.loc["plpredict model", "n"]),
-            "models": {},
-        }
-        for name in table.index:
-            entry["models"][name] = {
-                "brier": round(float(table.loc[name, "brier"]), 4),
-                "rps": round(float(table.loc[name, "rps"]), 4),
-                "log_loss": round(float(table.loc[name, "log_loss"]), 4),
+    return rows, _compute_calibration(all_preds, spi), preds_by_season
+
+
+def _build_track_record(
+    matches: pd.DataFrame,
+    season: int,
+    preds: pd.DataFrame | None = None,
+    half_life_days: float = 365.0,
+    ridge: float = 1e-3,
+) -> dict:
+    """Score match-by-match out-of-sample predictions against actual results for `season`."""
+    if preds is None:
+        try:
+            preds = backtest.walk_forward(
+                matches, season, half_life_days=half_life_days, ridge=ridge
+            )
+        except ValueError:
+            preds = pd.DataFrame()
+    if preds.empty:
+        return {"summary": {"n": 0, "hits": 0, "accuracy": 0.0}, "matches": []}
+
+    season_matches = matches[matches["season"] == season].copy()
+    season_matches["date"] = pd.to_datetime(season_matches["date"])
+    preds_df = preds.copy()
+    preds_df["date"] = pd.to_datetime(preds_df["date"])
+
+    merged = preds_df.merge(
+        season_matches[["date", "home_team", "away_team", "home_goals", "away_goals"]],
+        on=["date", "home_team", "away_team"],
+        how="left",
+    ).sort_values(["date", "home_team"], ascending=[False, True])
+
+    items = []
+    hits = 0
+    for row in merged.itertuples(index=False):
+        probs = {"H": float(row.p_home), "D": float(row.p_draw), "A": float(row.p_away)}
+        top_pick = max(probs, key=probs.__getitem__)
+        hit = top_pick == row.result
+        hits += int(hit)
+        items.append(
+            {
+                "date": str(pd.Timestamp(row.date).date()),
+                "home": row.home_team,
+                "away": row.away_team,
+                "home_goals": int(row.home_goals) if pd.notna(row.home_goals) else None,
+                "away_goals": int(row.away_goals) if pd.notna(row.away_goals) else None,
+                "result": row.result,
+                "p_home": round(probs["H"], 4),
+                "p_draw": round(probs["D"], 4),
+                "p_away": round(probs["A"], 4),
+                "top_pick": top_pick,
+                "hit": hit,
             }
-        rows.append(entry)
+        )
+
+    scores = backtest.score(preds)
+    total = len(items)
+    return {
+        "summary": {
+            "n": total,
+            "hits": hits,
+            "accuracy": round(hits / total, 4) if total else 0.0,
+            "brier": round(scores["brier"], 4),
+            "rps": round(scores["rps"], 4),
+            "log_loss": round(scores["log_loss"], 4),
+        },
+        "matches": items,
+    }
+
+
+def _build_standings_rows(
+    sim_df: pd.DataFrame,
+    standings: dict[str, dict],
+    fitted: model.DixonColes,
+) -> list[dict]:
+    """Merge current league standings, model ratings, and Monte Carlo probabilities."""
+    rows = []
+    for sim_row in sim_df.itertuples(index=False):
+        club = standings[sim_row.team]
+        attack = fitted.attack.get(sim_row.team, fitted.default_attack)
+        defence = fitted.defence.get(sim_row.team, fitted.default_defence)
+        rows.append(
+            {
+                "team": sim_row.team,
+                "mp": club["mp"],
+                "w": club["w"],
+                "d": club["d"],
+                "l": club["l"],
+                "gf": club["gf"],
+                "ga": club["ga"],
+                "gd": club["gd"],
+                "pts": club["pts"],
+                "attack": round(attack, 3),
+                "defence": round(defence, 3),
+                "rating": round(attack + defence, 3),
+                "exp_points": float(sim_row.exp_points),
+                "exp_position": float(sim_row.exp_position),
+                "p_title": round(float(sim_row.p_title), 4),
+                "p_top4": round(float(sim_row.p_top4), 4),
+                "p_relegation": round(float(sim_row.p_relegation), 4),
+            }
+        )
     return rows
 
 
@@ -130,7 +277,7 @@ def build_dashboard_data(
     ridge: float = 1e-3,
     include_backtest: bool = True,
 ) -> dict:
-    """Compute forecast table, remaining fixtures, ratings, and backtest metrics."""
+    """Compute forecast table, remaining fixtures, ratings, calibration, and track record."""
     matches = storage.load_matches(con)
     played = matches[matches["season"] == season]
     teams = sorted(set(played["home_team"]) | set(played["away_team"]))
@@ -140,41 +287,26 @@ def build_dashboard_data(
     fitted = model.fit(matches, half_life_days=half_life_days, ridge=ridge)
     sim_df = simulate.simulate_season(fitted, played, teams, n_sims=n_sims)
     standings = _current_standings(played, teams)
-
-    table_rows = []
-    for r in sim_df.itertuples(index=False):
-        st = standings[r.team]
-        att = fitted.attack.get(r.team, fitted.default_attack)
-        dfn = fitted.defence.get(r.team, fitted.default_defence)
-        table_rows.append(
-            {
-                "team": r.team,
-                "mp": st["mp"],
-                "w": st["w"],
-                "d": st["d"],
-                "l": st["l"],
-                "gf": st["gf"],
-                "ga": st["ga"],
-                "gd": st["gd"],
-                "pts": st["pts"],
-                "attack": round(att, 3),
-                "defence": round(dfn, 3),
-                "rating": round(att + dfn, 3),
-                "exp_points": float(r.exp_points),
-                "exp_position": float(r.exp_position),
-                "p_title": round(float(r.p_title), 4),
-                "p_top4": round(float(r.p_top4), 4),
-                "p_relegation": round(float(r.p_relegation), 4),
-            }
-        )
-
+    table_rows = _build_standings_rows(sim_df, standings, fitted)
     fixtures = _remaining_fixtures(fitted, played, teams)
+
     spi = storage.load_table_if_exists(con, "spi_pl")
-    bt_rows = (
-        _backtest_summary(matches, spi, half_life_days=half_life_days, ridge=ridge)
-        if include_backtest
-        else []
-    )
+    if include_backtest:
+        bt_rows, cal_data, preds_by_season = _backtest_summary(
+            matches, spi, half_life_days=half_life_days, ridge=ridge
+        )
+        track = _build_track_record(
+            matches,
+            season,
+            preds=preds_by_season.get(season),
+            half_life_days=half_life_days,
+            ridge=ridge,
+        )
+    else:
+        bt_rows, cal_data = [], {"model": None, "spi": None}
+        track = _build_track_record(
+            matches, season, half_life_days=half_life_days, ridge=ridge
+        )
 
     last_date = str(pd.to_datetime(matches["date"]).max().date())
     return {
@@ -193,6 +325,8 @@ def build_dashboard_data(
         "standings": table_rows,
         "fixtures": fixtures,
         "backtest": bt_rows,
+        "calibration": cal_data,
+        "track_record": track,
     }
 
 
