@@ -1,152 +1,177 @@
 # plpredict
 
-A data-engineering-first rebuild of FiveThirtyEight's Premier League predictions
-(the old SPI-based match probabilities and season simulations).
+A data-engineering-first rebuild of FiveThirtyEight's Premier League predictions: match
+probabilities, simulated final tables, and an honest scorecard of how good the forecasts are.
 
-**Status: pipeline + model + backtested + static dashboard.** Ingestion, storage, cleaning,
-data-quality checks, a Dixon-Coles match model, Monte Carlo season simulation, a walk-forward
-backtest, and a FiveThirtyEight-inspired static dashboard (`docs/`) are implemented and tested
-against real Premier League results (`2016/17`–`2026/27`) and archived FiveThirtyEight SPI
-forecasts (`2016/17`–`2022/23`).
+**Status:** working end to end. It downloads real results (2016/17 to the current season),
+cleans and checks them, fits a Dixon-Coles goals model, simulates the season 10,000 times,
+backtests itself against FiveThirtyEight's archived forecasts, and publishes a static dashboard
+(`docs/`) that GitHub Actions refreshes twice a week.
 
-## Architecture
+> New to the codebase? Read **[DESIGN.md](DESIGN.md)**. It explains every file, table, equation
+> and dashboard column, in plain English first and exact detail second.
+
+## Headline results
+
+Scored on three "lower is better" measures (Brier, RPS, log loss; see the table below):
+
+- The model beats the naive climatology baseline in **every** season, on all three measures.
+- It trails FiveThirtyEight's SPI in **5 of the 6** seasons where both exist (2017/18 to
+  2022/23) and wins one (2019/20). That gap is expected: this model uses goals only, while SPI
+  also used shot-based xG and market values.
+- 538 stopped publishing after 2022/23, so later seasons compare against climatology only.
+
+## How it works
 
 ```
-football-data.co.uk (results) ─┐
-                               ├─► data/raw/  (bronze: untouched downloads, cached)
-538 SPI archive (benchmark) ───┘        │
-                                        ▼  clean.py (canonical team names, drop unplayed)
-                                  DuckDB: matches, spi_pl   (silver)
-                                        │
-                                        ▼  checks.py (quality gates, non-zero exit on failure)
-                                        │
-                                        ▼  model.py   Dixon-Coles, time-decayed
-                                        ▼  simulate.py  Monte Carlo season (title / top 4 / relegation)
-                                        ▼  backtest.py  walk-forward vs baseline and archived 538
-                                        ▼  dashboard.py static site -> docs/ (HTML/CSS/JS + JSON)
+football-data.co.uk (results) ──┐
+538 SPI archive (benchmark) ────┼─► data/raw/  (bronze: untouched downloads, cached on disk)
+Fantasy Premier League API ─────┘        │
+ (upcoming fixture dates)                ▼  clean.py: canonical team names, drop unplayed rows
+                                  DuckDB: matches, spi_pl, fixtures   (silver)
+                                         │
+                                         ▼  checks.py: quality gates (non-zero exit on failure)
+                                         │
+                  model.py  ─►  Dixon-Coles attack/defence ratings, time-decayed
+                  simulate.py ► 10,000 Monte Carlo seasons: title / top 4 / relegation odds
+                  backtest.py ► walk-forward accuracy vs climatology and archived 538
+                  dashboard.py ► docs/data.json + static HTML/CSS/JS  (gold)
 ```
 
-### The model
+In one paragraph: every team gets an attack and a defence rating. Goals are modelled as Poisson
+counts with a correction for low scores, and older matches count for less (half-life 365 days).
+Ratings are shrunk toward average (ridge = 1.0, chosen with `plpredict tune`) so a club with a
+handful of games isn't rated from noise. Newly promoted clubs start at the 25th-percentile
+rating. The backtest only ever trains on matches played *before* the ones it predicts.
 
-Each team has an attack and a defence rating. Goals are Poisson with a Dixon-Coles correction
-for low scores, and older matches are down-weighted with an exponential half-life (default 365
-days). Newly promoted teams, which have no history, get the 25th-percentile rating. This is a
-known simplification: a better prior would use the Championship or squad market values, which
-the original 538 model also used.
+### Design choices worth knowing
 
-The backtest refits only on matches played before each block (default every 28 days), then
-scores predictions with Brier, ranked probability score and log loss against a climatology
-baseline and, when the file is available, 538's archived forecasts on the same matches.
+- **Idempotent loads.** `matches` is keyed on (date, home, away) and upserted, so re-running
+  never duplicates rows and a corrected score overwrites the old one.
+- **Raw files are kept.** After the first download the cleaning, checks, model, simulation and
+  dashboard all run offline. The upcoming-fixtures feed is the exception: it is re-fetched on
+  each `refresh`.
+- **Canonical team names.** One alias map joins sources that spell clubs differently, and
+  anything that fails to match is reported rather than silently dropped.
+- **Quality gates.** Result-vs-score consistency, impossible values, 20 teams per season and
+  duplicate fixtures. A failing gate makes the CLI (and CI) exit non-zero.
+- **Resilient fetching.** Retries with backoff for server errors, no retries on 4xx, several
+  mirrors for the benchmark data, and one bad old season does not abort the run.
+- **Optional extras fail soft.** 538 benchmark data and fixture dates are nice-to-have: if
+  they can't be loaded you get a warning and the rest still works.
 
-Design choices worth noting:
+## Quick start
 
-- **Idempotent loads.** `matches` has a primary key on (date, home, away) and uses upsert, so
-  re-running never duplicates rows and corrected scores overwrite old ones.
-- **Raw files are kept.** Every step after download can re-run offline.
-- **Canonical team names.** One alias map joins sources that spell clubs differently.
-- **Quality gates.** Checks cover result-vs-score consistency, impossible values, 20 teams per
-  season, and duplicate fixtures. A failing check makes the CLI (and CI) exit non-zero.
-- **Resilient fetching.** Retries with backoff for server/network errors, no retries on 4xx,
-  multiple mirrors for the benchmark data, and one failed old season does not abort the run.
-
-## Installation & Quick start
-
-Requires Python 3.10+.
+Requires Python 3.10 or newer.
 
 ### 1. Clone and install
 
-**macOS / Linux:**
+**macOS / Linux**
 ```bash
-git clone https://github.com/<your-username>/pl-predictor.git
+git clone https://github.com/thearuniyer/pl-predictor.git
 cd pl-predictor
 python -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
 ```
 
-**Windows (PowerShell):**
+**Windows (PowerShell)**
 ```powershell
-git clone https://github.com/<your-username>/pl-predictor.git
+git clone https://github.com/thearuniyer/pl-predictor.git
 cd pl-predictor
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -e ".[dev]"
 ```
 
-**Windows (Git Bash):**
+**Windows (Git Bash)**: use forward slashes, because bash treats `\` as an escape character.
 ```bash
-git clone https://github.com/<your-username>/pl-predictor.git
+git clone https://github.com/thearuniyer/pl-predictor.git
 cd pl-predictor
 python -m venv .venv
 source .venv/Scripts/activate
 pip install -e ".[dev]"
 ```
 
-### 2. Run tests, pipeline & dashboard
+### 2. Run the checks, then the pipeline
 
 ```bash
-# Run unit tests and linter
-pytest
-ruff check src tests
+pytest                      # unit tests
+ruff check src tests        # linter
 
-# Download Premier League results + 538 SPI benchmark and run quality checks
-plpredict refresh --from-season 2016 --with-spi
-plpredict check
-
-# Evaluate walk-forward accuracy, tune hyperparameters, or simulate the current season
-plpredict backtest --season 2024
-plpredict tune --ridges 0.001,0.1,1,3,10,30 --half-lives 180,365,730
-plpredict simulate --season 2026
-
-# Tune ridge shrinkage and time-decay half-life. Settings are ranked on the tune seasons and
-# re-scored on holdout seasons they were never ranked on; 'early' = first 120 matches of a season
-plpredict tune --tune-seasons 2018-2022 --holdout-seasons 2023-2025
-
-# Generate the static dashboard in docs/
-plpredict dashboard --season 2026
+plpredict refresh --from-season 2016 --with-spi    # download, clean, load, run quality gates
+plpredict backtest --season 2024                   # walk-forward accuracy for one season
+plpredict simulate                                 # title / top-4 / relegation odds, current season
+plpredict dashboard                                # rebuild the static site in docs/
 ```
 
-### 3. Preview the dashboard locally
+### Command cheat sheet
 
-Because the dashboard loads `docs/data.json` via `fetch`, serve `docs/` over HTTP:
+| Command | What it does | Handy flags |
+| :--- | :--- | :--- |
+| `plpredict refresh` | Download results (and optionally 538 + fixture dates), clean, load into DuckDB, run checks | `--from-season`, `--with-spi`, `--no-fixtures`, `--force` (ignore the download cache) |
+| `plpredict check` | Run the four data-quality checks on the database | none |
+| `plpredict backtest` | Walk-forward backtest of one season vs climatology and 538 | `--season` (required), `--refit-days`, `--half-life`, `--ridge` |
+| `plpredict simulate` | Monte Carlo odds for a season's final table | `--season`, `--sims`, `--half-life`, `--ridge` |
+| `plpredict tune` | Grid-search ridge and half-life, then re-score on seasons not used to choose | `--tune-seasons`, `--holdout-seasons`, `--ridges`, `--half-lives`, `--quiet` |
+| `plpredict dashboard` | Build `docs/index.html` and `docs/data.json` | `--season`, `--out`, `--sims`, `--skip-backtest` |
+
+Every command accepts `--db PATH` before the command name to use a different DuckDB file, and
+`-v` for log output. Run `plpredict <command> --help` for the full list.
+
+`plpredict tune` prints a progress line as each setting finishes. The default grid (18 settings
+over 8 seasons) takes several minutes, so try a smaller one first, for example
+`plpredict tune --ridges 0.001,1,10 --half-lives 365`.
+
+### 3. Preview the dashboard
+
+The page loads `data.json` with `fetch`, so open it through a local web server rather than by
+double-clicking `index.html`:
 
 ```bash
 python -m http.server 8000 -d docs
 ```
 
-Then open `http://localhost:8000` in your browser (or `http://<your-pc-ip>:8000` from another device on the same Wi-Fi using `--bind 0.0.0.0`).
+Then visit `http://localhost:8000`. To view it from a phone on the same Wi-Fi, add
+`--bind 0.0.0.0` and use `http://<your-computer-ip>:8000`.
 
-Data lives in `data/plpredict.duckdb`; query it with any DuckDB client.
+### 4. Publish it (GitHub Pages)
+
+In the GitHub repo go to **Settings → Pages**, choose **Deploy from a branch**, branch `main`,
+folder `/docs`. The workflow in `.github/workflows/refresh.yml` then keeps it fresh: every
+Monday and Thursday at 06:00 UTC it runs the tests, refreshes the data, rebuilds `docs/`, and
+commits the result.
 
 ## Dashboard
 
-The static site in `docs/` (`plpredict dashboard`) follows the editorial style of FiveThirtyEight's classic Club Soccer Predictions with a light/dark mode toggle:
+A light/dark editorial-style site in the spirit of FiveThirtyEight's Club Soccer Predictions:
 
-- **Season Forecast**: Sortable league table with current `MP`, `GD`, `PTS`, model `ATT` / `DEF` log-strengths, `PROJ. PTS`, and probability heatmap cells (`WIN LEAGUE`, `TOP 4`, `RELEGATE`).
-- **Remaining Matches**: Every remaining unplayed `(home, away)` pairing grouped and filterable by club, with expected goals and Home / Draw / Away probability bars.
-- **Track Record**: Current-season out-of-sample pre-match predictions scored match-by-match against actual results, with top-pick accuracy, Brier, and log loss.
-- **Backtest & Ratings**: Interactive metric switcher (`Brier Score`, `Ranked Prob. Score`, `Log Loss`) comparing `plpredict`, Climatology, and 538 SPI across seasons, a probability calibration (reliability) diagram with ECE, and an Attack vs. Defence scatter plot.
+- **Season Forecast**: sortable table with current `MP`, `GD`, `PTS`, model `ATT` / `DEF`
+  ratings, projected points, and probability heat-map cells (`WIN LEAGUE`, `TOP 4`, `RELEGATE`).
+- **Remaining Matches**: every unplayed pairing with expected goals and Home / Draw / Away
+  probability bars, viewable by club or as a dated schedule when kickoff dates are available.
+- **Track Record**: this season's out-of-sample predictions scored match by match.
+- **Backtest & Ratings**: metric switcher (Brier, RPS, log loss) across seasons, a calibration
+  (reliability) diagram, and an attack-versus-defence scatter plot.
 
-## Known limitations
+## Project layout
 
-- **The 538 benchmark data is not in the fivethirtyeight/data GitHub repo.** That repo only
-  holds a README linking to CSVs hosted on 538's own server. The loader tries that URL, a
-  DataHub mirror and a Wayback Machine copy. If none work, download the CSV yourself and save
-  it as `data/raw/spi_matches.csv`.
-- The live download from football-data.co.uk and the three SPI mirrors could not be tested
-  where this skeleton was built (network allowlist). Unit tests use fixtures; run
-  `plpredict refresh` once on your machine to confirm the live path.
-- The model uses only goals, not xG, injuries, transfers or market values, so expect it to be
-  less accurate than 538's SPI. Measure the gap with `plpredict backtest` rather than assume.
-- The simulation treats each remaining match as independent and ignores mid-season rating
-  updates, so its probabilities are slightly overconfident about the table's final shape.
-- Tie-breaks use points, goal difference and goals scored, then a coin flip (not head-to-head).
+```
+src/plpredict/    the package: config, ingest, clean, storage, checks, model,
+                  simulate, backtest, dashboard, cli, and static/ (HTML, CSS, JS)
+tests/            41 tests (pipeline, model, dashboard) using synthetic leagues
+docs/             generated site (do not edit by hand; edit src/plpredict/static/)
+data/             created on first run: raw downloads and the DuckDB file (git-ignored)
+.github/workflows/refresh.yml    lint, test, refresh, rebuild, publish
+DESIGN.md         the full technical guide
+```
 
 ## Backtest results
 
-Walk-forward backtest (`refit_days=28`, `half_life_days=365`, `ridge=1.0`; lower is better):
+Walk-forward backtest (`refit_days=28`, `half_life_days=365`, `ridge=1.0`). Each cell is
+**Brier / RPS / log loss**; lower is better and bold marks the better of model and 538.
 
-| Season | Matches | Model (Brier / RPS / LogLoss) | Climatology (Brier / RPS / LogLoss) | 538 SPI (Brier / RPS / LogLoss) |
+| Season | Matches | Model | Climatology | 538 SPI |
 | :--- | :---: | :--- | :--- | :--- |
 | 2017/18 | 380 | 0.5737 / 0.1917 / 0.9665 | 0.6470 / 0.2264 / 1.0710 | **0.5632 / 0.1875 / 0.9475** |
 | 2018/19 | 380 | 0.5276 / 0.1879 / 0.9033 | 0.6303 / 0.2377 / 1.0441 | **0.5215 / 0.1856 / 0.8908** |
@@ -154,18 +179,38 @@ Walk-forward backtest (`refit_days=28`, `half_life_days=365`, `ridge=1.0`; lower
 | 2020/21 | 380 | 0.6117 / 0.2194 / 1.0274 | 0.6647 / 0.2469 / 1.0905 | **0.6030 / 0.2158 / 1.0151** |
 | 2021/22 | 380 | 0.5658 / 0.1954 / 0.9559 | 0.6479 / 0.2350 / 1.0696 | **0.5594 / 0.1920 / 0.9458** |
 | 2022/23 | 380 | 0.5955 / 0.2098 / 0.9993 | 0.6337 / 0.2286 / 1.0508 | **0.5815 / 0.2032 / 0.9780** |
-| 2023/24 | 380 | **0.5460 / 0.1894 / 0.9268** | 0.6368 / 0.2337 / 1.0535 | — |
-| 2024/25 | 380 | **0.5923 / 0.2046 / 0.9902** | 0.6562 / 0.2355 / 1.0818 | — |
-| 2025/26 | 380 | **0.6140 / 0.2077 / 1.0234** | 0.6565 / 0.2278 / 1.0851 | — |
-| 2026/27 *(partial)* | 120 | **0.6312 / 0.2169 / 1.0549** | 0.6586 / 0.2287 / 1.0875 | — |
+| 2023/24 | 380 | 0.5460 / 0.1894 / 0.9268 | 0.6368 / 0.2337 / 1.0535 | n/a |
+| 2024/25 | 380 | 0.5923 / 0.2046 / 0.9902 | 0.6562 / 0.2355 / 1.0818 | n/a |
+| 2025/26 | 380 | 0.6140 / 0.2077 / 1.0234 | 0.6565 / 0.2278 / 1.0851 | n/a |
+| 2026/27 *(partial)* | 120 | 0.6312 / 0.2169 / 1.0549 | 0.6586 / 0.2287 / 1.0875 | n/a |
 
-## Next steps
+The partial row covers only the matches played so far, so treat it as provisional.
 
-1. ~~Run the real backtest and record the numbers here.~~ (Done)
-2. ~~Build the static dashboard in `docs/`.~~ (Done)
-3. ~~Add calibration plots and a live prediction track record scored against results.~~ (Done)
-4. ~~Technical design doc ([DESIGN.md](DESIGN.md)) and codebase readability refactor.~~ (Done)
-5. ~~Automate `docs/` refresh in `.github/workflows/refresh.yml` for GitHub Pages.~~ (Done)
-6. ~~**Live fixture schedule**: Ingest upcoming fixture dates (e.g., `football-data.org` / FPL API) so Remaining Matches show kickoff dates.~~ (Done)
-7. **Data-engineering upgrade**: Add explicit Bronze/Silver/Gold layers in DuckDB (raw audit tables, SQL Gold marts for standings/ratings/predictions), a `pipeline_runs` observability table (row counts, checksums, check status), and typed schema contracts.
-8. **Model improvements**: Add a promoted-team prior (e.g., Championship `E1` data) and xG (FBref / Understat), validating each in walk-forward backtest.
+## Known limitations
+
+- **Goals-only ratings.** No xG, injuries, transfers or squad values, so expect the model to stay
+  behind 538's SPI. The backtest measures the gap rather than assuming it.
+- **Promoted clubs** start at the 25th-percentile Premier League rating. A prior based on
+  Championship results would be better.
+- **Simulation simplifications.** Ratings stay fixed for the rest of the season and matches are
+  independent, so probabilities are slightly overconfident about the final table. Ties are
+  broken by points, goal difference, goals scored, then a coin flip (not head-to-head).
+- **538 benchmark data comes from a mirror.** The `fivethirtyeight/data` GitHub repo only links
+  to the CSVs. The loader tries 538's own URL, DataHub and a Wayback Machine copy. If none work,
+  save the file as `data/raw/spi_matches.csv` yourself.
+- **Early-season data check.** The "20 teams per season" check counts distinct *home* teams, so
+  during roughly the first six matchweeks of a new season it can fail even though the data is
+  fine. See [DESIGN.md](DESIGN.md#13-known-limitations--roadmap) for details and the fix.
+
+## Roadmap
+
+Done: real backtest, static dashboard, calibration and track record, technical design doc,
+automated Pages refresh, upcoming fixture dates, hyperparameter tuning with holdout seasons.
+
+Next:
+
+1. **Data-engineering upgrade.** Explicit bronze / silver / gold layers in DuckDB (raw audit
+   tables, SQL marts for standings, ratings and predictions), a `pipeline_runs` table recording
+   row counts, checksums and check status, and typed schema contracts.
+2. **Model improvements.** A promoted-team prior from Championship (`E1`) data, and xG from
+   FBref or Understat. Validate each in the walk-forward backtest before adopting it.

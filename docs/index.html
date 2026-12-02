@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Premier League Predictions — plpredict</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
+
 <body>
   <header class="masthead">
     <div class="container masthead-inner">
@@ -40,7 +42,8 @@
           <h2>Projected Final Table</h2>
           <p class="panel-note">
             Click any column header to sort. Attack (ATT) and Defence (DEF) are log-strengths from a
-            time-decayed Dixon-Coles Poisson model; probabilities come from <span id="sims-count">10,000</span> Monte Carlo season simulations.
+            time-decayed Dixon-Coles Poisson model; probabilities come from <span id="sims-count">10,000</span> Monte
+            Carlo season simulations.
           </p>
         </div>
       </div>
@@ -50,15 +53,24 @@
             <tr>
               <th class="col-rank" data-sort="rank">#</th>
               <th class="col-team" data-sort="team">Team</th>
-              <th class="num" data-sort="mp" title="Matches Played">MP</th>
-              <th class="num" data-sort="gd" title="Goal Difference">GD</th>
-              <th class="num" data-sort="pts" title="Current Points">PTS</th>
-              <th class="num rating-col" data-sort="attack" title="Attack log-strength (higher = more goals scored)">ATT</th>
-              <th class="num rating-col" data-sort="defence" title="Defence log-strength (higher = fewer goals conceded)">DEF</th>
-              <th class="num" data-sort="exp_points" title="Simulated expected final points">PROJ. PTS</th>
-              <th class="num heat-col" data-sort="p_title">WIN LEAGUE</th>
-              <th class="num heat-col" data-sort="p_top4">TOP 4</th>
-              <th class="num heat-col" data-sort="p_relegation">RELEGATE</th>
+              <th class="num" data-sort="mp" data-tip="Matches played so far this season.">MP</th>
+              <th class="num" data-sort="gd" data-tip="Goal Difference: goals scored minus goals conceded.">GD</th>
+              <th class="num" data-sort="pts" data-tip="Current real-world league points (3 for a win, 1 for a draw).">
+                PTS</th>
+              <th class="num rating-col" data-sort="attack"
+                data-tip="Attack rating vs. league average (0.00). Positive means the team scores more goals than average.">
+                ATT</th>
+              <th class="num rating-col" data-sort="defence"
+                data-tip="Defence rating vs. league average (0.00). Positive means the team concedes fewer goals than average.">
+                DEF</th>
+              <th class="num" data-sort="exp_points" data-tip="Average final points across 10,000 simulated seasons.">
+                PROJ. PTS</th>
+              <th class="num heat-col" data-sort="p_title"
+                data-tip="Chance of finishing 1st and winning the Premier League.">WIN LEAGUE</th>
+              <th class="num heat-col" data-sort="p_top4"
+                data-tip="Chance of finishing in the top 4 (Champions League spots).">TOP 4</th>
+              <th class="num heat-col" data-sort="p_relegation"
+                data-tip="Chance of finishing in the bottom 3 (18th–20th) and being relegated.">RELEGATE</th>
             </tr>
           </thead>
           <tbody id="forecast-tbody"></tbody>
@@ -127,13 +139,19 @@
         <div>
           <h2>Walk-Forward Backtest vs. 538 SPI</h2>
           <p class="panel-note">
-            Out-of-sample predictions refit every 28 days on strictly prior matches. Lower is better for all three metrics.
+            Out-of-sample predictions refit every 28 days on strictly prior matches. Lower is better for all three
+            metrics.
           </p>
         </div>
         <div class="metric-pills" id="metric-pills">
-          <button class="pill active" data-metric="brier">Brier Score</button>
-          <button class="pill" data-metric="rps">Ranked Prob. Score</button>
-          <button class="pill" data-metric="log_loss">Log Loss</button>
+          <button class="pill active" data-metric="brier"
+            data-tip="Measures how close predicted win/draw/loss odds were to what actually happened. Lower is better.">Brier
+            Score</button>
+          <button class="pill" data-metric="rps"
+            data-tip="Like Brier score, but rewards predicting a draw over an away win when the home team wins. Lower is better.">Ranked
+            Prob. Score</button>
+          <button class="pill" data-metric="log_loss"
+            data-tip="Heavily penalizes being very confident in the wrong result. Lower is better.">Log Loss</button>
         </div>
       </div>
 
@@ -149,23 +167,23 @@
         </div>
 
         <div class="card">
-          <h3>Current Team Strengths (Attack vs. Defence)</h3>
-          <p class="panel-note">Top-right = strong attack &amp; strong defence.</p>
-          <div id="ratings-chart" class="svg-wrap"></div>
+          <h3>Probability Calibration (Reliability Diagram)</h3>
+          <p class="panel-note" id="cal-note">
+            Predicted H/D/A probabilities vs. observed outcome frequencies across all out-of-sample matches.
+            Closer to the diagonal means better calibration.
+          </p>
+          <div class="legend">
+            <span><i class="dot dot-model"></i>plpredict</span>
+            <span><i class="dot dot-spi"></i>538 SPI (matched)</span>
+          </div>
+          <div id="cal-chart" class="svg-wrap"></div>
         </div>
       </div>
 
       <div class="card table-card">
-        <h3>Probability Calibration (Reliability Diagram)</h3>
-        <p class="panel-note" id="cal-note">
-          Predicted H/D/A probabilities vs. observed outcome frequencies across all out-of-sample matches.
-          Closer to the diagonal means better calibration.
-        </p>
-        <div class="legend">
-          <span><i class="dot dot-model"></i>plpredict</span>
-          <span><i class="dot dot-spi"></i>538 SPI (matched)</span>
-        </div>
-        <div id="cal-chart" class="svg-wrap"></div>
+        <h3>Current Team Strengths (Attack vs. Defence)</h3>
+        <p class="panel-note">Top-right = strong attack &amp; strong defence.</p>
+        <div id="ratings-chart" class="svg-wrap"></div>
       </div>
 
       <div class="card table-card">
@@ -188,16 +206,20 @@
     </section>
   </main>
 
+  <div id="chart-tooltip" class="chart-tooltip" role="tooltip" hidden></div>
+
   <footer class="site-footer">
     <div class="container footer-inner">
       <p>
         Built with <strong>plpredict</strong> — Dixon-Coles Poisson model with exponential time decay
         (half-life 365 days) &amp; Monte Carlo simulation. Results data from football-data.co.uk;
-        2016–2022 benchmark from FiveThirtyEight SPI archive.
+        2016–2022 benchmark from FiveThirtyEight SPI archive. Website by <a
+          href="https://github.com/thearuniyer">@thearuniyer</a>
       </p>
     </div>
   </footer>
 
   <script src="app.js"></script>
 </body>
+
 </html>

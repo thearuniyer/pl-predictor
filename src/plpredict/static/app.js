@@ -4,6 +4,90 @@ let sortDir = "desc";
 let activeMetric = "brier";
 let fixturesView = "club";
 
+const CLUB_CRESTS = {
+  "Arsenal": ["#EF0107", "#FFFFFF", "ARS"],
+  "Aston Villa": ["#670E36", "#95BFE5", "AVL"],
+  "AFC Bournemouth": ["#DA291C", "#111111", "BOU"],
+  "Brentford": ["#E30613", "#FFFFFF", "BRE"],
+  "Brighton and Hove Albion": ["#0057B8", "#FFFFFF", "BHA"],
+  "Burnley": ["#6C1D45", "#99D6EA", "BUR"],
+  "Chelsea": ["#034694", "#FFFFFF", "CHE"],
+  "Coventry": ["#68A8DF", "#FFFFFF", "COV"],
+  "Crystal Palace": ["#1B458F", "#C4122E", "CRY"],
+  "Everton": ["#003399", "#FFFFFF", "EVE"],
+  "Fulham": ["#111111", "#FFFFFF", "FUL"],
+  "Hull City": ["#F5971D", "#111111", "HUL"],
+  "Ipswich Town": ["#0054A6", "#FFFFFF", "IPS"],
+  "Leeds United": ["#1D428A", "#FFCD00", "LEE"],
+  "Leicester City": ["#003090", "#FDBE11", "LEI"],
+  "Liverpool": ["#C8102E", "#FFFFFF", "LIV"],
+  "Luton Town": ["#F78F1E", "#002D62", "LUT"],
+  "Manchester City": ["#6CABDD", "#1C2C5B", "MCI"],
+  "Manchester United": ["#DA291C", "#FBE122", "MUN"],
+  "Newcastle United": ["#241F20", "#FFFFFF", "NEW"],
+  "Nottingham Forest": ["#DD0000", "#FFFFFF", "NFO"],
+  "Sheffield United": ["#EE2737", "#111111", "SHU"],
+  "Southampton": ["#D71920", "#FFFFFF", "SOU"],
+  "Sunderland": ["#EB172B", "#FFFFFF", "SUN"],
+  "Tottenham Hotspur": ["#132257", "#FFFFFF", "TOT"],
+  "West Ham United": ["#7A263A", "#1BB1E7", "WHU"],
+  "Wolverhampton Wanderers": ["#FDB913", "#231F20", "WOL"],
+};
+
+function clubCrestSvg(team) {
+  const entry = CLUB_CRESTS[team];
+  const primary = entry ? entry[0] : "#555e6b";
+  const secondary = entry ? entry[1] : "#ffffff";
+  const code = entry ? entry[2] : team.slice(0, 3).toUpperCase();
+  return `<svg class="club-crest" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M12 2 L21 5 V12 C21 17.2 17 20.8 12 22 C7 20.8 3 17.2 3 12 V5 Z" fill="${primary}" stroke="${secondary}" stroke-width="1.3"/>
+    <text x="12" y="14.5" text-anchor="middle" font-size="6.8" font-weight="800" fill="${secondary}" font-family="system-ui, sans-serif">${code}</text>
+  </svg>`;
+}
+
+function showTooltip(event, html) {
+  const tip = document.getElementById("chart-tooltip");
+  tip.innerHTML = html;
+  tip.hidden = false;
+  positionTooltip(event);
+}
+
+function positionTooltip(event) {
+  const tip = document.getElementById("chart-tooltip");
+  if (tip.hidden) return;
+  const pad = 12;
+  const rect = tip.getBoundingClientRect();
+  let left = event.clientX + pad;
+  let top = event.clientY - rect.height - pad;
+  if (left + rect.width > window.innerWidth - 8) {
+    left = event.clientX - rect.width - pad;
+  }
+  if (top < 8) {
+    top = event.clientY + pad;
+  }
+  tip.style.left = `${Math.max(8, left)}px`;
+  tip.style.top = `${top}px`;
+}
+
+function hideTooltip() {
+  document.getElementById("chart-tooltip").hidden = true;
+}
+
+function initDataTips() {
+  document.addEventListener("mouseover", (e) => {
+    const el = e.target.closest("[data-tip]");
+    if (el) showTooltip(e, el.dataset.tip);
+  });
+  document.addEventListener("mousemove", (e) => {
+    if (e.target.closest("[data-tip]") || e.target.closest("[data-chart-tip]")) {
+      positionTooltip(e);
+    }
+  });
+  document.addEventListener("mouseout", (e) => {
+    if (e.target.closest("[data-tip]")) hideTooltip();
+  });
+}
+
 function initTheme() {
   const saved = localStorage.getItem("plpredict-theme") || "light";
   applyTheme(saved);
@@ -59,13 +143,13 @@ function renderSummary() {
 
   const leader = [...DATA.standings].sort((a, b) => b.p_title - a.p_title)[0];
   const boxes = [
-    { label: "Matches Played", value: `${m.matches_played} / ${m.matches_played + m.fixtures_remaining}` },
-    { label: "Title Favourite", value: leader ? `${leader.team} (${fmtPct(leader.p_title)})` : "—" },
-    { label: "Home Advantage", value: `+${m.home_adv.toFixed(2)} log-goals` },
-    { label: "Dixon-Coles ρ", value: m.rho.toFixed(3) },
+    { label: "Matches Played", value: `${m.matches_played} / ${m.matches_played + m.fixtures_remaining}`, tip: "Premier League games finished so far out of 380 total." },
+    { label: "Title Favourite", value: leader ? `${leader.team} (${fmtPct(leader.p_title)})` : "—", tip: "Club most likely to finish 1st across 10,000 simulated seasons." },
+    { label: "Home Advantage", value: `+${m.home_adv.toFixed(2)} log-goals`, tip: "Extra scoring boost for the home team (~35% more expected goals than away)." },
+    { label: "Dixon-Coles ρ", value: m.rho.toFixed(3), tip: "Small adjustment that fixes how often low-scoring games (0–0, 1–0, 0–1, 1–1) happen." },
   ];
   document.getElementById("summary-strip").innerHTML = boxes
-    .map((b) => `<div class="stat-box"><div class="stat-label">${b.label}</div><div class="stat-value">${b.value}</div></div>`)
+    .map((b) => `<div class="stat-box" data-tip="${b.tip}"><div class="stat-label">${b.label} <span class="info-dot">?</span></div><div class="stat-value">${b.value}</div></div>`)
     .join("");
 }
 
@@ -95,7 +179,7 @@ function renderTable() {
       return `
         <tr class="${divider}">
           <td class="col-rank">${i + 1}</td>
-          <td class="col-team">${r.team}</td>
+          <td class="col-team"><span class="team-cell">${clubCrestSvg(r.team)}<span>${r.team}</span></span></td>
           <td class="num">${r.mp}</td>
           <td class="num">${r.gd > 0 ? "+" + r.gd : r.gd}</td>
           <td class="num"><strong>${r.pts}</strong></td>
@@ -163,7 +247,7 @@ function fixtureRowHtml(f) {
     <div class="fixture-row">
       <div class="fixture-top">
         <span class="fixture-teams">${meta}${f.home} vs. ${f.away}</span>
-        <span class="fixture-xg">${f.xg_home.toFixed(2)} – ${f.xg_away.toFixed(2)} xG</span>
+        <span class="fixture-xg" data-tip="Expected Goals (xG): average goals our model expects each team to score in this match.">${f.xg_home.toFixed(2)} – ${f.xg_away.toFixed(2)} xG</span>
       </div>
       <div class="prob-bar">
         <div class="prob-h" style="width:${ph}%">${ph >= 12 ? ph + "%" : ""}</div>
@@ -281,23 +365,39 @@ function renderBacktest() {
 
   bt.forEach((row, idx) => {
     const gx = pad.l + idx * groupW + groupW / 2;
+    const mVal = row.models["plpredict model"]?.[activeMetric];
+    const cVal = row.models["climatology baseline"]?.[activeMetric];
+    const sVal = row.models["538 SPI (archived)"]?.[activeMetric];
+    const tipHtml = `<strong>${row.label} (${row.n} matches)</strong>`
+      + (mVal !== undefined ? `plpredict: ${mVal.toFixed(4)}<br>` : "")
+      + (cVal !== undefined ? `Climatology: ${cVal.toFixed(4)}<br>` : "")
+      + (sVal !== undefined ? `538 SPI: ${sVal.toFixed(4)}` : "");
     series.forEach((s, si) => {
       const val = row.models[s.key]?.[activeMetric];
       if (typeof val !== "number") return;
       const x = gx + (si - 1) * (barW + 2) - barW / 2;
       const y = yScale(val);
       const h = Math.max(1, pad.t + plotH - y);
-      svg += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW}" height="${h.toFixed(1)}" fill="${s.color}" rx="1"><title>${row.label} ${s.key}: ${val.toFixed(4)}</title></rect>`;
+      svg += `<rect class="svg-interactive" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW}" height="${h.toFixed(1)}" fill="${s.color}" rx="1" opacity="0.88" data-chart-tip="${tipHtml.replace(/"/g, "&quot;")}" />`;
     });
     svg += `<text x="${gx}" y="${H - 12}" text-anchor="middle" font-size="10" fill="var(--muted)">${row.label.slice(0, 4)}</text>`;
   });
   svg += "</svg>";
-  document.getElementById("bt-chart").innerHTML = svg;
+  const wrap = document.getElementById("bt-chart");
+  wrap.innerHTML = svg;
+  bindChartTips(wrap);
+}
+
+function bindChartTips(container) {
+  container.querySelectorAll("[data-chart-tip]").forEach((el) => {
+    el.addEventListener("mouseenter", (e) => showTooltip(e, el.dataset.chartTip));
+    el.addEventListener("mouseleave", hideTooltip);
+  });
 }
 
 function renderRatingsScatter() {
   const teams = DATA.standings;
-  const W = 520, H = 280, pad = { t: 20, r: 24, b: 36, l: 46 };
+  const W = 760, H = 360, pad = { t: 22, r: 40, b: 38, l: 50 };
   const plotW = W - pad.l - pad.r;
   const plotH = H - pad.t - pad.b;
 
@@ -319,11 +419,14 @@ function renderRatingsScatter() {
     const y = yScale(t.defence);
     const color = t.rating >= 0 ? "var(--accent-blue)" : "var(--accent-coral)";
     const short = t.team.replace("Manchester ", "Man ").replace("Brighton and Hove Albion", "Brighton").replace("Wolverhampton Wanderers", "Wolves").replace("Tottenham Hotspur", "Spurs").replace("Nottingham Forest", "Nott'm Forest");
-    svg += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" fill="${color}" opacity="0.85"><title>${t.team}: ATT ${t.attack.toFixed(2)}, DEF ${t.defence.toFixed(2)}</title></circle>`;
-    svg += `<text x="${(x + 6).toFixed(1)}" y="${(y + 3).toFixed(1)}" font-size="9.5" fill="var(--ink)">${short}</text>`;
+    const tipHtml = `<strong>${t.team}</strong>ATT: ${t.attack >= 0 ? "+" : ""}${t.attack.toFixed(2)} · DEF: ${t.defence >= 0 ? "+" : ""}${t.defence.toFixed(2)}<br>Proj. Pts: ${t.exp_points.toFixed(1)} · Top 4: ${fmtPct(t.p_top4)}`;
+    svg += `<circle class="svg-interactive" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="${color}" opacity="0.85" data-chart-tip="${tipHtml.replace(/"/g, "&quot;")}" />`;
+    svg += `<text x="${(x + 7).toFixed(1)}" y="${(y + 3).toFixed(1)}" font-size="9.5" fill="var(--ink)" pointer-events="none">${short}</text>`;
   });
   svg += "</svg>";
-  document.getElementById("ratings-chart").innerHTML = svg;
+  const wrap = document.getElementById("ratings-chart");
+  wrap.innerHTML = svg;
+  bindChartTips(wrap);
 }
 
 function renderCalibration() {
@@ -341,7 +444,7 @@ function renderCalibration() {
   }
   document.getElementById("cal-note").textContent = note;
 
-  const W = 680, H = 280, pad = { t: 18, r: 24, b: 36, l: 50 };
+  const W = 520, H = 260, pad = { t: 18, r: 24, b: 36, l: 46 };
   const plotW = W - pad.l - pad.r;
   const plotH = H - pad.t - pad.b;
   const xScale = (v) => pad.l + v * plotW;
@@ -367,14 +470,17 @@ function renderCalibration() {
     series.bins.forEach((b) => {
       const cx = xScale(b.mean_pred).toFixed(1);
       const cy = yScale(b.obs_freq).toFixed(1);
-      svg += `<circle cx="${cx}" cy="${cy}" r="4.5" fill="${color}"><title>${label}: pred ${(b.mean_pred * 100).toFixed(1)}%, obs ${(b.obs_freq * 100).toFixed(1)}% (n=${b.count})</title></circle>`;
+      const tipHtml = `<strong>${label}</strong>Predicted: ${(b.mean_pred * 100).toFixed(1)}%<br>Actually happened: ${(b.obs_freq * 100).toFixed(1)}%<br>Sample: ${b.count.toLocaleString()} outcomes`;
+      svg += `<circle class="svg-interactive" cx="${cx}" cy="${cy}" r="5" fill="${color}" opacity="0.9" data-chart-tip="${tipHtml.replace(/"/g, "&quot;")}" />`;
     });
   };
 
   drawSeries(s, "var(--accent-coral)", "538 SPI");
   drawSeries(m, "var(--accent-blue)", "plpredict");
   svg += "</svg>";
-  document.getElementById("cal-chart").innerHTML = svg;
+  const wrap = document.getElementById("cal-chart");
+  wrap.innerHTML = svg;
+  bindChartTips(wrap);
 }
 
 function initTrackRecord() {
@@ -394,13 +500,13 @@ function renderTrackRecord() {
   const tr = DATA.track_record || { summary: { n: 0, hits: 0, accuracy: 0 }, matches: [] };
   const s = tr.summary;
   const boxes = [
-    { label: "Matches Scored", value: `${s.n}` },
-    { label: "Top-Pick Accuracy", value: s.n ? `${(s.accuracy * 100).toFixed(1)}% (${s.hits}/${s.n})` : "—" },
-    { label: "Brier Score", value: s.brier !== undefined ? s.brier.toFixed(4) : "—" },
-    { label: "Log Loss", value: s.log_loss !== undefined ? s.log_loss.toFixed(4) : "—" },
+    { label: "Matches Scored", value: `${s.n}`, tip: "Matches in this season predicted before kickoff without peeking at results." },
+    { label: "Top-Pick Accuracy", value: s.n ? `${(s.accuracy * 100).toFixed(1)}% (${s.hits}/${s.n})` : "—", tip: "How often the model's single most likely outcome (Home, Draw, or Away) won." },
+    { label: "Brier Score", value: s.brier !== undefined ? s.brier.toFixed(4) : "—", tip: "Measures how close predicted win/draw/loss odds were to what happened. Lower is better." },
+    { label: "Log Loss", value: s.log_loss !== undefined ? s.log_loss.toFixed(4) : "—", tip: "Heavily penalizes being very confident in the wrong result. Lower is better." },
   ];
   document.getElementById("track-summary").innerHTML = boxes
-    .map((b) => `<div class="stat-box"><div class="stat-label">${b.label}</div><div class="stat-value">${b.value}</div></div>`)
+    .map((b) => `<div class="stat-box" data-tip="${b.tip}"><div class="stat-label">${b.label} <span class="info-dot">?</span></div><div class="stat-value">${b.value}</div></div>`)
     .join("");
 
   const club = document.getElementById("track-filter").value;
@@ -442,6 +548,7 @@ function renderTrackRecord() {
 async function main() {
   initTheme();
   initTabs();
+  initDataTips();
   const res = await fetch("data.json");
   DATA = await res.json();
   renderSummary();
