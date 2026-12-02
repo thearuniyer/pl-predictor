@@ -190,3 +190,47 @@ def test_parse_seasons_accepts_ranges_lists_and_empty():
     assert parse_seasons("2018-2020") == [2018, 2019, 2020]
     assert parse_seasons("2018,2021") == [2018, 2021]
     assert parse_seasons("") == []
+
+
+def test_clean_fpl_fixtures_maps_teams_and_drops_finished():
+    teams = [
+        {"id": 1, "name": "Arsenal"},
+        {"id": 2, "name": "Man Utd"},
+        {"id": 3, "name": "Spurs"},
+    ]
+    raw_fixtures = [
+        {
+            "event": 12,
+            "finished": True,
+            "kickoff_time": "2026-11-20T15:00:00Z",
+            "team_h": 1,
+            "team_a": 2,
+        },
+        {
+            "event": 14,
+            "finished": False,
+            "kickoff_time": "2026-12-06T17:30:00Z",
+            "team_h": 2,
+            "team_a": 3,
+        },
+        {
+            "event": None,
+            "finished": False,
+            "kickoff_time": None,
+            "team_h": 3,
+            "team_a": 1,
+        },
+    ]
+    out = clean.clean_fpl_fixtures(
+        raw_fixtures,
+        teams,
+        season=2026,
+        known_teams={"Arsenal", "Manchester United", "Tottenham Hotspur"},
+    )
+    assert len(out) == 2
+    assert out.loc[0, "home_team"] == "Manchester United"
+    assert out.loc[0, "away_team"] == "Tottenham Hotspur"
+    assert int(out.loc[0, "matchweek"]) == 14
+    assert str(out.loc[0, "date"]) == "2026-12-06"
+    assert pd.isna(out.loc[1, "date"])
+    assert out.attrs["unmapped_teams"] == []

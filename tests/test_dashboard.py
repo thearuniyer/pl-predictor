@@ -23,9 +23,22 @@ def test_calibration_bins():
 
 
 def test_build_and_render_dashboard(tmp_path):
-    df, _, _, _ = synthetic_league(n_seasons=2, seed=42, first_season=2023, truncate_last=100)
+    df, teams, _, _ = synthetic_league(n_seasons=2, seed=42, first_season=2023, truncate_last=100)
     con = storage.connect(":memory:")
     storage.upsert_matches(con, df)
+    sched = pd.DataFrame(
+        [
+            {
+                "season": 2024,
+                "matchweek": 15,
+                "kickoff_utc": "2024-12-07T15:00:00Z",
+                "date": pd.Timestamp("2024-12-07").date(),
+                "home_team": teams[0],
+                "away_team": teams[1],
+            }
+        ]
+    )
+    storage.replace_table(con, "fixtures", sched)
 
     data = dashboard.build_dashboard_data(
         con,
@@ -38,6 +51,8 @@ def test_build_and_render_dashboard(tmp_path):
     assert data["meta"]["fixtures_remaining"] == 280
     assert len(data["standings"]) == 20
     assert len(data["fixtures"]) == 280
+    scheduled_dates = [f["date"] for f in data["fixtures"] if f["date"] is not None]
+    assert scheduled_dates == ["2024-12-07"]
     assert data["calibration"]["model"]["n_outcomes"] == 300
     assert data["track_record"]["summary"]["n"] == 100
     assert len(data["track_record"]["matches"]) == 100

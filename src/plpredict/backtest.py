@@ -25,7 +25,7 @@ def walk_forward(
     refit_days: int = 28,
     half_life_days: float = 365.0,
     min_train_matches: int = 380,
-    ridge: float = 1e-3,
+    ridge: float = 1.0,
 ) -> pd.DataFrame:
     """Predict every match of `season` using only matches played before each refit date."""
     matches_df = matches.copy()

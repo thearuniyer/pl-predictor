@@ -159,7 +159,7 @@ def _backtest_summary(
     spi: pd.DataFrame | None,
     refit_days: int = 28,
     half_life_days: float = 365.0,
-    ridge: float = 1e-3,
+    ridge: float = 1.0,
 ) -> tuple[list[dict], dict, dict[int, pd.DataFrame]]:
     """Run walk-forward backtests across all seasons with prior training history."""
     seasons = sorted(int(season) for season in matches["season"].unique())
@@ -192,7 +192,7 @@ def _build_track_record(
     season: int,
     preds: pd.DataFrame | None = None,
     half_life_days: float = 365.0,
-    ridge: float = 1e-3,
+    ridge: float = 1.0,
 ) -> dict:
     """Score match-by-match out-of-sample predictions against actual results for `season`."""
     if preds is None:
@@ -294,7 +294,7 @@ def build_dashboard_data(
     season: int,
     n_sims: int = 10_000,
     half_life_days: float = 365.0,
-    ridge: float = 1e-3,
+    ridge: float = 1.0,
     include_backtest: bool = True,
 ) -> dict:
     """Compute forecast table, remaining fixtures, ratings, calibration, and track record."""

@@ -224,7 +224,7 @@ def main(argv: list[str] | None = None) -> int:
     p_bt.add_argument("--season", type=int, required=True, help="season start year, e.g. 2024")
     p_bt.add_argument("--refit-days", type=int, default=28)
     p_bt.add_argument("--half-life", type=float, default=365.0, help="time-decay half-life, days")
-    p_bt.add_argument("--ridge", type=float, default=1e-3,
+    p_bt.add_argument("--ridge", type=float, default=1.0,
                       help="shrinkage towards an average team; larger = less trust in few matches")
     p_bt.set_defaults(func=cmd_backtest)
 
@@ -232,7 +232,7 @@ def main(argv: list[str] | None = None) -> int:
     p_sim.add_argument("--season", type=int, default=current_season_start())
     p_sim.add_argument("--sims", type=int, default=10_000)
     p_sim.add_argument("--half-life", type=float, default=365.0)
-    p_sim.add_argument("--ridge", type=float, default=1e-3,
+    p_sim.add_argument("--ridge", type=float, default=1.0,
                        help="shrinkage towards an average team; larger = less trust in few matches")
     p_sim.set_defaults(func=cmd_simulate)
 
@@ -252,7 +252,7 @@ def main(argv: list[str] | None = None) -> int:
     p_dash.add_argument("--out", default="docs", help="output directory (default: docs)")
     p_dash.add_argument("--sims", type=int, default=10_000)
     p_dash.add_argument("--half-life", type=float, default=365.0)
-    p_dash.add_argument("--ridge", type=float, default=1e-3)
+    p_dash.add_argument("--ridge", type=float, default=1.0)
     p_dash.add_argument("--skip-backtest", action="store_true", help="omit historical backtest")
     p_dash.set_defaults(func=cmd_dashboard)
 

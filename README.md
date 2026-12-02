@@ -144,20 +144,20 @@ The static site in `docs/` (`plpredict dashboard`) follows the editorial style o
 
 ## Backtest results
 
-Walk-forward backtest (`refit_days=28`, `half_life_days=365`, `ridge=1e-3`; lower is better):
+Walk-forward backtest (`refit_days=28`, `half_life_days=365`, `ridge=1.0`; lower is better):
 
 | Season | Matches | Model (Brier / RPS / LogLoss) | Climatology (Brier / RPS / LogLoss) | 538 SPI (Brier / RPS / LogLoss) |
 | :--- | :---: | :--- | :--- | :--- |
-| 2017/18 | 380 | 0.5791 / 0.1944 / 0.9804 | 0.6470 / 0.2264 / 1.0710 | **0.5632 / 0.1875 / 0.9475** |
-| 2018/19 | 380 | 0.5267 / 0.1876 / 0.9024 | 0.6303 / 0.2377 / 1.0441 | **0.5215 / 0.1856 / 0.8908** |
-| 2019/20 | 380 | **0.5740 / 0.1978 / 0.9675** | 0.6442 / 0.2302 / 1.0657 | 0.5799 / 0.2006 / 0.9794 |
-| 2020/21 | 380 | 0.6103 / 0.2188 / 1.0256 | 0.6647 / 0.2469 / 1.0905 | **0.6030 / 0.2158 / 1.0151** |
-| 2021/22 | 380 | 0.5666 / 0.1960 / 0.9585 | 0.6479 / 0.2350 / 1.0696 | **0.5594 / 0.1920 / 0.9458** |
-| 2022/23 | 380 | 0.5976 / 0.2107 / 1.0028 | 0.6337 / 0.2286 / 1.0508 | **0.5815 / 0.2032 / 0.9780** |
-| 2023/24 | 380 | **0.5458 / 0.1893 / 0.9266** | 0.6368 / 0.2337 / 1.0535 | — |
-| 2024/25 | 380 | **0.5915 / 0.2040 / 0.9887** | 0.6562 / 0.2355 / 1.0818 | — |
-| 2025/26 | 380 | **0.6176 / 0.2095 / 1.0333** | 0.6565 / 0.2278 / 1.0851 | — |
-| 2026/27 *(partial)* | 120 | 0.6604 / 0.2304 / 1.1808 | **0.6586 / 0.2287 / 1.0875** | — |
+| 2017/18 | 380 | 0.5737 / 0.1917 / 0.9665 | 0.6470 / 0.2264 / 1.0710 | **0.5632 / 0.1875 / 0.9475** |
+| 2018/19 | 380 | 0.5276 / 0.1879 / 0.9033 | 0.6303 / 0.2377 / 1.0441 | **0.5215 / 0.1856 / 0.8908** |
+| 2019/20 | 380 | **0.5744 / 0.1978 / 0.9679** | 0.6442 / 0.2302 / 1.0657 | 0.5799 / 0.2006 / 0.9794 |
+| 2020/21 | 380 | 0.6117 / 0.2194 / 1.0274 | 0.6647 / 0.2469 / 1.0905 | **0.6030 / 0.2158 / 1.0151** |
+| 2021/22 | 380 | 0.5658 / 0.1954 / 0.9559 | 0.6479 / 0.2350 / 1.0696 | **0.5594 / 0.1920 / 0.9458** |
+| 2022/23 | 380 | 0.5955 / 0.2098 / 0.9993 | 0.6337 / 0.2286 / 1.0508 | **0.5815 / 0.2032 / 0.9780** |
+| 2023/24 | 380 | **0.5460 / 0.1894 / 0.9268** | 0.6368 / 0.2337 / 1.0535 | — |
+| 2024/25 | 380 | **0.5923 / 0.2046 / 0.9902** | 0.6562 / 0.2355 / 1.0818 | — |
+| 2025/26 | 380 | **0.6140 / 0.2077 / 1.0234** | 0.6565 / 0.2278 / 1.0851 | — |
+| 2026/27 *(partial)* | 120 | **0.6312 / 0.2169 / 1.0549** | 0.6586 / 0.2287 / 1.0875 | — |
 
 ## Next steps
 
@@ -166,6 +166,6 @@ Walk-forward backtest (`refit_days=28`, `half_life_days=365`, `ridge=1e-3`; lowe
 3. ~~Add calibration plots and a live prediction track record scored against results.~~ (Done)
 4. ~~Technical design doc ([DESIGN.md](DESIGN.md)) and codebase readability refactor.~~ (Done)
 5. ~~Automate `docs/` refresh in `.github/workflows/refresh.yml` for GitHub Pages.~~ (Done)
-6. **Live fixture schedule**: Ingest upcoming fixture dates (e.g., `football-data.org` / FPL API) so Remaining Matches show kickoff dates.
+6. ~~**Live fixture schedule**: Ingest upcoming fixture dates (e.g., `football-data.org` / FPL API) so Remaining Matches show kickoff dates.~~ (Done)
 7. **Data-engineering upgrade**: Add explicit Bronze/Silver/Gold layers in DuckDB (raw audit tables, SQL Gold marts for standings/ratings/predictions), a `pipeline_runs` observability table (row counts, checksums, check status), and typed schema contracts.
 8. **Model improvements**: Add a promoted-team prior (e.g., Championship `E1` data) and xG (FBref / Understat), validating each in walk-forward backtest.

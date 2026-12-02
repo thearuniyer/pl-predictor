@@ -2,6 +2,7 @@ let DATA = null;
 let sortKey = "exp_points";
 let sortDir = "desc";
 let activeMetric = "brier";
+let fixturesView = "club";
 
 function initTheme() {
   const saved = localStorage.getItem("plpredict-theme") || "light";
@@ -135,43 +136,73 @@ function initFixtures() {
     sel.appendChild(opt);
   });
   sel.addEventListener("change", renderFixtures);
+
+  const hasDates = DATA.fixtures.some((f) => f.date);
+  if (hasDates) {
+    fixturesView = "schedule";
+  }
+  const pills = document.querySelectorAll("#fixtures-view-pills .pill");
+  pills.forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.view === fixturesView);
+    btn.addEventListener("click", () => {
+      pills.forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      fixturesView = btn.dataset.view;
+      renderFixtures();
+    });
+  });
   renderFixtures();
+}
+
+function fixtureRowHtml(f) {
+  const ph = Math.round(f.p_home * 100);
+  const pd = Math.round(f.p_draw * 100);
+  const pa = Math.max(0, 100 - ph - pd);
+  const meta = f.date ? `<span class="fixture-date">${f.matchweek ? "MW" + f.matchweek + " · " : ""}${f.date}</span>` : "";
+  return `
+    <div class="fixture-row">
+      <div class="fixture-top">
+        <span class="fixture-teams">${meta}${f.home} vs. ${f.away}</span>
+        <span class="fixture-xg">${f.xg_home.toFixed(2)} – ${f.xg_away.toFixed(2)} xG</span>
+      </div>
+      <div class="prob-bar">
+        <div class="prob-h" style="width:${ph}%">${ph >= 12 ? ph + "%" : ""}</div>
+        <div class="prob-d" style="width:${pd}%">${pd >= 12 ? pd + "%" : ""}</div>
+        <div class="prob-a" style="width:${pa}%">${pa >= 12 ? pa + "%" : ""}</div>
+      </div>
+    </div>`;
 }
 
 function renderFixtures() {
   const selected = document.getElementById("club-filter").value;
-  const clubs = selected === "ALL" ? DATA.standings.map((s) => s.team) : [selected];
   const container = document.getElementById("fixtures-container");
 
+  if (fixturesView === "schedule") {
+    const filtered = selected === "ALL"
+      ? DATA.fixtures
+      : DATA.fixtures.filter((f) => f.home === selected || f.away === selected);
+    container.innerHTML = `
+      <div class="club-card" style="grid-column: 1 / -1;">
+        <div class="club-card-header">
+          <span>${selected === "ALL" ? "Upcoming Match Schedule" : selected + " — Remaining Schedule"}</span>
+          <span class="club-card-count">${filtered.length} matches</span>
+        </div>
+        ${filtered.map(fixtureRowHtml).join("") || '<div class="fixture-row">No remaining fixtures.</div>'}
+      </div>`;
+    return;
+  }
+
+  const clubs = selected === "ALL" ? DATA.standings.map((s) => s.team) : [selected];
   container.innerHTML = clubs
     .map((club) => {
       const list = DATA.fixtures.filter((f) => f.home === club || f.away === club);
-      const rowsHtml = list
-        .map((f) => {
-          const ph = Math.round(f.p_home * 100);
-          const pd = Math.round(f.p_draw * 100);
-          const pa = Math.max(0, 100 - ph - pd);
-          return `
-            <div class="fixture-row">
-              <div class="fixture-top">
-                <span class="fixture-teams">${f.home} vs. ${f.away}</span>
-                <span class="fixture-xg">${f.xg_home.toFixed(2)} – ${f.xg_away.toFixed(2)} xG</span>
-              </div>
-              <div class="prob-bar">
-                <div class="prob-h" style="width:${ph}%">${ph >= 12 ? ph + "%" : ""}</div>
-                <div class="prob-d" style="width:${pd}%">${pd >= 12 ? pd + "%" : ""}</div>
-                <div class="prob-a" style="width:${pa}%">${pa >= 12 ? pa + "%" : ""}</div>
-              </div>
-            </div>`;
-        })
-        .join("");
       return `
         <div class="club-card">
           <div class="club-card-header">
             <span>${club}</span>
             <span class="club-card-count">${list.length} remaining</span>
           </div>
-          ${rowsHtml || '<div class="fixture-row">No remaining fixtures.</div>'}
+          ${list.map(fixtureRowHtml).join("") || '<div class="fixture-row">No remaining fixtures.</div>'}
         </div>`;
     })
     .join("");

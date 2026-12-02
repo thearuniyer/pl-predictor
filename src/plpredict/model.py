@@ -80,7 +80,7 @@ def fit(
     matches: pd.DataFrame,
     as_of: pd.Timestamp | str | None = None,
     half_life_days: float = 365.0,
-    ridge: float = 1e-3,
+    ridge: float = 1.0,
 ) -> DixonColes:
     """Fit on matches played strictly before `as_of` (default: use everything)."""
     df = matches.copy()
