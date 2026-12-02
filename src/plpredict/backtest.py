@@ -8,6 +8,9 @@ Metrics (lower is better for all three):
 
 from __future__ import annotations
 
+import time
+from collections.abc import Callable
+
 import numpy as np
 import pandas as pd
 
@@ -174,3 +177,133 @@ def calibration_bins(
             }
         )
     return {"ece": round(float(ece), 4), "n_outcomes": total, "bins": bins}
+
+
+def early_season_mask(preds: pd.DataFrame, n_matches: int = 120) -> pd.Series:
+    """True for the first `n_matches` predictions (by date) of each season.
+
+    120 matches is about 12 matchweeks. This is the stretch where teams have few games this
+    season, promoted clubs are rated from almost nothing, and an overconfident model hurts most.
+    """
+    ordered = preds.sort_values(["season", "date"])
+    rank = ordered.groupby("season").cumcount()
+    return (rank < n_matches).reindex(preds.index)
+
+
+def _pooled_scores(
+    frames: list[pd.DataFrame],
+    matches: pd.DataFrame,
+    early_matches: int,
+    p_cols: tuple[str, str, str] | None,
+) -> dict[str, float]:
+    """Score several seasons pooled together, overall and for early-season matches only.
+
+    With `p_cols=None` the model columns are used; otherwise the climatology baseline is
+    attached per season (frequencies from before that season, so it never peeks ahead).
+    """
+    if not frames:
+        return {}
+    pooled = []
+    for frame in frames:
+        frame = frame.copy()
+        frame["date"] = pd.to_datetime(frame["date"])
+        if p_cols is not None:
+            home, draw, away = baseline_probs(matches, frame["date"].min())
+            frame["p_home"], frame["p_draw"], frame["p_away"] = home, draw, away
+        frame["early"] = early_season_mask(frame, early_matches)
+        pooled.append(frame)
+    both = pd.concat(pooled, ignore_index=True)
+    overall = score(both)
+    early = score(both[both["early"]])
+    return {
+        "rps": overall["rps"],
+        "log_loss": overall["log_loss"],
+        "early_rps": early["rps"],
+        "early_log_loss": early["log_loss"],
+    }
+
+
+def _format_duration(seconds: float) -> str:
+    seconds = round(seconds)
+    minutes, secs = divmod(seconds, 60)
+    return f"{minutes}m{secs:02d}s" if minutes else f"{secs}s"
+
+
+def _progress_line(
+    done: int, total: int, ridge: float, half_life: float, took: float, elapsed: float
+) -> str:
+    remaining = elapsed / done * (total - done)
+    return (
+        f"[{done}/{total}] ridge={ridge:g} half-life={half_life:g}d  "
+        f"took {_format_duration(took)}, elapsed {_format_duration(elapsed)}, "
+        f"about {_format_duration(remaining)} left"
+    )
+
+
+def _predict_seasons(
+    matches: pd.DataFrame,
+    seasons: list[int],
+    refit_days: int,
+    half_life_days: float,
+    ridge: float,
+) -> list[pd.DataFrame]:
+    """Walk-forward predictions for each season, skipping seasons with too little history."""
+    frames = [
+        walk_forward(
+            matches, season, refit_days=refit_days, half_life_days=half_life_days, ridge=ridge
+        )
+        for season in seasons
+    ]
+    return [frame for frame in frames if not frame.empty]
+
+
+def tune(
+    matches: pd.DataFrame,
+    tune_seasons: list[int],
+    holdout_seasons: list[int],
+    ridges: list[float],
+    half_lives: list[float],
+    refit_days: int = 28,
+    early_matches: int = 120,
+    progress: Callable[[str], None] | None = None,
+) -> pd.DataFrame:
+    """Grid-search ridge and half-life with walk-forward predictions.
+
+    Settings are ranked on `tune_seasons` only. `holdout_seasons` are scored with the same
+    settings but never used to rank them, so they show whether a winner generalises or just
+    got lucky on the seasons it was picked from. A climatology row is included for reference.
+
+    `progress`, if given, is called with a one-line status message as each setting finishes.
+    """
+    rows = []
+    total = len(ridges) * len(half_lives)
+    started = time.monotonic()
+    for ridge in ridges:
+        for half_life in half_lives:
+            setting_started = time.monotonic()
+            row: dict[str, float | str] = {"ridge": ridge, "half_life_days": half_life}
+            for label, seasons in (("tune", tune_seasons), ("holdout", holdout_seasons)):
+                frames = _predict_seasons(matches, seasons, refit_days, half_life, ridge)
+                scores = _pooled_scores(frames, matches, early_matches, None)
+                row.update({f"{label}_{key}": value for key, value in scores.items()})
+            rows.append(row)
+            if progress is not None:
+                progress(
+                    _progress_line(
+                        len(rows), total, ridge, half_life,
+                        time.monotonic() - setting_started, time.monotonic() - started,
+                    )
+                )
+
+    if progress is not None:
+        progress("scoring the climatology baseline...")
+    baseline: dict[str, float | str] = {"ridge": float("nan"), "half_life_days": float("nan")}
+    cols = ("p_home", "p_draw", "p_away")
+    for label, seasons in (("tune", tune_seasons), ("holdout", holdout_seasons)):
+        frames = _predict_seasons(matches, seasons, refit_days, 365.0, 1e-3)
+        scores = _pooled_scores(frames, matches, early_matches, cols)
+        baseline.update({f"{label}_{key}": value for key, value in scores.items()})
+
+    table = pd.DataFrame(rows).sort_values("tune_rps").reset_index(drop=True)
+    table.attrs["climatology"] = baseline
+    return table

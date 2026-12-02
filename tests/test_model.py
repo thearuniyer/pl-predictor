@@ -197,3 +197,76 @@ def test_score_metrics_perfect_and_worst_case():
     assert backtest.score(perfect)["rps"] == pytest.approx(0.0)
     assert backtest.score(wrong)["brier"] == pytest.approx(2.0)
     assert backtest.score(wrong)["rps"] == pytest.approx(1.0)
+
+
+def test_larger_ridge_shrinks_ratings_towards_average(league):
+    df, *_ = league
+    loose = model.fit(df, half_life_days=10_000, ridge=1e-3)
+    tight = model.fit(df, half_life_days=10_000, ridge=50.0)
+    assert np.std(list(tight.attack.values())) < np.std(list(loose.attack.values()))
+    assert np.std(list(tight.defence.values())) < np.std(list(loose.defence.values()))
+
+
+def test_early_season_mask_takes_first_n_matches_of_each_season(league):
+    df, *_ = league
+    preds = pd.concat(
+        [
+            backtest.walk_forward(df, season=s, refit_days=120, half_life_days=10_000)
+            for s in (2021, 2022)
+        ],
+        ignore_index=True,
+    )
+    mask = backtest.early_season_mask(preds, n_matches=50)
+    assert mask.groupby(preds["season"]).sum().to_dict() == {2021: 50, 2022: 50}
+    for season, group in preds.groupby("season"):
+        early_dates = pd.to_datetime(group.loc[mask[group.index], "date"])
+        late_dates = pd.to_datetime(group.loc[~mask[group.index], "date"])
+        assert early_dates.max() <= late_dates.min()
+
+
+def test_tune_ranks_on_tune_seasons_and_reports_holdout():
+    df, *_ = synthetic_league(n_seasons=4)
+    table = backtest.tune(
+        df,
+        tune_seasons=[2021],
+        holdout_seasons=[2022, 2023],
+        ridges=[1e-3, 5.0],
+        half_lives=[10_000.0],
+        refit_days=120,
+        early_matches=60,
+    )
+    assert len(table) == 2
+    assert {"tune_rps", "holdout_rps", "tune_early_rps", "holdout_early_log_loss"} <= set(
+        table.columns
+    )
+    assert table["tune_rps"].is_monotonic_increasing  # ranked best first
+    baseline = table.attrs["climatology"]
+    assert baseline["tune_rps"] > table["tune_rps"].min()  # a real model beats climatology
+
+
+def test_tune_with_no_holdout_still_works():
+    df, *_ = synthetic_league(n_seasons=3)
+    table = backtest.tune(
+        df, [2021], [], ridges=[1e-3], half_lives=[10_000.0], refit_days=120, early_matches=60
+    )
+    assert "holdout_rps" not in table.columns
+    assert "tune_rps" in table.columns
+
+
+def test_tune_reports_progress_for_every_setting():
+    df, *_ = synthetic_league(n_seasons=3)
+    messages: list[str] = []
+    backtest.tune(
+        df, [2021], [2022], ridges=[1e-3, 5.0], half_lives=[10_000.0, 365.0],
+        refit_days=120, early_matches=60, progress=messages.append,
+    )
+    setting_lines = [m for m in messages if m.startswith("[")]
+    assert [m.split("]")[0] for m in setting_lines] == ["[1/4", "[2/4", "[3/4", "[4/4"]
+    assert "ridge=5" in setting_lines[2] and "half-life=365d" in setting_lines[3]
+    assert all("left" in m for m in setting_lines)
+    assert messages[-1].startswith("scoring the climatology")
+
+
+def test_format_duration():
+    assert backtest._format_duration(7) == "7s"
+    assert backtest._format_duration(125) == "2m05s"

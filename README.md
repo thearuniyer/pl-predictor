@@ -93,9 +93,14 @@ ruff check src tests
 plpredict refresh --from-season 2016 --with-spi
 plpredict check
 
-# Evaluate walk-forward accuracy or simulate the current season in the terminal
+# Evaluate walk-forward accuracy, tune hyperparameters, or simulate the current season
 plpredict backtest --season 2024
+plpredict tune --ridges 0.001,0.1,1,3,10,30 --half-lives 180,365,730
 plpredict simulate --season 2026
+
+# Tune ridge shrinkage and time-decay half-life. Settings are ranked on the tune seasons and
+# re-scored on holdout seasons they were never ranked on; 'early' = first 120 matches of a season
+plpredict tune --tune-seasons 2018-2022 --holdout-seasons 2023-2025
 
 # Generate the static dashboard in docs/
 plpredict dashboard --season 2026

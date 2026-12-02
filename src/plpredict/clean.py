@@ -175,3 +175,57 @@ def clean_spi(raw: pd.DataFrame, known_teams: set[str] | None = None) -> pd.Data
     else:
         out.attrs["unmapped_teams"] = []
     return out
+
+
+def clean_fpl_fixtures(
+    fixtures_raw: list[dict],
+    teams_raw: list[dict],
+    season: int,
+    known_teams: set[str] | None = None,
+) -> pd.DataFrame:
+    """Raw FPL fixtures + teams JSON -> canonical upcoming fixture schedule."""
+    alias_ci = {k.lower(): v for k, v in CANONICAL_ALIASES.items()}
+    known_ci = {t.lower(): t for t in (known_teams or set())}
+
+    def to_canonical(name: str) -> str:
+        key = str(name).strip().lower()
+        return alias_ci.get(key) or known_ci.get(key) or str(name).strip()
+
+    id_to_team = {int(t["id"]): to_canonical(t["name"]) for t in teams_raw if "id" in t}
+
+    rows = []
+    for item in fixtures_raw:
+        if item.get("finished"):
+            continue
+        home_id, away_id = item.get("team_h"), item.get("team_a")
+        if home_id not in id_to_team or away_id not in id_to_team:
+            continue
+        kickoff_raw = item.get("kickoff_time")
+        kickoff_ts = pd.to_datetime(kickoff_raw, utc=True, errors="coerce") if kickoff_raw else pd.NaT
+        event = item.get("event")
+        rows.append(
+            {
+                "season": season,
+                "matchweek": int(event) if event is not None else pd.NA,
+                "kickoff_utc": kickoff_ts.strftime("%Y-%m-%dT%H:%M:%SZ")
+                if pd.notna(kickoff_ts)
+                else None,
+                "date": kickoff_ts.date() if pd.notna(kickoff_ts) else None,
+                "home_team": id_to_team[home_id],
+                "away_team": id_to_team[away_id],
+            }
+        )
+
+    columns = ["season", "matchweek", "kickoff_utc", "date", "home_team", "away_team"]
+    out = pd.DataFrame(rows, columns=columns)
+    if not out.empty:
+        out["matchweek"] = out["matchweek"].astype("Int64")
+        out = out.sort_values(
+            ["date", "kickoff_utc", "home_team"], na_position="last"
+        ).reset_index(drop=True)
+    if known_teams and not out.empty:
+        used = set(out["home_team"]) | set(out["away_team"])
+        out.attrs["unmapped_teams"] = sorted(used - set(known_teams))
+    else:
+        out.attrs["unmapped_teams"] = []
+    return out

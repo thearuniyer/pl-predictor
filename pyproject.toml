@@ -26,6 +26,7 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]  # lets tests import each other as `tests.<module>` under bare `pytest`
 
 [tool.ruff]
 line-length = 100

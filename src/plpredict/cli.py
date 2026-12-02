@@ -48,6 +48,21 @@ def cmd_refresh(args: argparse.Namespace) -> int:
                 "538's spi_matches.csv (tens of thousands of rows, including the Premier League).",
                 file=sys.stderr,
             )
+    if not args.no_fixtures:
+        try:
+            known = set(storage.load_matches(con)["home_team"])
+            bootstrap = ingest.load_fpl_bootstrap(refresh=True)
+            raw_fixtures = ingest.load_fpl_fixtures(refresh=True)
+            fixtures = clean.clean_fpl_fixtures(
+                raw_fixtures, bootstrap.get("teams", []), last, known_teams=known
+            )
+            n = storage.replace_table(con, "fixtures", fixtures)
+            print(f"fixtures: {n} upcoming scheduled matches loaded for {last}/{(last + 1) % 100:02d}")
+            unmapped = fixtures.attrs.get("unmapped_teams", [])
+            if unmapped:
+                print(f"fixtures: teams not matched to results data: {unmapped}", file=sys.stderr)
+        except Exception as exc:  # noqa: BLE001 - schedule feed is optional
+            print(f"fixtures: SKIPPED ({exc})", file=sys.stderr)
     return cmd_check(args)
 
 
@@ -119,6 +134,57 @@ def cmd_simulate(args: argparse.Namespace) -> int:
     return 0
 
 
+def parse_seasons(text: str) -> list[int]:
+    """'2018-2022' -> [2018..2022]; '2018,2020' -> [2018, 2020]; '' -> []."""
+    text = text.strip()
+    if not text:
+        return []
+    if "-" in text:
+        first, last = (int(part) for part in text.split("-", 1))
+        return list(range(first, last + 1))
+    return [int(part) for part in text.split(",")]
+
+
+def cmd_tune(args: argparse.Namespace) -> int:
+    import pandas as pd
+
+    from . import backtest
+
+    con = storage.connect(args.db)
+    matches = storage.load_matches(con)
+    tune_seasons = parse_seasons(args.tune_seasons)
+    holdout_seasons = parse_seasons(args.holdout_seasons)
+    ridges = [float(part) for part in args.ridges.split(",")]
+    half_lives = [float(part) for part in args.half_lives.split(",")]
+    overlap = set(tune_seasons) & set(holdout_seasons)
+    if overlap:
+        print(f"seasons cannot be in both tune and holdout: {sorted(overlap)}", file=sys.stderr)
+        return 1
+
+    table = backtest.tune(
+        matches,
+        tune_seasons,
+        holdout_seasons,
+        ridges,
+        half_lives,
+        refit_days=args.refit_days,
+        early_matches=args.early_matches,
+        progress=None if args.quiet else lambda line: print(line, file=sys.stderr, flush=True),
+    )
+    reference = pd.DataFrame([table.attrs["climatology"]])
+    full = pd.concat([table, reference], ignore_index=True)
+    with pd.option_context("display.float_format", "{:.4f}".format, "display.width", 200):
+        print(f"tune seasons {args.tune_seasons} | holdout {args.holdout_seasons or 'none'} "
+              f"| 'early' = first {args.early_matches} matches of each season")
+        print("rows are ranked by tune_rps (lower is better); last row is the climatology baseline")
+        print(full.to_string(index=False))
+    best = table.iloc[0]
+    print(f"\nbest on tune seasons: ridge={best['ridge']:g}, half-life={best['half_life_days']:g} days")
+    print("check the holdout columns before adopting it: a setting that only wins on the tune "
+          "seasons is overfit")
+    return 0
+
+
 def cmd_dashboard(args: argparse.Namespace) -> int:
     from . import dashboard
 
@@ -146,6 +212,9 @@ def main(argv: list[str] | None = None) -> int:
     p_refresh.add_argument("--from-season", type=int, default=2016, help="first season start year")
     p_refresh.add_argument("--force", action="store_true", help="ignore the download cache")
     p_refresh.add_argument("--with-spi", action="store_true", help="also load archived 538 data")
+    p_refresh.add_argument(
+        "--no-fixtures", action="store_true", help="skip fetching upcoming FPL fixture dates"
+    )
     p_refresh.set_defaults(func=cmd_refresh)
 
     p_check = sub.add_parser("check", help="run data-quality checks on the database")
@@ -166,6 +235,17 @@ def main(argv: list[str] | None = None) -> int:
     p_sim.add_argument("--ridge", type=float, default=1e-3,
                        help="shrinkage towards an average team; larger = less trust in few matches")
     p_sim.set_defaults(func=cmd_simulate)
+
+    p_tune = sub.add_parser("tune", help="grid-search ridge and half-life with a holdout check")
+    p_tune.add_argument("--tune-seasons", default="2018-2022", help="e.g. 2018-2022 or 2018,2020")
+    p_tune.add_argument("--holdout-seasons", default="2023-2025", help="scored, never used to rank")
+    p_tune.add_argument("--ridges", default="0.001,0.1,1,3,10,30")
+    p_tune.add_argument("--half-lives", default="180,365,730")
+    p_tune.add_argument("--refit-days", type=int, default=28)
+    p_tune.add_argument("--early-matches", type=int, default=120,
+                        help="size of the 'early season' subset per season")
+    p_tune.add_argument("--quiet", action="store_true", help="do not print progress lines")
+    p_tune.set_defaults(func=cmd_tune)
 
     p_dash = sub.add_parser("dashboard", help="generate the static HTML/CSS/JS dashboard")
     p_dash.add_argument("--season", type=int, default=current_season_start())

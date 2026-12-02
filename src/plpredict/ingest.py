@@ -7,6 +7,7 @@ step can be re-run without hitting the network again.
 from __future__ import annotations
 
 import io
+import json
 import logging
 import time
 from pathlib import Path
@@ -76,3 +77,23 @@ def load_spi_archive(refresh: bool = False) -> pd.DataFrame:
         except Exception as exc:  # noqa: BLE001 - try the next mirror
             errors.append(f"{url}: {exc}")
     raise RuntimeError("all SPI mirrors failed:\n" + "\n".join(errors))
+
+
+def load_fpl_bootstrap(refresh: bool = False) -> dict:
+    """Raw Fantasy Premier League bootstrap-static JSON (contains club IDs and names)."""
+    path = cached_download(
+        config.FPL_BOOTSTRAP_URL,
+        config.RAW_DIR / "fpl_bootstrap.json",
+        refresh=refresh,
+    )
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def load_fpl_fixtures(refresh: bool = False) -> list[dict]:
+    """Raw Fantasy Premier League fixtures JSON (contains kickoff times and gameweeks)."""
+    path = cached_download(
+        config.FPL_FIXTURES_URL,
+        config.RAW_DIR / "fpl_fixtures.json",
+        refresh=refresh,
+    )
+    return json.loads(path.read_text(encoding="utf-8"))

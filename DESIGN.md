@@ -137,12 +137,14 @@ Runs four SQL checks via `run_all(con)`. If any `CheckResult.ok` is `False`, `pl
 - `_seed_played_matches(...)`: Applies actual results from `played` to all `n_sims` simulation rows.
 - `simulate_season(model, played, teams, n_sims=10_000, seed=0)`: Samples every remaining `(home, away)` fixture from `model.score_matrix(home, away)` via inverse-CDF (`np.searchsorted`), ranks clubs by **Points → Goal Difference → Goals For** (+ tiny random tie-break noise), and returns `exp_points`, `exp_position`, `p_title`, `p_top4`, and `p_relegation`.
 
-### `src/plpredict/backtest.py` — Walk-Forward Backtest & Calibration
+### `src/plpredict/backtest.py` — Walk-Forward Backtest, Tuning & Calibration
 - `walk_forward(matches, season, refit_days=28, ...)`: Steps through `season` in 28-day blocks, refitting only on matches strictly before each block start (requiring `min_train_matches=380`).
 - `baseline_probs(matches, before)`: Computes historical league-wide H/D/A frequencies before `before` (climatology baseline).
 - `score(preds, p_cols)`: Computes `brier`, `rps`, and `log_loss`.
 - `compare(preds, matches, spi=None)`: Scores the model, climatology, and (when overlapping on `(season, home_team, away_team)`) archived 538 SPI on the exact same set of matches.
 - `calibration_bins(preds, p_cols, n_bins=10)`: Flattens H/D/A probabilities into `n_bins` buckets and computes Expected Calibration Error (`ece`) and per-bin `mean_pred` vs `obs_freq`.
+- `early_season_mask(preds, n_matches=120)`: Marks the first `n_matches` (~12 matchweeks) of each season where small samples and promoted teams cause the largest overconfidence.
+- `tune(matches, tune_seasons, holdout_seasons, ridges, half_lives, ...)`: Grid-searches `(ridge, half_life_days)` pairs ranked by `tune_rps`, while separately reporting `holdout_*` and `early_*` RPS and Log Loss (plus a climatology reference row) so hyperparameter overfitting is immediately visible.
 
 ### `src/plpredict/dashboard.py` & `src/plpredict/static/` — Static Site Generator
 - `build_dashboard_data(con, season, ...)`: Orchestrates model fitting, season simulation, current standings, remaining fixtures, multi-season backtest comparison, calibration curves, and current-season track record into one JSON-serializable dict.
@@ -150,11 +152,12 @@ Runs four SQL checks via `run_all(con)`. If any `CheckResult.ok` is `False`, `pl
 - `static/index.html`, `static/styles.css`, `static/app.js`: Vanilla HTML/CSS/JS frontend styled after FiveThirtyEight's editorial layout (tabular numerals, coral/blue/gold probability heatmaps, light/dark theme toggle, interactive sorting/filtering, and inline SVG charts).
 
 ### `src/plpredict/cli.py` — Command-Line Interface
-Entrypoint `plpredict` (configured in `pyproject.toml`) with five subcommands:
+Entrypoint `plpredict` (configured in `pyproject.toml`) with six subcommands:
 - `plpredict refresh [--from-season 2016] [--force] [--with-spi]`
 - `plpredict check`
 - `plpredict backtest --season YEAR [--refit-days 28] [--half-life 365] [--ridge 1e-3]`
 - `plpredict simulate [--season YEAR] [--sims 10000]`
+- `plpredict tune [--tune-seasons 2018-2022] [--holdout-seasons 2023-2025] [--ridges 0.001,0.1,1,3,10,30] [--half-lives 180,365,730]`
 - `plpredict dashboard [--season YEAR] [--out docs] [--sims 10000] [--skip-backtest]`
 
 ### `tests/` — Automated Test Suite

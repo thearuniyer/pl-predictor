@@ -25,6 +25,10 @@ SPI_ARCHIVE_URLS = [
 
 SPI_PREMIER_LEAGUE = "Barclays Premier League"
 
+# Public Fantasy Premier League API (no key required) for upcoming fixture dates & gameweeks.
+FPL_BOOTSTRAP_URL = "https://fantasy.premierleague.com/api/bootstrap-static/"
+FPL_FIXTURES_URL = "https://fantasy.premierleague.com/api/fixtures/"
+
 
 def season_code(start_year: int) -> str:
     """2025 -> '2526' (football-data.co.uk season folder name)."""

@@ -58,8 +58,23 @@ def _remaining_fixtures(
     fitted: model.DixonColes,
     played: pd.DataFrame,
     teams: list[str],
+    season: int,
+    scheduled_fixtures: pd.DataFrame | None = None,
 ) -> list[dict]:
     """Build expected goals and H/D/A probabilities for every unplayed pairing."""
+    schedule_lookup: dict[tuple[str, str], dict] = {}
+    if scheduled_fixtures is not None and not scheduled_fixtures.empty:
+        season_sched = scheduled_fixtures[scheduled_fixtures["season"] == season]
+        for row in season_sched.itertuples(index=False):
+            mw = int(row.matchweek) if pd.notna(row.matchweek) else None
+            date_str = str(pd.Timestamp(row.date).date()) if pd.notna(row.date) else None
+            kickoff = row.kickoff_utc if pd.notna(row.kickoff_utc) else None
+            schedule_lookup[(row.home_team, row.away_team)] = {
+                "matchweek": mw,
+                "date": date_str,
+                "kickoff_utc": kickoff,
+            }
+
     played_pairs = {(match.home_team, match.away_team) for match in played.itertuples(index=False)}
     fixtures = []
     for home in teams:
@@ -68,10 +83,14 @@ def _remaining_fixtures(
                 continue
             home_xg, away_xg = fitted.expected_goals(home, away)
             p_home, p_draw, p_away = fitted.outcome_probs(home, away)
+            sched = schedule_lookup.get((home, away), {})
             fixtures.append(
                 {
                     "home": home,
                     "away": away,
+                    "date": sched.get("date"),
+                    "kickoff_utc": sched.get("kickoff_utc"),
+                    "matchweek": sched.get("matchweek"),
                     "xg_home": round(home_xg, 2),
                     "xg_away": round(away_xg, 2),
                     "p_home": round(p_home, 4),
@@ -79,6 +98,7 @@ def _remaining_fixtures(
                     "p_away": round(p_away, 4),
                 }
             )
+    fixtures.sort(key=lambda f: (f["date"] is None, f["kickoff_utc"] or "", f["home"], f["away"]))
     return fixtures
 
 
@@ -288,7 +308,10 @@ def build_dashboard_data(
     sim_df = simulate.simulate_season(fitted, played, teams, n_sims=n_sims)
     standings = _current_standings(played, teams)
     table_rows = _build_standings_rows(sim_df, standings, fitted)
-    fixtures = _remaining_fixtures(fitted, played, teams)
+    scheduled_fixtures = storage.load_table_if_exists(con, "fixtures")
+    fixtures = _remaining_fixtures(
+        fitted, played, teams, season=season, scheduled_fixtures=scheduled_fixtures
+    )
 
     spi = storage.load_table_if_exists(con, "spi_pl")
     if include_backtest:

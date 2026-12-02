@@ -182,3 +182,11 @@ def test_clean_spi_filters_to_premier_league():
     assert len(out) == 1
     assert out.loc[0, "home_team"] == "Manchester City"
     assert out.loc[0, "away_team"] == "Leeds United"
+
+
+def test_parse_seasons_accepts_ranges_lists_and_empty():
+    from plpredict.cli import parse_seasons
+
+    assert parse_seasons("2018-2020") == [2018, 2019, 2020]
+    assert parse_seasons("2018,2021") == [2018, 2021]
+    assert parse_seasons("") == []
