@@ -159,7 +159,7 @@ A light/dark editorial-style site in the spirit of FiveThirtyEight's Club Soccer
 ```
 src/plpredict/    the package: config, ingest, clean, storage, checks, model,
                   simulate, backtest, dashboard, cli, and static/ (HTML, CSS, JS)
-tests/            41 tests (pipeline, model, dashboard) using synthetic leagues
+tests/            47 tests (pipeline, model, dashboard) using synthetic leagues
 docs/             generated site (do not edit by hand; edit src/plpredict/static/)
 data/             created on first run: raw downloads and the DuckDB file (git-ignored)
 .github/workflows/refresh.yml    lint, test, refresh, rebuild, publish
@@ -198,9 +198,6 @@ The partial row covers only the matches played so far, so treat it as provisiona
 - **538 benchmark data comes from a mirror.** The `fivethirtyeight/data` GitHub repo only links
   to the CSVs. The loader tries 538's own URL, DataHub and a Wayback Machine copy. If none work,
   save the file as `data/raw/spi_matches.csv` yourself.
-- **Early-season data check.** The "20 teams per season" check counts distinct *home* teams, so
-  during roughly the first six matchweeks of a new season it can fail even though the data is
-  fine. See [DESIGN.md](DESIGN.md#13-known-limitations--roadmap) for details and the fix.
 
 ## Roadmap
 

@@ -4,45 +4,30 @@ let sortDir = "desc";
 let activeMetric = "brier";
 let fixturesView = "club";
 
-const CLUB_CRESTS = {
-  "Arsenal": ["#EF0107", "#FFFFFF", "ARS"],
-  "Aston Villa": ["#670E36", "#95BFE5", "AVL"],
-  "AFC Bournemouth": ["#DA291C", "#111111", "BOU"],
-  "Brentford": ["#E30613", "#FFFFFF", "BRE"],
-  "Brighton and Hove Albion": ["#0057B8", "#FFFFFF", "BHA"],
-  "Burnley": ["#6C1D45", "#99D6EA", "BUR"],
-  "Chelsea": ["#034694", "#FFFFFF", "CHE"],
-  "Coventry": ["#68A8DF", "#FFFFFF", "COV"],
-  "Crystal Palace": ["#1B458F", "#C4122E", "CRY"],
-  "Everton": ["#003399", "#FFFFFF", "EVE"],
-  "Fulham": ["#111111", "#FFFFFF", "FUL"],
-  "Hull City": ["#F5971D", "#111111", "HUL"],
-  "Ipswich Town": ["#0054A6", "#FFFFFF", "IPS"],
-  "Leeds United": ["#1D428A", "#FFCD00", "LEE"],
-  "Leicester City": ["#003090", "#FDBE11", "LEI"],
-  "Liverpool": ["#C8102E", "#FFFFFF", "LIV"],
-  "Luton Town": ["#F78F1E", "#002D62", "LUT"],
-  "Manchester City": ["#6CABDD", "#1C2C5B", "MCI"],
-  "Manchester United": ["#DA291C", "#FBE122", "MUN"],
-  "Newcastle United": ["#241F20", "#FFFFFF", "NEW"],
-  "Nottingham Forest": ["#DD0000", "#FFFFFF", "NFO"],
-  "Sheffield United": ["#EE2737", "#111111", "SHU"],
-  "Southampton": ["#D71920", "#FFFFFF", "SOU"],
-  "Sunderland": ["#EB172B", "#FFFFFF", "SUN"],
-  "Tottenham Hotspur": ["#132257", "#FFFFFF", "TOT"],
-  "West Ham United": ["#7A263A", "#1BB1E7", "WHU"],
-  "Wolverhampton Wanderers": ["#FDB913", "#231F20", "WOL"],
-};
+function buildRankMaps(standings) {
+  const byCurrent = [...standings].sort(
+    (a, b) => b.pts - a.pts || b.gd - a.gd || b.gf - a.gf || a.team.localeCompare(b.team)
+  );
+  const byProjected = [...standings].sort(
+    (a, b) => b.exp_points - a.exp_points || a.exp_position - b.exp_position
+  );
+  const currentRank = {};
+  const projRank = {};
+  byCurrent.forEach((r, idx) => { currentRank[r.team] = idx + 1; });
+  byProjected.forEach((r, idx) => { projRank[r.team] = idx + 1; });
+  return { currentRank, projRank };
+}
 
-function clubCrestSvg(team) {
-  const entry = CLUB_CRESTS[team];
-  const primary = entry ? entry[0] : "#555e6b";
-  const secondary = entry ? entry[1] : "#ffffff";
-  const code = entry ? entry[2] : team.slice(0, 3).toUpperCase();
-  return `<svg class="club-crest" viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M12 2 L21 5 V12 C21 17.2 17 20.8 12 22 C7 20.8 3 17.2 3 12 V5 Z" fill="${primary}" stroke="${secondary}" stroke-width="1.3"/>
-    <text x="12" y="14.5" text-anchor="middle" font-size="6.8" font-weight="800" fill="${secondary}" font-family="system-ui, sans-serif">${code}</text>
-  </svg>`;
+function standingTrendBadge(team, currentRankMap, projRankMap) {
+  const cur = currentRankMap[team];
+  const proj = projRankMap[team];
+  if (cur < proj) {
+    return `<span class="trend-badge trend-up" data-tip="Currently #${cur} vs. projected #${proj} (better than projected)">▲</span>`;
+  }
+  if (cur > proj) {
+    return `<span class="trend-badge trend-down" data-tip="Currently #${cur} vs. projected #${proj} (worse than projected)">▼</span>`;
+  }
+  return `<span class="trend-badge trend-flat" data-tip="Currently #${cur}, matching projected #${proj}">—</span>`;
 }
 
 function showTooltip(event, html) {
@@ -169,6 +154,7 @@ function renderTable() {
     }
   });
 
+  const { currentRank, projRank } = buildRankMaps(DATA.standings);
   const isDefaultOrder = sortKey === "exp_points" && sortDir === "desc";
   const tbody = document.getElementById("forecast-tbody");
   tbody.innerHTML = rows
@@ -179,7 +165,7 @@ function renderTable() {
       return `
         <tr class="${divider}">
           <td class="col-rank">${i + 1}</td>
-          <td class="col-team"><span class="team-cell">${clubCrestSvg(r.team)}<span>${r.team}</span></span></td>
+          <td class="col-team"><span class="team-cell">${standingTrendBadge(r.team, currentRank, projRank)}<span>${r.team}</span></span></td>
           <td class="num">${r.mp}</td>
           <td class="num">${r.gd > 0 ? "+" + r.gd : r.gd}</td>
           <td class="num"><strong>${r.pts}</strong></td>

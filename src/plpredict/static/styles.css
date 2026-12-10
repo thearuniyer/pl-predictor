@@ -10,6 +10,8 @@
   --accent-coral: #ed713a;
   --accent-gray: #9ea7b0;
   --accent-green: #2ca02c;
+  --trend-down: #c62828;
+  --trend-flat: #d48806;
   --heat-blue: 0, 143, 213;
   --heat-coral: 237, 113, 58;
   --heat-gold: 245, 166, 35;
@@ -27,6 +29,8 @@
   --accent-coral: #f08352;
   --accent-gray: #6b7480;
   --accent-green: #4ec964;
+  --trend-down: #ef5350;
+  --trend-flat: #f5b342;
   --heat-blue: 56, 174, 240;
   --heat-coral: 240, 131, 82;
   --heat-gold: 245, 179, 66;
@@ -457,9 +461,17 @@ h3 {
   margin-right: 5px;
 }
 
-.dot-model { background: var(--accent-blue); }
-.dot-clim { background: var(--accent-gray); }
-.dot-spi { background: var(--accent-coral); }
+.dot-model {
+  background: var(--accent-blue);
+}
+
+.dot-clim {
+  background: var(--accent-gray);
+}
+
+.dot-spi {
+  background: var(--accent-coral);
+}
 
 .svg-wrap svg {
   width: 100%;
@@ -515,19 +527,36 @@ h3 {
   vertical-align: middle;
 }
 
-/* Club crest badge */
+/* Standing trend indicator (current vs. projected) */
 .team-cell {
   display: inline-flex;
   align-items: center;
   gap: 8px;
 }
 
-.club-crest {
-  width: 20px;
-  height: 20px;
+.trend-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  font-size: 11px;
+  font-weight: 800;
   flex-shrink: 0;
-  display: inline-block;
-  vertical-align: middle;
+}
+
+.trend-up {
+  color: var(--accent-blue);
+}
+
+.trend-down {
+  color: var(--trend-down);
+}
+
+.trend-flat {
+  color: var(--trend-flat);
+  font-size: 17px;
+  font-weight: 900;
+  line-height: 1;
 }
 
 /* Interactive chart tooltip & hover states */

@@ -360,8 +360,12 @@ pre-flight checklist.*
 1. `check_result_matches_score`: the `H`/`D`/`A` letter agrees with the goals.
 2. `check_impossible_values`: no negative goals, no team playing itself, no side with more
    than 15 goals.
-3. `check_season_completeness`: each season has 20 distinct home teams and at most 380 matches.
-   *See [Known Limitations](#13-known-limitations--roadmap) for an early-season caveat.*
+3. `check_season_completeness`: each season has exactly 20 distinct clubs (counted across home
+   *and* away fixtures) and at most 380 matches. More than 20 clubs is always a failure (usually
+   a team-name alias bug). Fewer than 20 fails for every finished season, and for the latest
+   season once it has at least `EARLY_SEASON_MATCHES` (30, about three matchweeks) in the
+   database; before that the latest season is allowed to be incomplete, because some clubs
+   have simply not played yet.
 4. `check_duplicate_fixtures`: the same `(season, home_team, away_team)` never appears twice,
    which usually signals a team-name alias bug.
 
@@ -613,6 +617,7 @@ forecasting in real life works. `test_walk_forward_never_uses_future_matches` gu
 | `n_sims` | 10,000 | `simulate_season`, CLI | Simulated seasons |
 | `MAX_GOALS` | 10 | `model.py` | Largest goal count in the scoreline grid |
 | `early_matches` | 120 | `backtest.tune`, CLI | Size of the "early season" subset |
+| `EARLY_SEASON_MATCHES` | 30 | `checks.py` | Below this many matches, the latest season may still be missing clubs |
 
 The current `ridge` and `half_life_days` were chosen with `plpredict tune` (tuned on seasons
 2018 to 2022 and checked on holdout seasons 2023 to 2025).
@@ -751,7 +756,7 @@ pipeline tests use small hand-made DataFrames.
 ### 11.2 Running tests
 
 ```bash
-pytest                              # everything (41 tests)
+pytest                              # everything (47 tests)
 pytest tests/test_model.py          # one file
 pytest -k tune                      # tests whose name contains "tune"
 pytest -x                           # stop at the first failure
@@ -763,15 +768,21 @@ ruff check src tests                # lint
 
 ### 11.3 What is covered
 
-**`tests/test_pipeline.py` (17 tests): data in, data clean**
+**`tests/test_pipeline.py` (23 tests): data in, data clean**
 
 - Name aliases: `test_canonical_team_maps_aliases`.
 - Football-data cleaning: `test_clean_footballdata_drops_unplayed_and_normalises`,
   `test_dates_parse_both_formats_without_swapping_day_and_month`,
   `test_clean_footballdata_rejects_missing_columns`.
 - Storage: `test_upsert_is_idempotent`, `test_upsert_updates_corrected_score`.
-- Quality checks: `test_checks_catch_inconsistent_result`, `test_checks_pass_on_clean_data`,
-  `test_season_completeness_flags_wrong_team_count`.
+- Quality checks: `test_checks_catch_inconsistent_result`, `test_checks_pass_on_clean_data`.
+- Season completeness: `test_season_completeness_passes_in_the_opening_matchweek` (the regression
+  for the old home-teams-only count), `test_season_completeness_allows_a_short_latest_season`,
+  `test_season_completeness_flags_missing_clubs_once_the_season_is_underway`,
+  `test_season_completeness_flags_an_incomplete_earlier_season`,
+  `test_season_completeness_flags_too_many_clubs_even_early_in_a_season`,
+  `test_season_completeness_passes_a_full_season_and_flags_an_extra_match`,
+  `test_season_completeness_passes_on_an_empty_database`.
 - 538 handling: `test_clean_spi_filters_to_premier_league`,
   `test_clean_spi_finds_premier_league_by_league_id_and_derives_season`,
   `test_clean_spi_season_boundary_is_august`,
@@ -870,18 +881,12 @@ throwaway database, and give the test a name that states the behaviour it protec
 
 ### Data and pipeline
 
-5. **Early-season completeness check.** `check_season_completeness` counts distinct *home*
-   teams, so in the first matchweeks of a new season it reports fewer than 20 even though
-   nothing is wrong. In a quick test with 10 matches per matchweek it still failed after six
-   matchweeks; the real calendar will differ. Because it makes `refresh` exit 1, the scheduled
-   workflow would stop at step 4 and the dashboard would not update until it clears. The fix is
-   to count distinct teams across home *and* away, which reaches 20 after one matchweek.
-6. **538 data is a mirror, and ends in 2022/23.** The `fivethirtyeight/data` repository only
+5. **538 data is a mirror, and ends in 2022/23.** The `fivethirtyeight/data` repository only
    links to the CSVs. Later seasons are compared with climatology only.
-7. **Scheduled runs depend on the network for optional data.** If the 538 mirrors or the FPL API
+6. **Scheduled runs depend on the network for optional data.** If the 538 mirrors or the FPL API
    are down during a run, that run's published `data.json` lacks the 538 comparison or the
    fixture dates, with only a warning in the log.
-8. **Hyperparameters are repeated in several files** ([section 8.3](#83-changing-a-default)),
+7. **Hyperparameters are repeated in several files** ([section 8.3](#83-changing-a-default)),
    and `index.html` hard-codes the half-life and the 538 season range in its text. One constant
    would be safer. A leftover `1e-3` ridge in the climatology branch of `backtest.tune` is
    harmless (the baseline does not depend on it) but is stale.
@@ -960,7 +965,7 @@ calibration tabs will be empty).
 | `spi_pl: SKIPPED (...)` | 538 file missing, partial, or all mirrors blocked | Save a full `spi_matches.csv` as `data/raw/spi_matches.csv` and re-run |
 | `spi_pl: teams not matched to results data` | Names the alias map does not know | Add aliases ([cookbook](#14-cookbook-how-do-i)) |
 | `no overlap between model predictions and 538 forecasts` | The 538 file does not cover that season | Expected for 2023/24 onward; the CLI falls back to climatology only |
-| `[FAIL] season_completeness ... teams (expected 20)` in August or September | The early-season quirk ([section 13](#13-known-limitations--roadmap), item 5) | Wait a few matchweeks, or apply the fix described there |
+| `[FAIL] season_completeness` with `N clubs after M matches` or `N clubs (expected 20)` | A finished season is missing clubs (a truncated download), or a name variant created an extra club (more than 20) | Re-run `plpredict refresh --force`; for extra clubs, look for `teams not matched` in the output and add an alias ([cookbook](#14-cookbook-how-do-i)) |
 | Dashboard page is blank or stuck on "Loading" | Opened `index.html` directly, so `fetch` was blocked | Serve it: `python -m http.server 8000 -d docs` |
 | Remaining Matches shows no dates | `fixtures` table empty (FPL unreachable, `--no-fixtures`, or `refresh` not run before `dashboard`) | Run `plpredict refresh`, check for a `fixtures:` line, then rebuild the dashboard |
 | My edits to `docs/app.js` vanished | `docs/` is generated | Edit `src/plpredict/static/` instead |

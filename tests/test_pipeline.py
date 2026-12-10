@@ -77,11 +77,89 @@ def test_checks_pass_on_clean_data():
     assert checks.check_duplicate_fixtures(con).ok
 
 
-def test_season_completeness_flags_wrong_team_count():
+CLUBS = [f"Club {i:02d}" for i in range(20)]
+
+
+def season_frame(season, pairs, start="2024-08-17"):
+    """Matches for `season` from (home, away) pairs, ten per week, all home wins."""
+    first = pd.Timestamp(start)
+    rows = [
+        {
+            "date": (first + pd.Timedelta(days=7 * (i // 10))).date(),
+            "season": season,
+            "home_team": home,
+            "away_team": away,
+            "home_goals": 1,
+            "away_goals": 0,
+            "result": "H",
+        }
+        for i, (home, away) in enumerate(pairs)
+    ]
+    return pd.DataFrame(rows)
+
+
+def load(*frames):
     con = storage.connect(":memory:")
-    one = clean.clean_footballdata(raw_fd([["10/08/2024", "Arsenal", "Fulham", 3, 0, "H"]]), 2024)
-    storage.upsert_matches(con, one)
-    assert not checks.check_season_completeness(con).ok
+    for frame in frames:
+        storage.upsert_matches(con, frame)
+    return con
+
+
+def opening_matchweek():
+    """Ten matches, every club plays once: 20 clubs overall but only 10 have hosted."""
+    return [(CLUBS[2 * i], CLUBS[2 * i + 1]) for i in range(10)]
+
+
+def all_pairings(clubs):
+    return [(h, a) for h in clubs for a in clubs if h != a]
+
+
+def test_season_completeness_passes_in_the_opening_matchweek():
+    # Regression: counting only home teams saw 10 clubs here and failed the whole refresh.
+    con = load(season_frame(2026, opening_matchweek()))
+    assert checks.check_season_completeness(con).ok
+
+
+def test_season_completeness_allows_a_short_latest_season():
+    con = load(season_frame(2026, opening_matchweek()[:5]))  # only 10 clubs have played so far
+    assert checks.check_season_completeness(con).ok
+
+
+def test_season_completeness_flags_missing_clubs_once_the_season_is_underway():
+    pairs = all_pairings(CLUBS[:19])[: checks.EARLY_SEASON_MATCHES]  # 30 matches, 19 clubs
+    result = checks.check_season_completeness(load(season_frame(2026, pairs)))
+    assert not result.ok
+    assert "19 clubs" in result.problems[0]
+
+
+def test_season_completeness_flags_an_incomplete_earlier_season():
+    earlier = season_frame(2025, opening_matchweek()[:5])  # a finished season cannot be partial
+    latest = season_frame(2026, opening_matchweek(), start="2026-08-15")  # own dates: avoid PK clash
+    result = checks.check_season_completeness(load(earlier, latest))
+    assert not result.ok
+    assert result.problems[0].startswith("season 2025")
+
+
+def test_season_completeness_flags_too_many_clubs_even_early_in_a_season():
+    pairs = [(f"Club {2 * i:02d}", f"Club {2 * i + 1:02d}") for i in range(11)]  # 22 clubs
+    result = checks.check_season_completeness(load(season_frame(2026, pairs)))
+    assert not result.ok
+    assert "alias" in result.problems[0]
+
+
+def test_season_completeness_passes_a_full_season_and_flags_an_extra_match():
+    full = season_frame(2024, all_pairings(CLUBS))
+    assert len(full) == 380
+    assert checks.check_season_completeness(load(full)).ok
+
+    rematch = season_frame(2024, [(CLUBS[0], CLUBS[1])], start="2025-06-01")
+    result = checks.check_season_completeness(load(full, rematch))
+    assert not result.ok
+    assert "381 matches" in result.problems[0]
+
+
+def test_season_completeness_passes_on_an_empty_database():
+    assert checks.check_season_completeness(storage.connect(":memory:")).ok
 
 
 def spi_league_id_frame():
