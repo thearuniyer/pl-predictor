@@ -1,12 +1,14 @@
 """DuckDB storage with explicit layers.
 
-raw_*   : loaded as-is from sources (bronze)
-matches : cleaned, canonical-name results (silver)
-spi_pl  : archived 538 forecasts for the Premier League (silver, benchmark)
+raw_*       : loaded as-is from sources (bronze)
+matches     : cleaned, canonical-name results (silver). Each row records its `source`.
+fpl_results : finished matches reported by the FPL feed (silver, fresher but provisional)
+spi_pl      : archived 538 forecasts for the Premier League (silver, benchmark)
 """
 
 from __future__ import annotations
 
+import datetime as dt
 from pathlib import Path
 
 import duckdb
@@ -23,9 +25,16 @@ CREATE TABLE IF NOT EXISTS matches (
     home_goals INTEGER NOT NULL,
     away_goals INTEGER NOT NULL,
     result VARCHAR NOT NULL,
+    source VARCHAR DEFAULT 'football-data',
+    ingested_at TIMESTAMP,
     PRIMARY KEY (date, home_team, away_team)
 );
 """
+
+SOURCE_FOOTBALL_DATA = "football-data"
+SOURCE_FPL = "fpl"
+
+_MATCH_FIELDS = "date, season, home_team, away_team, home_goals, away_goals, result"
 
 
 def connect(path: Path | str | None = None) -> duckdb.DuckDBPyConnection:
@@ -34,27 +43,117 @@ def connect(path: Path | str | None = None) -> duckdb.DuckDBPyConnection:
         Path(target).parent.mkdir(parents=True, exist_ok=True)
     con = duckdb.connect(target)
     con.execute(SCHEMA)
+    _migrate_matches(con)
     return con
 
 
+def _migrate_matches(con: duckdb.DuckDBPyConnection) -> None:
+    """Add the source columns to a database created before they existed."""
+    columns = {
+        row[0]
+        for row in con.execute(
+            "SELECT column_name FROM information_schema.columns WHERE table_name = 'matches'"
+        ).fetchall()
+    }
+    if "source" not in columns:
+        con.execute(f"ALTER TABLE matches ADD COLUMN source VARCHAR DEFAULT '{SOURCE_FOOTBALL_DATA}'")
+    if "ingested_at" not in columns:
+        con.execute("ALTER TABLE matches ADD COLUMN ingested_at TIMESTAMP")
+
+
+def _utc_now() -> dt.datetime:
+    return dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
+
+
 def upsert_matches(con: duckdb.DuckDBPyConnection, df: pd.DataFrame) -> int:
-    """Idempotent load: re-running never duplicates rows. Returns rows written."""
+    """Idempotent load of football-data.co.uk results: re-running never duplicates rows.
+
+    The frame is treated as the complete picture of every season it contains: matching rows are
+    updated, and earlier football-data rows for those seasons that it no longer contains (a club
+    that was renamed, a match whose date moved) are removed. football-data is also the
+    authoritative source, so any provisional FPL row for the same pairing in the same season is
+    removed (even if its date differs). Returns rows written.
+    """
     if df.empty:
         return 0
     con.register("incoming", df)
     con.execute(
-        """
-        INSERT INTO matches
-        SELECT * FROM incoming
+        f"""
+        INSERT INTO matches ({_MATCH_FIELDS}, source, ingested_at)
+        SELECT {_MATCH_FIELDS}, ?, ? FROM incoming
         ON CONFLICT (date, home_team, away_team) DO UPDATE SET
             season = excluded.season,
             home_goals = excluded.home_goals,
             away_goals = excluded.away_goals,
-            result = excluded.result
+            result = excluded.result,
+            source = excluded.source,
+            ingested_at = excluded.ingested_at
+        """,
+        [SOURCE_FOOTBALL_DATA, _utc_now()],
+    )
+    # Each load is a full copy of the seasons it contains, so drop football-data rows that the
+    # source no longer reports for those seasons. Without this, a renamed club or a rescheduled
+    # match would leave its old row behind and the season would end up with duplicates.
+    con.execute(
+        f"""
+        DELETE FROM matches
+        WHERE COALESCE(source, '{SOURCE_FOOTBALL_DATA}') <> '{SOURCE_FPL}'
+          AND season IN (SELECT DISTINCT season FROM incoming)
+          AND NOT EXISTS (
+            SELECT 1 FROM incoming AS i
+            WHERE i.date = matches.date AND i.home_team = matches.home_team
+              AND i.away_team = matches.away_team)
         """
     )
     con.unregister("incoming")
+    con.execute(
+        f"""
+        DELETE FROM matches
+        WHERE source = '{SOURCE_FPL}' AND EXISTS (
+            SELECT 1 FROM matches AS other
+            WHERE COALESCE(other.source, '{SOURCE_FOOTBALL_DATA}') <> '{SOURCE_FPL}'
+              AND other.season = matches.season
+              AND other.home_team = matches.home_team
+              AND other.away_team = matches.away_team)
+        """
+    )
     return len(df)
+
+
+def merge_fpl_results(con: duckdb.DuckDBPyConnection) -> int:
+    """Rebuild the FPL-sourced rows of `matches` from the `fpl_results` table.
+
+    Only pairings that football-data does not have yet are added, and they are tagged
+    source='fpl'. Rebuilding from scratch each time makes this idempotent and means an FPL
+    correction is picked up. Returns the number of FPL-sourced rows now in `matches`.
+    """
+    has_table = con.execute(
+        "SELECT COUNT(*) FROM information_schema.tables WHERE table_name = 'fpl_results'"
+    ).fetchall()[0][0]
+    if not has_table:
+        return 0
+    con.execute("BEGIN TRANSACTION")
+    try:
+        con.execute(f"DELETE FROM matches WHERE source = '{SOURCE_FPL}'")
+        con.execute(
+            f"""
+            INSERT INTO matches ({_MATCH_FIELDS}, source, ingested_at)
+            SELECT {_MATCH_FIELDS}, '{SOURCE_FPL}', ? FROM fpl_results AS f
+            WHERE NOT EXISTS (
+                SELECT 1 FROM matches AS m
+                WHERE m.season = f.season AND m.home_team = f.home_team
+                  AND m.away_team = f.away_team)
+            """,
+            [_utc_now()],
+        )
+        con.execute("COMMIT")
+    except Exception:
+        con.execute("ROLLBACK")
+        raise
+    # fetchall (not fetchone) so no half-read result is left open on the connection.
+    return con.execute(
+        f"SELECT COUNT(*) FROM matches WHERE source = '{SOURCE_FPL}'"
+    ).fetchall()[0][0]
 
 
 def load_matches(con: duckdb.DuckDBPyConnection) -> pd.DataFrame:

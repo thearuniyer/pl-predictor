@@ -109,11 +109,46 @@ def check_duplicate_fixtures(con) -> CheckResult:
     return CheckResult("duplicate_fixtures", [f"duplicate: {r}" for r in rows])
 
 
+def check_source_agreement(con) -> CheckResult:
+    """Where football-data.co.uk and the FPL feed both report a match, the scores must agree.
+
+    Compares the stored `fpl_results` table with the football-data rows in `matches`. A
+    disagreement means one source has an error or a late correction, so it is worth a look
+    before the numbers reach the model. Passes when no FPL results have been loaded.
+    """
+    has_table = _rows(
+        con, "SELECT COUNT(*) FROM information_schema.tables WHERE table_name = 'fpl_results'"
+    )[0][0]
+    if not has_table:
+        return CheckResult("source_agreement", [])
+    rows = _rows(
+        con,
+        """
+        SELECT f.season, f.home_team, f.away_team,
+               f.home_goals, f.away_goals, m.home_goals, m.away_goals
+        FROM fpl_results AS f
+        JOIN matches AS m
+          ON m.season = f.season AND m.home_team = f.home_team AND m.away_team = f.away_team
+        WHERE COALESCE(m.source, 'football-data') <> 'fpl'
+          AND (m.home_goals <> f.home_goals OR m.away_goals <> f.away_goals)
+        ORDER BY f.season, f.home_team
+        """,
+    )
+    return CheckResult(
+        "source_agreement",
+        [
+            f"season {season}: {home} v {away}: FPL says {fh}-{fa}, football-data says {mh}-{ma}"
+            for season, home, away, fh, fa, mh, ma in rows
+        ],
+    )
+
+
 ALL_CHECKS = [
     check_result_matches_score,
     check_impossible_values,
     check_season_completeness,
     check_duplicate_fixtures,
+    check_source_agreement,
 ]
 
 

@@ -12,6 +12,7 @@ def test_canonical_team_maps_aliases():
     assert clean.canonical_team("Man United") == "Manchester United"
     assert clean.canonical_team("  Spurs ") == "Tottenham Hotspur"
     assert clean.canonical_team("Arsenal") == "Arsenal"
+    assert clean.canonical_team("Coventry") == "Coventry City"
 
 
 def test_clean_footballdata_drops_unplayed_and_normalises():
@@ -153,7 +154,8 @@ def test_season_completeness_passes_a_full_season_and_flags_an_extra_match():
     assert checks.check_season_completeness(load(full)).ok
 
     rematch = season_frame(2024, [(CLUBS[0], CLUBS[1])], start="2025-06-01")
-    result = checks.check_season_completeness(load(full, rematch))
+    # One load is the whole season, so the extra match goes in the same frame.
+    result = checks.check_season_completeness(load(pd.concat([full, rematch])))
     assert not result.ok
     assert "381 matches" in result.problems[0]
 

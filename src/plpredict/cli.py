@@ -50,14 +50,21 @@ def cmd_refresh(args: argparse.Namespace) -> int:
                 "538's spi_matches.csv (tens of thousands of rows, including the Premier League).",
                 file=sys.stderr,
             )
-    if not args.no_fixtures:
+    fpl = None
+    if not (args.no_fixtures and args.no_fpl_results):
+        try:
+            fpl = (
+                ingest.load_fpl_bootstrap(refresh=True).get("teams", []),
+                ingest.load_fpl_fixtures(refresh=True),
+            )
+        except Exception as exc:  # noqa: BLE001 - the FPL feed is optional
+            print(f"fpl feed: SKIPPED ({exc})", file=sys.stderr)
+    if fpl and not args.no_fpl_results:
+        _load_fpl_results(con, fpl[0], fpl[1], last)
+    if fpl and not args.no_fixtures:
         try:
             known = set(storage.load_matches(con)["home_team"])
-            bootstrap = ingest.load_fpl_bootstrap(refresh=True)
-            raw_fixtures = ingest.load_fpl_fixtures(refresh=True)
-            fixtures = clean.clean_fpl_fixtures(
-                raw_fixtures, bootstrap.get("teams", []), last, known_teams=known
-            )
+            fixtures = clean.clean_fpl_fixtures(fpl[1], fpl[0], last, known_teams=known)
             n = storage.replace_table(con, "fixtures", fixtures)
             print(f"fixtures: {n} upcoming scheduled matches loaded for {last}/{(last + 1) % 100:02d}")
             unmapped = fixtures.attrs.get("unmapped_teams", [])
@@ -66,6 +73,24 @@ def cmd_refresh(args: argparse.Namespace) -> int:
         except Exception as exc:  # noqa: BLE001 - schedule feed is optional
             print(f"fixtures: SKIPPED ({exc})", file=sys.stderr)
     return cmd_check(args)
+
+
+def _load_fpl_results(con, teams: list[dict], raw_fixtures: list[dict], season: int) -> None:
+    """Fast lane: finished matches from the FPL feed, ahead of football-data.co.uk."""
+    try:
+        known = set(storage.load_matches(con)["home_team"])
+        results = clean.clean_fpl_results(raw_fixtures, teams, season, known_teams=known)
+        storage.replace_table(con, "fpl_results", results)
+        provisional = storage.merge_fpl_results(con)
+        print(
+            f"fpl results: {len(results)} finished matches this season, "
+            f"{provisional} not yet in football-data (provisional)"
+        )
+        unmapped = results.attrs.get("unmapped_teams", [])
+        if unmapped:
+            print(f"fpl results: teams not matched to results data: {unmapped}", file=sys.stderr)
+    except Exception as exc:  # noqa: BLE001 - the fast lane is optional
+        print(f"fpl results: SKIPPED ({exc})", file=sys.stderr)
 
 
 def cmd_check(args: argparse.Namespace) -> int:
@@ -225,6 +250,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         force=args.force,
         with_spi=not args.no_spi,
         no_fixtures=args.no_fixtures,
+        no_fpl_results=args.no_fpl_results,
     )
     rc = cmd_refresh(refresh_args)
     if rc != 0:
@@ -265,6 +291,10 @@ def main(argv: list[str] | None = None) -> int:
     p_refresh.add_argument("--with-spi", action="store_true", help="also load archived 538 data")
     p_refresh.add_argument(
         "--no-fixtures", action="store_true", help="skip fetching upcoming FPL fixture dates"
+    )
+    p_refresh.add_argument(
+        "--no-fpl-results", action="store_true",
+        help="use football-data.co.uk results only (skip the faster, provisional FPL results)",
     )
     p_refresh.set_defaults(func=cmd_refresh)
 
@@ -320,6 +350,10 @@ def main(argv: list[str] | None = None) -> int:
     p_run.add_argument("--no-spi", action="store_true", help="skip loading archived 538 data")
     p_run.add_argument(
         "--no-fixtures", action="store_true", help="skip fetching upcoming FPL fixture dates"
+    )
+    p_run.add_argument(
+        "--no-fpl-results", action="store_true",
+        help="use football-data.co.uk results only (skip the faster, provisional FPL results)",
     )
     p_run.add_argument("--skip-checks", action="store_true", help="skip pytest and ruff")
     p_run.add_argument("--skip-backtest", action="store_true", help="omit historical backtest")

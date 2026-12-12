@@ -2,8 +2,9 @@ name: refresh-data
 
 on:
   schedule:
-    # Every Monday and Thursday at 06:00 UTC, after most match weeks have finished.
-    - cron: "0 6 * * 1,4"
+    # Every day at 06:00 UTC. The FPL feed has the previous day's results by then;
+    # football-data.co.uk may still lag, and replaces the FPL rows once it catches up.
+    - cron: "0 6 * * *"
   workflow_dispatch:
   push:
     branches: [main]

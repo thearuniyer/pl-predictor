@@ -6,7 +6,7 @@ probabilities, simulated final tables, and an honest scorecard of how good the f
 **Status:** working end to end. It downloads real results (2016/17 to the current season),
 cleans and checks them, fits a Dixon-Coles goals model, simulates the season 10,000 times,
 backtests itself against FiveThirtyEight's archived forecasts, and publishes a static dashboard
-(`docs/`) that GitHub Actions refreshes twice a week.
+(`docs/`) that GitHub Actions refreshes every day.
 
 > New to the codebase? Read **[DESIGN.md](DESIGN.md)**. It explains every file, table, equation
 > and dashboard column, in plain English first and exact detail second.
@@ -112,13 +112,13 @@ plpredict run
 
 | Command | What it does | Handy flags |
 | :--- | :--- | :--- |
-| `plpredict refresh` | Download results (and optionally 538 + fixture dates), clean, load into DuckDB, run checks | `--from-season`, `--with-spi`, `--no-fixtures`, `--force` (ignore the download cache) |
-| `plpredict check` | Run the four data-quality checks on the database | none |
+| `plpredict refresh` | Download results (plus fresher FPL results and fixture dates, and optionally 538), clean, load into DuckDB, run checks | `--from-season`, `--with-spi`, `--no-fixtures`, `--no-fpl-results`, `--force` (ignore the download cache) |
+| `plpredict check` | Run the five data-quality checks on the database | none |
 | `plpredict backtest` | Walk-forward backtest of one season vs climatology and 538 | `--season` (required), `--refit-days`, `--half-life`, `--ridge` |
 | `plpredict simulate` | Monte Carlo odds for a season's final table | `--season`, `--sims`, `--half-life`, `--ridge` |
 | `plpredict tune` | Grid-search ridge and half-life, then re-score on seasons not used to choose | `--tune-seasons`, `--holdout-seasons`, `--ridges`, `--half-lives`, `--quiet` |
 | `plpredict dashboard` | Build `docs/index.html` and `docs/data.json` | `--season`, `--out`, `--sims`, `--skip-backtest` |
-| `plpredict run` | Run `pytest`, `ruff`, `refresh --with-spi`, `simulate`, and `dashboard` in one command | `--skip-checks`, `--skip-backtest`, `--no-spi`, `--no-fixtures`, `--force` |
+| `plpredict run` | Run `pytest`, `ruff`, `refresh --with-spi`, `simulate`, and `dashboard` in one command | `--skip-checks`, `--skip-backtest`, `--no-spi`, `--no-fixtures`, `--no-fpl-results`, `--force` |
 
 Every command accepts `--db PATH` before the command name to use a different DuckDB file, and
 `-v` for log output. Run `plpredict <command> --help` for the full list.
@@ -143,7 +143,7 @@ Then visit `http://localhost:8000`. To view it from a phone on the same Wi-Fi, a
 
 In the GitHub repo go to **Settings → Pages**, choose **Deploy from a branch**, branch `main`,
 folder `/docs`. The workflow in `.github/workflows/refresh.yml` then keeps it fresh: every
-Monday and Thursday at 06:00 UTC it runs the tests, refreshes the data, rebuilds `docs/`, and
+day at 06:00 UTC it runs the tests, refreshes the data, rebuilds `docs/`, and
 commits the result.
 
 ## Dashboard
@@ -163,7 +163,7 @@ A light/dark editorial-style site in the spirit of FiveThirtyEight's Club Soccer
 ```
 src/plpredict/    the package: config, ingest, clean, storage, checks, model,
                   simulate, backtest, dashboard, cli, and static/ (HTML, CSS, JS)
-tests/            47 tests (pipeline, model, dashboard) using synthetic leagues
+tests/            71 tests (pipeline, FPL results, model, dashboard) using synthetic leagues
 docs/             generated site (do not edit by hand; edit src/plpredict/static/)
 data/             created on first run: raw downloads and the DuckDB file (git-ignored)
 .github/workflows/refresh.yml    lint, test, refresh, rebuild, publish
@@ -199,6 +199,10 @@ The partial row covers only the matches played so far, so treat it as provisiona
 - **Simulation simplifications.** Ratings stay fixed for the rest of the season and matches are
   independent, so probabilities are slightly overconfident about the final table. Ties are
   broken by points, goal difference, goals scored, then a coin flip (not head-to-head).
+- **The freshest results are provisional.** football-data.co.uk updates a day or more after
+  full time, so a match the Fantasy Premier League feed has already finished is loaded as
+  `source = 'fpl'` and replaced when football-data catches up. A data-quality check fails the
+  run if the two sources ever disagree on a score. Use `--no-fpl-results` for football-data only.
 - **538 benchmark data comes from a mirror.** The `fivethirtyeight/data` GitHub repo only links
   to the CSVs. The loader tries 538's own URL, DataHub and a Wayback Machine copy. If none work,
   save the file as `data/raw/spi_matches.csv` yourself.

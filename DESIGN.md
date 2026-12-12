@@ -42,8 +42,8 @@ finishes top four, or gets relegated.
 In order, it does four things:
 
 1. **Collects** historical results (from `football-data.co.uk`), archived FiveThirtyEight
-   forecasts (`spi_matches.csv`) and upcoming fixture dates (the public Fantasy Premier League
-   API).
+   forecasts (`spi_matches.csv`), and, from the public Fantasy Premier League API, upcoming
+   fixture dates and the latest finished results (which arrive before football-data's).
 2. **Cleans and checks** the data so team names match across sources and bad rows never reach
    the model.
 3. **Learns team strengths** with a statistical model called Dixon-Coles, then simulates the rest
@@ -76,9 +76,9 @@ re-runs offline.
 flowchart LR
     FD["football-data.co.uk<br/>season CSVs (E0)"] --> RAW
     SPI["538 SPI archive<br/>spi_matches.csv"] --> RAW
-    FPL["Fantasy Premier League API<br/>upcoming fixtures (JSON)"] --> RAW
-    RAW["Bronze: data/raw/<br/>untouched downloads"] -->|"clean.py"| DB["Silver: data/plpredict.duckdb<br/>matches, spi_pl, fixtures"]
-    DB -->|"checks.py (4 gates)"| GATE{"All checks pass?"}
+    FPL["Fantasy Premier League API<br/>fixtures + finished results (JSON)"] --> RAW
+    RAW["Bronze: data/raw/<br/>untouched downloads"] -->|"clean.py"| DB["Silver: data/plpredict.duckdb<br/>matches, fpl_results, spi_pl, fixtures"]
+    DB -->|"checks.py (5 gates)"| GATE{"All checks pass?"}
     GATE -->|"no"| FAIL["refresh exits with code 1<br/>(CI stops here)"]
     GATE -->|"yes"| OK["refresh exits with code 0"]
     DB --> MODEL["model.py<br/>Dixon-Coles fit"]
@@ -93,8 +93,10 @@ Two details the diagram cannot show:
 
 - The quality checks gate the `refresh` command's *exit code*. Other commands (`simulate`,
   `backtest`, `dashboard`) read the database directly and do not re-run the checks.
-- The `fixtures` table is re-downloaded on every `refresh`; results CSVs for finished seasons
-  are cached.
+- The FPL feed (`fixtures` and `fpl_results`) is re-downloaded on every `refresh`; results CSVs
+  for finished seasons are cached.
+- Two sources report results. football-data.co.uk is authoritative but updates late; the FPL
+  feed is fresher but provisional. [Section 3.2](#32-duckdb-tables-dataplpredictduckdb) explains how they are merged.
 
 ### 2.2 The life of a command
 
@@ -109,9 +111,13 @@ Two details the diagram cannot show:
 4. With `--with-spi`: loads the 538 file, extracts the Premier League rows, and replaces the
    `spi_pl` table. On any failure, it prints a warning and **drops** `spi_pl` so a stale table
    can never be used by mistake.
-5. Unless `--no-fixtures`: downloads the FPL schedule, cleans it, and replaces the `fixtures`
-   table. On failure it prints a warning and moves on.
-6. Runs the four data-quality checks and exits `0` (all pass) or `1` (any fail).
+5. Unless both `--no-fixtures` and `--no-fpl-results` are given: downloads the FPL feed once
+   (a failure prints `fpl feed: SKIPPED` and moves on). Then, unless `--no-fpl-results`:
+   cleans its finished matches (`clean_fpl_results`), replaces the `fpl_results` table, and
+   adds any match football-data does not have yet to `matches` with `source = 'fpl'`
+   (`merge_fpl_results`). Unless `--no-fixtures`: cleans the unfinished matches and replaces
+   the `fixtures` table.
+6. Runs the five data-quality checks and exits `0` (all pass) or `1` (any fail).
 
 **What happens when you run `plpredict dashboard`** (`cli.py: cmd_dashboard`):
 
@@ -136,7 +142,10 @@ Two details the diagram cannot show:
   because there is nothing running to crash.
 - **Idempotent loads.** Running `refresh` twice gives the same database as running it once.
 - **Fail loudly on core data, softly on extras.** Bad results data stops the pipeline; missing
-  538 benchmarks or fixture dates only produce a warning.
+  538 benchmarks, fixture dates or FPL results only produce a warning (the run then uses
+  football-data alone).
+- **The authoritative source wins.** An FPL row is a placeholder: the first time football-data
+  reports the same match, it replaces the FPL row, and a check compares the two scores.
 
 ---
 
@@ -149,8 +158,8 @@ Two details the diagram cannot show:
 | `data/raw/footballdata_E0_XXYY.csv` | **Bronze.** One raw CSV per season; `2627` means 2026/27. | No |
 | `data/raw/spi_matches.csv` | **Bronze.** FiveThirtyEight's archived global club SPI file. | No |
 | `data/raw/fpl_bootstrap.json` | **Bronze.** FPL club list (ids and names). | No |
-| `data/raw/fpl_fixtures.json` | **Bronze.** FPL fixtures with kickoff times and matchweeks. | No |
-| `data/plpredict.duckdb` | **Silver.** Database with `matches`, `spi_pl`, `fixtures`. | No |
+| `data/raw/fpl_fixtures.json` | **Bronze.** FPL fixtures with kickoff times, matchweeks and, once played, scores. | No |
+| `data/plpredict.duckdb` | **Silver.** Database with `matches`, `fpl_results`, `spi_pl`, `fixtures`. | No |
 | `src/plpredict/` | The Python package: pipeline, model, CLI. | Yes |
 | `src/plpredict/static/` | **Source of truth** for the website's HTML, CSS and JS. | Yes |
 | `docs/` | **Gold.** Generated website (copies of `static/` plus `data.json`). | Yes |
@@ -176,6 +185,8 @@ CREATE TABLE IF NOT EXISTS matches (
     home_goals INTEGER NOT NULL,
     away_goals INTEGER NOT NULL,
     result VARCHAR NOT NULL,       -- 'H' home win, 'D' draw, 'A' away win
+    source VARCHAR DEFAULT 'football-data',  -- 'football-data' or 'fpl' (provisional)
+    ingested_at TIMESTAMP,         -- when this row was last written (UTC)
     PRIMARY KEY (date, home_team, away_team)
 );
 ```
@@ -183,6 +194,17 @@ CREATE TABLE IF NOT EXISTS matches (
 - **Idempotency.** `upsert_matches()` runs `INSERT ... ON CONFLICT (date, home_team, away_team)
   DO UPDATE`. Re-running `refresh` never duplicates rows, and if a source corrects a score the
   existing row is updated in place.
+- **Two sources, one winner.** Rows from football-data.co.uk (`source = 'football-data'`) are
+  authoritative. A match that only the FPL feed has finished so far is stored with
+  `source = 'fpl'`. When football-data reports the same pairing in the same season, its row
+  replaces the FPL one, even if the two sources date the match differently. FPL rows are
+  rebuilt from `fpl_results` on every refresh, so they never go stale and never overwrite a
+  football-data row.
+- **Each load replaces its seasons.** `upsert_matches` treats a football-data frame as the whole
+  truth for the seasons it contains, so a club renamed by an alias or a match whose date moved
+  cannot leave an old row behind (which would show up as an extra club or a duplicate fixture).
+- **Old databases.** A database created before these columns existed is upgraded in place by
+  `connect()` (`ALTER TABLE ... ADD COLUMN`); its existing rows count as football-data.
 - **Season numbering.** The season is identified by the year it *starts*. August onward belongs
   to that calendar year's season (`cli.current_season_start`).
 
@@ -204,6 +226,16 @@ Premier League (2016/17 to 2022/23 in practice; 538 stopped publishing after tha
 It is used only as an external benchmark by `backtest.compare` and `dashboard.py`. Matches are
 joined on `(season, home_team, away_team)`, **not** on date, because dates can differ by a day
 between sources.
+
+#### `fpl_results`: finished matches from the FPL feed (Silver, optional)
+
+Created by `replace_table(con, "fpl_results", ...)` on every refresh, with the same seven
+columns as the first part of `matches` (`date`, `season`, `home_team`, `away_team`,
+`home_goals`, `away_goals`, `result`). It holds *every* finished match the feed reports for
+the current season, including those football-data already has, because the `source_agreement`
+check needs both sides to compare. Only the matches missing from football-data are copied into
+`matches`. Kickoff times are converted to UK time to get the date, as football-data dates
+its rows.
 
 #### `fixtures`: upcoming schedule (Silver, optional)
 
@@ -271,7 +303,7 @@ To start completely fresh, delete the `data/` folder and run `plpredict refresh 
 | `ingest.py` | Download files reliably and cache them in `data/raw/` |
 | `clean.py` | Turn raw, messy source data into clean, consistently named tables |
 | `storage.py` | Read and write the DuckDB database |
-| `checks.py` | Four data-quality tests that can fail the pipeline |
+| `checks.py` | Five data-quality tests that can fail the pipeline |
 | `model.py` | The Dixon-Coles model: fit ratings, predict scorelines |
 | `simulate.py` | Play out the rest of the season 10,000 times |
 | `backtest.py` | Grade the model honestly; tune its settings |
@@ -310,7 +342,7 @@ so we never have to ask twice.*
 - `load_spi_archive(refresh=False)`: uses `data/raw/spi_matches.csv` if present; otherwise tries
   each mirror in order and keeps the first that works.
 - `load_fpl_bootstrap(refresh=False)` and `load_fpl_fixtures(refresh=False)`: the two FPL JSON
-  files. `refresh` re-downloads them; the CLI always passes `refresh=True` for these.
+  files (one download feeds both the fixtures and the finished results). `refresh` re-downloads them; the CLI always passes `refresh=True` for these.
 
 ### 4.4 `src/plpredict/clean.py`: normalization and schema alignment
 
@@ -319,6 +351,9 @@ differently. This file makes them all agree.*
 
 - `CANONICAL_ALIASES` and `canonical_team(name)`: map variants (`"Man United"`, `"Spurs"`,
   `"Nott'm Forest"`, `"Wolves"`, `"Brighton"`...) to one canonical name.
+- `_name_mapper(known_teams)`: returns the function that maps one source's club name to the
+  canonical one (aliases first, then a case-insensitive match against names already stored).
+  The 538 and both FPL cleaners share it.
 - `parse_footballdata_dates(dates)`: parses `dd/mm/yyyy` first, then `dd/mm/yy` for older files.
   *Why explicit:* pandas' automatic date guessing can silently swap day and month on a date like
   `04/08/2024`, which would quietly corrupt the time-decay weights.
@@ -338,12 +373,23 @@ differently. This file makes them all agree.*
 - `clean_fpl_fixtures(fixtures_raw, teams_raw, season, known_teams=None)`: turns FPL JSON into
   the `fixtures` table. It maps FPL club ids to canonical names, skips finished games, parses
   kickoff times as UTC, and again reports unmapped teams.
+- `clean_fpl_results(fixtures_raw, teams_raw, season, known_teams=None)`: the fast lane. Keeps
+  only fixtures that are `finished` and have both scores, converts the kickoff to a **UK**
+  date, derives `H`/`D`/`A`, and returns the same schema as `clean_footballdata`. Fixtures
+  outside the season's 1 August to 31 July window are dropped, so a feed that has not rolled
+  over to a new season cannot label old results with the new one.
 
 ### 4.5 `src/plpredict/storage.py`: DuckDB persistence
 
 - `connect(path=None)`: opens the database (or `":memory:"` in tests), creates parent
-  directories, and ensures `matches` exists.
-- `upsert_matches(con, df)`: the idempotent primary-key upsert; returns rows written.
+  directories, ensures `matches` exists, and upgrades an older database that lacks the `source`
+  and `ingested_at` columns.
+- `upsert_matches(con, df)`: the idempotent primary-key upsert of football-data results, tagging
+  them `source = 'football-data'`; it also deletes football-data rows for those seasons that the frame no longer contains, and
+  any FPL row for the same pairing and season. Returns rows written.
+- `merge_fpl_results(con)`: rebuilds the `source = 'fpl'` rows of `matches` from the
+  `fpl_results` table, adding only pairings football-data does not have. Idempotent; returns the
+  number of FPL rows now present.
 - `load_matches(con)`: the whole `matches` table, sorted by `(date, home_team)`.
 - `load_table_if_exists(con, name)`: returns a DataFrame, or `None` if the table does not exist
   (how optional tables like `spi_pl` and `fixtures` are read).
@@ -351,7 +397,7 @@ differently. This file makes them all agree.*
 
 ### 4.6 `src/plpredict/checks.py`: data-quality gates
 
-*In plain English: before trusting the data, run four sanity tests, the way a pilot runs a
+*In plain English: before trusting the data, run five sanity tests, the way a pilot runs a
 pre-flight checklist.*
 
 `run_all(con)` runs every check in `ALL_CHECKS` and returns `CheckResult` objects (`name`,
@@ -368,6 +414,9 @@ pre-flight checklist.*
    have simply not played yet.
 4. `check_duplicate_fixtures`: the same `(season, home_team, away_team)` never appears twice,
    which usually signals a team-name alias bug.
+5. `check_source_agreement`: wherever football-data and the FPL feed both report a match, the
+   scores are equal. A mismatch means one source has an error or a late correction. Passes
+   when no FPL results have been loaded.
 
 ### 4.7 `src/plpredict/model.py`: the Dixon-Coles match model
 
@@ -429,7 +478,7 @@ command: `plpredict --db other.duckdb -v refresh`.
 
 | Command | Flags (defaults in brackets) |
 | :--- | :--- |
-| `refresh` | `--from-season` [2016], `--force`, `--with-spi`, `--no-fixtures` |
+| `refresh` | `--from-season` [2016], `--force`, `--with-spi`, `--no-fixtures`, `--no-fpl-results` |
 | `check` | none |
 | `backtest` | `--season` (required), `--refit-days` [28], `--half-life` [365], `--ridge` [1.0] |
 | `simulate` | `--season` [current], `--sims` [10000], `--half-life` [365], `--ridge` [1.0] |
@@ -713,7 +762,7 @@ Global state: `DATA` (the parsed JSON), `sortKey`/`sortDir` (table sorting), `ac
 
 `.github/workflows/refresh.yml` is a GitHub Actions workflow named `refresh-data`.
 
-**Triggers:** every Monday and Thursday at 06:00 UTC (after most match weeks), manually from
+**Triggers:** every day at 06:00 UTC (the FPL feed has the previous day's results by then), manually from
 the Actions tab (`workflow_dispatch`), and on every push to `main`.
 
 **Steps** (all on `ubuntu-latest`, Python 3.12):
@@ -756,7 +805,7 @@ pipeline tests use small hand-made DataFrames.
 ### 11.2 Running tests
 
 ```bash
-pytest                              # everything (47 tests)
+pytest                              # everything (71 tests)
 pytest tests/test_model.py          # one file
 pytest -k tune                      # tests whose name contains "tune"
 pytest -x                           # stop at the first failure
@@ -768,7 +817,7 @@ ruff check src tests                # lint
 
 ### 11.3 What is covered
 
-**`tests/test_pipeline.py` (23 tests): data in, data clean**
+**`tests/test_pipeline.py` (24 tests): data in, data clean**
 
 - Name aliases: `test_canonical_team_maps_aliases`.
 - Football-data cleaning: `test_clean_footballdata_drops_unplayed_and_normalises`,
@@ -790,7 +839,25 @@ ruff check src tests                # lint
   `test_clean_spi_picks_the_domestic_league_when_both_are_present`,
   `test_clean_spi_raises_when_no_premier_league_present`.
 - FPL schedule: `test_clean_fpl_fixtures_maps_teams_and_drops_finished`.
-- CLI helper: `test_parse_seasons_accepts_ranges_lists_and_empty`.
+- CLI: `test_parse_seasons_accepts_ranges_lists_and_empty`,
+  `test_cmd_run_executes_all_steps_and_stops_on_failure`.
+
+**`tests/test_fpl_results.py` (23 tests): the FPL fast lane**
+
+- Cleaning: only finished matches with scores are kept, names are mapped and unmapped clubs
+  reported, the date is the UK date (a 23:30 UTC August kickoff lands on the next day), fixtures
+  outside the season window are ignored, and an empty result still loads.
+- Storage: an old database is migrated, `upsert_matches` tags its rows, `merge_fpl_results`
+  adds only missing pairings, is idempotent, picks up FPL corrections and never overwrites a
+  football-data row, and football-data replaces an FPL row even when the dates differ.
+- A club the two sources name differently (`Coventry` vs `Coventry City`) is one club, so
+  nothing is wrongly left provisional.
+- `check_source_agreement` passes with no FPL table, passes on equal scores, flags a mismatch
+  and ignores FPL-only rows.
+- Reloading a season drops rows the source no longer reports (a renamed club) but leaves other
+  seasons and FPL rows alone.
+- `refresh` end to end with mocked downloads: FPL-only matches are added, a score disagreement
+  fails the gate, `--no-fpl-results` skips the lane, and an unreachable feed does not fail the run.
 
 **`tests/test_model.py` (22 tests): the model, simulation and backtest**
 
@@ -890,6 +957,11 @@ throwaway database, and give the test a name that states the behaviour it protec
    and `index.html` hard-codes the half-life and the 538 season range in its text. One constant
    would be safer. A leftover `1e-3` ridge in the climatology branch of `backtest.tune` is
    harmless (the baseline does not depend on it) but is stale.
+8. **FPL results are an unofficial feed.** The FPL API is public but undocumented, so Premier
+   League could change it without notice. The pipeline treats it as optional (a failure only
+   prints a warning), and FPL rows are provisional by design: football-data replaces them, and
+   `check_source_agreement` fails the run if the scores differ. Only date, teams and score come
+   from FPL, so features that need more (odds, shots) still wait for football-data.
 
 ### Roadmap
 
@@ -899,7 +971,7 @@ throwaway database, and give the test a name that states the behaviour it protec
 - **Model improvements.** A Championship (`E1`) promoted-team prior and xG from FBref or
   Understat, each validated in the walk-forward backtest before adoption.
 - **Done so far:** real backtest, static dashboard, calibration and track record, design doc,
-  automated Pages refresh, upcoming fixture dates, tuning with holdout seasons.
+  automated Pages refresh, upcoming fixture dates, tuning with holdout seasons, fresher results from the FPL feed.
 
 ---
 
@@ -966,6 +1038,8 @@ calibration tabs will be empty).
 | `spi_pl: teams not matched to results data` | Names the alias map does not know | Add aliases ([cookbook](#14-cookbook-how-do-i)) |
 | `no overlap between model predictions and 538 forecasts` | The 538 file does not cover that season | Expected for 2023/24 onward; the CLI falls back to climatology only |
 | `[FAIL] season_completeness` with `N clubs after M matches` or `N clubs (expected 20)` | A finished season is missing clubs (a truncated download), or a name variant created an extra club (more than 20) | Re-run `plpredict refresh --force`; for extra clubs, look for `teams not matched` in the output and add an alias ([cookbook](#14-cookbook-how-do-i)) |
+| `[FAIL] source_agreement` | football-data and the FPL feed disagree on a score (a late correction or a data error) | Read the printed match; re-run `plpredict refresh --force` to pull both again, or `--no-fpl-results` to use football-data only |
+| `fpl feed: SKIPPED (...)` or `fpl results: SKIPPED (...)` | FPL API unreachable or its format changed | Harmless: the run uses football-data alone. Re-run later |
 | Dashboard page is blank or stuck on "Loading" | Opened `index.html` directly, so `fetch` was blocked | Serve it: `python -m http.server 8000 -d docs` |
 | Remaining Matches shows no dates | `fixtures` table empty (FPL unreachable, `--no-fixtures`, or `refresh` not run before `dashboard`) | Run `plpredict refresh`, check for a `fixtures:` line, then rebuild the dashboard |
 | My edits to `docs/app.js` vanished | `docs/` is generated | Edit `src/plpredict/static/` instead |

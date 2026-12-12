@@ -6,6 +6,8 @@ Every source is mapped to one canonical name so tables can be joined.
 
 from __future__ import annotations
 
+import datetime as dt
+
 import pandas as pd
 
 CANONICAL_ALIASES: dict[str, str] = {
@@ -36,6 +38,7 @@ CANONICAL_ALIASES: dict[str, str] = {
     "Bournemouth": "AFC Bournemouth",
     "Luton": "Luton Town",
     "Ipswich": "Ipswich Town",
+    "Coventry": "Coventry City",
 }
 
 MATCH_COLUMNS = ["date", "season", "home_team", "away_team", "home_goals", "away_goals", "result"]
@@ -44,6 +47,22 @@ MATCH_COLUMNS = ["date", "season", "home_team", "away_team", "home_goals", "away
 def canonical_team(name: str) -> str:
     name = str(name).strip()
     return CANONICAL_ALIASES.get(name, name)
+
+
+def _name_mapper(known_teams: set[str] | None = None):
+    """Return a function mapping a source's club name to the canonical one.
+
+    Explicit aliases win; otherwise a case-insensitive match against `known_teams` (names already
+    in the matches table); otherwise the name is kept as it is.
+    """
+    alias_ci = {k.lower(): v for k, v in CANONICAL_ALIASES.items()}
+    known_ci = {t.lower(): t for t in (known_teams or set())}
+
+    def to_canonical(name: str) -> str:
+        key = str(name).strip().lower()
+        return alias_ci.get(key) or known_ci.get(key) or str(name).strip()
+
+    return to_canonical
 
 
 def parse_footballdata_dates(dates: pd.Series) -> pd.Series:
@@ -150,12 +169,7 @@ def clean_spi(raw: pd.DataFrame, known_teams: set[str] | None = None) -> pd.Data
         raise ValueError("SPI frame has neither a 'league' nor a 'league_id' column")
     df["date"] = df["_ts"].dt.date
 
-    alias_ci = {k.lower(): v for k, v in CANONICAL_ALIASES.items()}
-    known_ci = {t.lower(): t for t in (known_teams or set())}
-
-    def to_canonical(name: str) -> str:
-        key = str(name).strip().lower()
-        return alias_ci.get(key) or known_ci.get(key) or str(name).strip()
+    to_canonical = _name_mapper(known_teams)
 
     df["home_team"] = df["team1"].map(to_canonical)
     df["away_team"] = df["team2"].map(to_canonical)
@@ -184,12 +198,7 @@ def clean_fpl_fixtures(
     known_teams: set[str] | None = None,
 ) -> pd.DataFrame:
     """Raw FPL fixtures + teams JSON -> canonical upcoming fixture schedule."""
-    alias_ci = {k.lower(): v for k, v in CANONICAL_ALIASES.items()}
-    known_ci = {t.lower(): t for t in (known_teams or set())}
-
-    def to_canonical(name: str) -> str:
-        key = str(name).strip().lower()
-        return alias_ci.get(key) or known_ci.get(key) or str(name).strip()
+    to_canonical = _name_mapper(known_teams)
 
     id_to_team = {int(t["id"]): to_canonical(t["name"]) for t in teams_raw if "id" in t}
 
@@ -223,6 +232,66 @@ def clean_fpl_fixtures(
         out = out.sort_values(
             ["date", "kickoff_utc", "home_team"], na_position="last"
         ).reset_index(drop=True)
+    if known_teams and not out.empty:
+        used = set(out["home_team"]) | set(out["away_team"])
+        out.attrs["unmapped_teams"] = sorted(used - set(known_teams))
+    else:
+        out.attrs["unmapped_teams"] = []
+    return out
+
+
+def clean_fpl_results(
+    fixtures_raw: list[dict],
+    teams_raw: list[dict],
+    season: int,
+    known_teams: set[str] | None = None,
+) -> pd.DataFrame:
+    """Raw FPL fixtures + teams JSON -> finished matches in the canonical match schema.
+
+    This is the fast lane for results: the FPL feed reports a score soon after full time, long
+    before football-data.co.uk updates. Only fixtures with `finished` set and both scores present
+    are kept. The match date is the kickoff converted to UK time, which is how football-data dates
+    its rows. Fixtures outside the season's August-to-July window are dropped, so a feed that
+    has not yet rolled over to the new season cannot tag old results with the wrong season.
+    """
+    to_canonical = _name_mapper(known_teams)
+    id_to_team = {int(t["id"]): to_canonical(t["name"]) for t in teams_raw if "id" in t}
+    window_start, window_end = dt.date(season, 8, 1), dt.date(season + 1, 7, 31)
+
+    rows = []
+    for item in fixtures_raw:
+        if not item.get("finished"):
+            continue
+        home_goals, away_goals = item.get("team_h_score"), item.get("team_a_score")
+        home_id, away_id = item.get("team_h"), item.get("team_a")
+        if home_goals is None or away_goals is None:
+            continue
+        if home_id not in id_to_team or away_id not in id_to_team:
+            continue
+        kickoff_raw = item.get("kickoff_time")
+        kickoff = pd.to_datetime(kickoff_raw, utc=True, errors="coerce") if kickoff_raw else pd.NaT
+        if pd.isna(kickoff):
+            continue
+        day = kickoff.tz_convert("Europe/London").date()
+        if not window_start <= day <= window_end:
+            continue
+        home_goals, away_goals = int(home_goals), int(away_goals)
+        rows.append(
+            {
+                "date": day,
+                "season": season,
+                "home_team": id_to_team[home_id],
+                "away_team": id_to_team[away_id],
+                "home_goals": home_goals,
+                "away_goals": away_goals,
+                "result": "H" if home_goals > away_goals else "A" if home_goals < away_goals else "D",
+            }
+        )
+
+    out = pd.DataFrame(rows, columns=MATCH_COLUMNS).astype(
+        {"season": "int64", "home_goals": "int64", "away_goals": "int64"}
+    )
+    out = out.sort_values(["date", "home_team"]).reset_index(drop=True)
     if known_teams and not out.empty:
         used = set(out["home_team"]) | set(out["away_team"])
         out.attrs["unmapped_teams"] = sorted(used - set(known_teams))
