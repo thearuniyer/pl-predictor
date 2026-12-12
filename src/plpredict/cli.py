@@ -5,6 +5,8 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import logging
+import shutil
+import subprocess
 import sys
 
 from . import checks, clean, ingest, storage
@@ -202,6 +204,55 @@ def cmd_dashboard(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_run(args: argparse.Namespace) -> int:
+    """Run unit tests, linter, data refresh + quality gates, simulation, and dashboard."""
+    if not args.skip_checks:
+        for cmd in ([sys.executable, "-m", "pytest", "-q"],):
+            res = subprocess.run(cmd, check=False)
+            if res.returncode != 0:
+                return res.returncode
+        ruff_bin = shutil.which("ruff")
+        ruff_cmd = [ruff_bin, "check", "src", "tests"] if ruff_bin else [
+            sys.executable, "-m", "ruff", "check", "src", "tests"
+        ]
+        res = subprocess.run(ruff_cmd, check=False)
+        if res.returncode != 0:
+            return res.returncode
+
+    refresh_args = argparse.Namespace(
+        db=args.db,
+        from_season=args.from_season,
+        force=args.force,
+        with_spi=not args.no_spi,
+        no_fixtures=args.no_fixtures,
+    )
+    rc = cmd_refresh(refresh_args)
+    if rc != 0:
+        return rc
+
+    sim_args = argparse.Namespace(
+        db=args.db,
+        season=args.season,
+        sims=args.sims,
+        half_life=args.half_life,
+        ridge=args.ridge,
+    )
+    rc = cmd_simulate(sim_args)
+    if rc != 0:
+        return rc
+
+    dash_args = argparse.Namespace(
+        db=args.db,
+        season=args.season,
+        out=args.out,
+        sims=args.sims,
+        half_life=args.half_life,
+        ridge=args.ridge,
+        skip_backtest=args.skip_backtest,
+    )
+    return cmd_dashboard(dash_args)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="plpredict")
     parser.add_argument("--db", default=None, help="DuckDB path (default: data/plpredict.duckdb)")
@@ -255,6 +306,24 @@ def main(argv: list[str] | None = None) -> int:
     p_dash.add_argument("--ridge", type=float, default=1.0)
     p_dash.add_argument("--skip-backtest", action="store_true", help="omit historical backtest")
     p_dash.set_defaults(func=cmd_dashboard)
+
+    p_run = sub.add_parser(
+        "run", help="run checks, refresh data, simulate season, and rebuild dashboard"
+    )
+    p_run.add_argument("--from-season", type=int, default=2016, help="first season start year")
+    p_run.add_argument("--season", type=int, default=current_season_start())
+    p_run.add_argument("--out", default="docs", help="dashboard output directory (default: docs)")
+    p_run.add_argument("--sims", type=int, default=10_000)
+    p_run.add_argument("--half-life", type=float, default=365.0)
+    p_run.add_argument("--ridge", type=float, default=1.0)
+    p_run.add_argument("--force", action="store_true", help="ignore the download cache")
+    p_run.add_argument("--no-spi", action="store_true", help="skip loading archived 538 data")
+    p_run.add_argument(
+        "--no-fixtures", action="store_true", help="skip fetching upcoming FPL fixture dates"
+    )
+    p_run.add_argument("--skip-checks", action="store_true", help="skip pytest and ruff")
+    p_run.add_argument("--skip-backtest", action="store_true", help="omit historical backtest")
+    p_run.set_defaults(func=cmd_run)
 
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO if args.verbose else logging.WARNING)

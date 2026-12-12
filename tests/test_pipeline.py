@@ -312,3 +312,26 @@ def test_clean_fpl_fixtures_maps_teams_and_drops_finished():
     assert str(out.loc[0, "date"]) == "2026-12-06"
     assert pd.isna(out.loc[1, "date"])
     assert out.attrs["unmapped_teams"] == []
+
+
+def test_cmd_run_executes_all_steps_and_stops_on_failure(monkeypatch):
+    from types import SimpleNamespace
+
+    from plpredict import cli
+
+    calls = []
+    monkeypatch.setattr(
+        cli.subprocess, "run", lambda cmd, check=False: calls.append(cmd[0]) or SimpleNamespace(returncode=0)
+    )
+    monkeypatch.setattr(cli, "cmd_refresh", lambda args: calls.append("refresh") or 0)
+    monkeypatch.setattr(cli, "cmd_simulate", lambda args: calls.append("simulate") or 0)
+    monkeypatch.setattr(cli, "cmd_dashboard", lambda args: calls.append("dashboard") or 0)
+
+    assert cli.main(["run"]) == 0
+    assert calls[2:] == ["refresh", "simulate", "dashboard"]
+
+    # Stops immediately if a step fails
+    calls.clear()
+    monkeypatch.setattr(cli, "cmd_refresh", lambda args: calls.append("refresh") or 1)
+    assert cli.main(["run", "--skip-checks"]) == 1
+    assert calls == ["refresh"]

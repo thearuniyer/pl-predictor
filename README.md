@@ -103,6 +103,9 @@ plpredict refresh --from-season 2016 --with-spi    # download, clean, load, run 
 plpredict backtest --season 2024                   # walk-forward accuracy for one season
 plpredict simulate                                 # title / top-4 / relegation odds, current season
 plpredict dashboard                                # rebuild the static site in docs/
+
+# Or run the full checks + refresh + simulate + dashboard pipeline in one command:
+plpredict run
 ```
 
 ### Command cheat sheet
@@ -115,6 +118,7 @@ plpredict dashboard                                # rebuild the static site in 
 | `plpredict simulate` | Monte Carlo odds for a season's final table | `--season`, `--sims`, `--half-life`, `--ridge` |
 | `plpredict tune` | Grid-search ridge and half-life, then re-score on seasons not used to choose | `--tune-seasons`, `--holdout-seasons`, `--ridges`, `--half-lives`, `--quiet` |
 | `plpredict dashboard` | Build `docs/index.html` and `docs/data.json` | `--season`, `--out`, `--sims`, `--skip-backtest` |
+| `plpredict run` | Run `pytest`, `ruff`, `refresh --with-spi`, `simulate`, and `dashboard` in one command | `--skip-checks`, `--skip-backtest`, `--no-spi`, `--no-fixtures`, `--force` |
 
 Every command accepts `--db PATH` before the command name to use a different DuckDB file, and
 `-v` for log output. Run `plpredict <command> --help` for the full list.
