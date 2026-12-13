@@ -467,8 +467,9 @@ pre-flight checklist.*
 
 - `build_dashboard_data(con, season, n_sims=10_000, half_life_days=365.0, ridge=1.0,
   include_backtest=True)`: the orchestrator. Returns the dictionary that becomes `data.json`.
-- `render_dashboard(data, out_dir="docs")`: copies `index.html`, `styles.css`, `app.js` from
-  `static/` into `out_dir` and writes `data.json`. Returns the path of `index.html`.
+- `render_dashboard(data, out_dir="docs")`: copies `index.html`, `styles.css`, `app.js` and the
+  `js/` module folder from `static/` into `out_dir` (the folder is replaced, so a deleted module
+  cannot linger) and writes `data.json`. Returns the path of `index.html`.
 - Private helpers, one per `data.json` section: `_current_standings`, `_remaining_fixtures`
   (attaches schedule dates), `_score_season_comparison`, `_compute_calibration`,
   `_backtest_summary`, `_build_track_record`, `_build_standings_rows`.
@@ -725,38 +726,39 @@ choosing new values:
 
 `static/index.html` holds the page skeleton: a header with the dark-mode toggle, four tab
 buttons, and empty containers. `static/styles.css` styles it (the colours are CSS variables at the
-top, with a separate set for dark mode). `static/app.js` fetches `data.json`, then fills the
-containers in. The charts are drawn as inline SVG built from template strings, so there are no
-chart libraries to load.
+top, with a separate set for dark mode). `static/app.js` is a short entry point: it fetches
+`data.json`, then hands it to one small module per tab in `static/js/`. The charts are drawn as
+inline SVG built from template strings, so there are no chart libraries to load, and there is
+no build step: the browser loads the modules directly (`<script type="module">`).
 
-Because the page uses `fetch`, opening `index.html` by double-click will not work in most
-browsers. Use `python -m http.server 8000 -d docs`.
+Because the page uses `fetch` and ES modules, opening `index.html` by double-click will not work
+in most browsers. Use `python -m http.server 8000 -d docs`.
 
-### 9.2 `app.js` function guide
+**Escaping.** The page builds HTML from strings, so every value that comes from `data.json` (club
+names, dates, labels) goes through `esc()` in `js/util.js` first. A club called
+`<img onerror=...>` therefore shows up as text instead of running. A browser test proves it.
 
-| Function | What it does |
+### 9.2 JavaScript module guide
+
+| File | What it does |
 | :--- | :--- |
-| `main()` | Starts everything: theme, tabs, fetch `data.json`, then each tab's setup |
-| `initTheme()`, `applyTheme()` | Light/dark toggle; the choice is saved in `localStorage` under `plpredict-theme` |
-| `initTabs()` | Switches between the four tab panels |
-| `fmtPct()`, `heatStyle()` | Format probabilities (showing `—`, `<1%` and `>99%` at the extremes) and compute the colour of heat-map cells |
-| `renderSummary()` | The summary strip (matches played, title favourite, home advantage, rho) |
-| `renderTable()`, `initTableSort()` | The sortable Season Forecast table |
-| `initFixtures()`, `renderFixtures()`, `fixtureRowHtml()` | Remaining Matches: by-club view or dated schedule view (defaults to the schedule when any fixture has a date) |
-| `initBacktest()`, `renderBacktest()` | Metric switcher and the season-by-season comparison chart and table |
-| `renderRatingsScatter()` | Attack-versus-defence scatter plot |
-| `renderCalibration()` | Reliability diagram for the model and, if present, 538 |
-| `initTrackRecord()`, `renderTrackRecord()` | Match-by-match scorecard with a club filter |
-
-Global state: `DATA` (the parsed JSON), `sortKey`/`sortDir` (table sorting), `activeMetric`
-(Brier, RPS or log loss) and `fixturesView` (`club` or `schedule`).
+| `app.js` | Entry point. `main()` starts the theme, tabs and tooltips, fetches `data.json`, then sets up each tab |
+| `js/state.js` | The one shared `state` object: `data` (the parsed JSON), `sortKey`/`sortDir` (table sorting), `activeMetric` (Brier, RPS or log loss) and `fixturesView` (`club` or `schedule`) |
+| `js/util.js` | `esc()` (HTML escaping), `fmtPct()` (shows `—`, `<1%` and `>99%` at the extremes), `heatStyle()` (heat-map cell colour), `fillClubSelect()`, `probBarHtml()` (the Home/Draw/Away bar) |
+| `js/ui.js` | `initTheme()`, `applyTheme()` (light/dark toggle, saved in `localStorage` under `plpredict-theme`; works even if storage is blocked) and `initTabs()` |
+| `js/tooltips.js` | `showTooltip()`, `positionTooltip()`, `hideTooltip()`, `initDataTips()`, `bindChartTips()` |
+| `js/forecast.js` | Season Forecast: `renderSummary()`, `renderTable()`, `initTableSort()`, and `statBoxesHtml()` (also used by the track record) |
+| `js/fixtures.js` | Remaining Matches: `initFixtures()`, `renderFixtures()`; by-club view or dated schedule (defaults to the schedule when any fixture has a date) |
+| `js/track.js` | Track Record: `initTrackRecord()`, `renderTrackRecord()`; match-by-match scorecard with a club filter |
+| `js/charts.js` | Backtest & Ratings: `initBacktest()` (metric switcher, season table and bar chart), the attack-versus-defence scatter and the calibration (reliability) diagram |
 
 ### 9.3 Changing the site
 
 1. Edit the files in `src/plpredict/static/` (never `docs/`).
 2. Run `plpredict dashboard`; this copies them to `docs/`.
 3. Preview with `python -m http.server 8000 -d docs`.
-4. Commit both `src/plpredict/static/` and `docs/`.
+4. Run `pytest tests/test_frontend.py` if you have the browser extra installed ([section 11](#11-testing-guide)).
+5. Commit both `src/plpredict/static/` and `docs/`.
 
 ---
 
@@ -807,8 +809,9 @@ pipeline tests use small hand-made DataFrames.
 ### 11.2 Running tests
 
 ```bash
-pytest                              # everything (73 tests)
+pytest                              # everything (82 tests; 9 are browser tests, skipped if Playwright is missing)
 pytest tests/test_model.py          # one file
+pip install -e ".[browser]" && playwright install chromium   # one-off, enables the browser tests
 pytest -k tune                      # tests whose name contains "tune"
 pytest -x                           # stop at the first failure
 pytest -W error::UserWarning        # treat warnings as failures
@@ -861,6 +864,23 @@ ruff check src tests                # lint
   seasons and FPL rows alone.
 - `refresh` end to end with mocked downloads: FPL-only matches are added, a score disagreement
   fails the gate, `--no-fpl-results` skips the lane, and an unreachable feed does not fail the run.
+
+**`tests/test_frontend.py` (9 tests): the website in a real browser**
+
+Builds the actual site from a synthetic league, serves it on a free local port and drives it
+with headless Chromium (Playwright). They skip themselves when Playwright or Chromium is not
+installed, and CI installs both.
+
+- The built site's `js/` folder contains the modules, and the page loads with no console or page
+  errors and 20 clubs in the table.
+- The forecast table sorts by club name and reverses; all four tabs switch panels.
+- Remaining Matches filters by club and switches between schedule and by-club views.
+- Track Record lists every scored match and filters by club.
+- Backtest & Ratings draws all three charts (20 clubs in the scatter) and the metric pills
+  change the table.
+- The dark-mode toggle switches and relabels.
+- **Escaping:** the data is served with a club named `<img src=x onerror=...>`; the test checks
+  it shows as text on every tab and in every chart tooltip, and that no script ran.
 
 **`tests/test_model.py` (22 tests): the model, simulation and backtest**
 
@@ -1001,7 +1021,7 @@ Add a line to `test_canonical_team_maps_aliases` to lock it in.
 **...add a column to the forecast table?**
 1. Compute it in `dashboard._build_standings_rows` so it lands in `data.json`.
 2. Add a `<th data-sort="your_key">` in `static/index.html`.
-3. Add the cell in `renderTable()` in `static/app.js`.
+3. Add the cell in `renderTable()` in `static/js/forecast.js`.
 4. Run `plpredict dashboard` and preview.
 
 **...add a data-quality check?**
@@ -1049,6 +1069,8 @@ calibration tabs will be empty).
 | Dashboard page is blank or stuck on "Loading" | Opened `index.html` directly, so `fetch` was blocked | Serve it: `python -m http.server 8000 -d docs` |
 | Remaining Matches shows no dates | `fixtures` table empty (FPL unreachable, `--no-fixtures`, or `refresh` not run before `dashboard`) | Run `plpredict refresh`, check for a `fixtures:` line, then rebuild the dashboard |
 | My edits to `docs/app.js` vanished | `docs/` is generated | Edit `src/plpredict/static/` instead |
+| Page stuck on "Loading" and the browser console says a module script was blocked (MIME type `text/plain`) | Some Windows installs map `.js` files to `text/plain`, which `python -m http.server` then serves | Set the Windows registry value `HKEY_CLASSES_ROOT\.js` > `Content Type` to `text/javascript`, or use another static server; GitHub Pages is unaffected |
+| Browser tests are all skipped | Playwright or Chromium not installed | `pip install -e ".[browser]"` then `playwright install chromium` |
 | `plpredict tune` seems frozen | Large grid; progress prints per finished setting | Try `--ridges 0.001,1,10 --half-lives 365` |
 | `Could not set lock on file` | Another process has the DuckDB file open | Close the notebook or other terminal |
 | `ruff` fails in CI | Lint error | `ruff check src tests`, fix, or `ruff check --fix` |

@@ -21,7 +21,9 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install -e '.[dev]'
+      - run: pip install -e '.[dev,browser]'
+      - name: Install the browser for the dashboard tests
+        run: playwright install --with-deps chromium
       - name: Lint
         run: ruff check src tests
       - name: Unit tests

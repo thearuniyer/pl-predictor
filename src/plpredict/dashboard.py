@@ -354,10 +354,13 @@ def build_dashboard_data(
 
 
 def render_dashboard(data: dict, out_dir: Path | str = "docs") -> Path:
-    """Write static HTML/CSS/JS and data.json into `out_dir`."""
+    """Write the static HTML, CSS, JavaScript modules and data.json into `out_dir`."""
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     for asset in ("index.html", "styles.css", "app.js"):
         shutil.copy2(STATIC_DIR / asset, out / asset)
+    # The JavaScript modules: replace the folder so a module removed from static/ cannot linger.
+    shutil.rmtree(out / "js", ignore_errors=True)
+    shutil.copytree(STATIC_DIR / "js", out / "js")
     (out / "data.json").write_text(json.dumps(data, indent=2), encoding="utf-8")
     return out / "index.html"

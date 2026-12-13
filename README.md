@@ -98,6 +98,7 @@ pip install -e ".[dev]"
 ```bash
 pytest                      # unit tests
 ruff check src tests        # linter
+pip install -e ".[browser]" && playwright install chromium   # optional: enables the 9 browser tests
 
 plpredict refresh --from-season 2016 --with-spi    # download, clean, load, run quality gates
 plpredict backtest --season 2024                   # walk-forward accuracy for one season
@@ -163,7 +164,7 @@ A light/dark editorial-style site in the spirit of FiveThirtyEight's Club Soccer
 ```
 src/plpredict/    the package: config, ingest, clean, storage, checks, model,
                   simulate, backtest, dashboard, cli, and static/ (HTML, CSS, JS)
-tests/            73 tests (pipeline, FPL results, model, dashboard) using synthetic leagues
+tests/            82 tests (pipeline, FPL results, model, dashboard, browser) on synthetic leagues
 docs/             generated site (do not edit by hand; edit src/plpredict/static/)
 data/             created on first run: raw downloads and the DuckDB file (git-ignored)
 .github/workflows/refresh.yml    lint, test, refresh, rebuild, publish
