@@ -204,7 +204,7 @@ def clean_fpl_fixtures(
 
     rows = []
     for item in fixtures_raw:
-        if item.get("finished"):
+        if item.get("finished") or item.get("finished_provisional"):
             continue
         home_id, away_id = item.get("team_h"), item.get("team_a")
         if home_id not in id_to_team or away_id not in id_to_team:
@@ -249,8 +249,9 @@ def clean_fpl_results(
     """Raw FPL fixtures + teams JSON -> finished matches in the canonical match schema.
 
     This is the fast lane for results: the FPL feed reports a score soon after full time, long
-    before football-data.co.uk updates. Only fixtures with `finished` set and both scores present
-    are kept. The match date is the kickoff converted to UK time, which is how football-data dates
+    before football-data.co.uk updates. A fixture counts once FPL sets `finished_provisional`
+    (full time) or `finished`; `finished` alone is too slow, because FPL only sets it after
+    checking bonus points, which can be a day later. Both scores must be present. The match date is the kickoff converted to UK time, which is how football-data dates
     its rows. Fixtures outside the season's August-to-July window are dropped, so a feed that
     has not yet rolled over to the new season cannot tag old results with the wrong season.
     """
@@ -260,7 +261,7 @@ def clean_fpl_results(
 
     rows = []
     for item in fixtures_raw:
-        if not item.get("finished"):
+        if not (item.get("finished") or item.get("finished_provisional")):
             continue
         home_goals, away_goals = item.get("team_h_score"), item.get("team_a_score")
         home_id, away_id = item.get("team_h"), item.get("team_a")

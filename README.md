@@ -163,7 +163,7 @@ A light/dark editorial-style site in the spirit of FiveThirtyEight's Club Soccer
 ```
 src/plpredict/    the package: config, ingest, clean, storage, checks, model,
                   simulate, backtest, dashboard, cli, and static/ (HTML, CSS, JS)
-tests/            71 tests (pipeline, FPL results, model, dashboard) using synthetic leagues
+tests/            73 tests (pipeline, FPL results, model, dashboard) using synthetic leagues
 docs/             generated site (do not edit by hand; edit src/plpredict/static/)
 data/             created on first run: raw downloads and the DuckDB file (git-ignored)
 .github/workflows/refresh.yml    lint, test, refresh, rebuild, publish

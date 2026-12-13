@@ -371,10 +371,12 @@ differently. This file makes them all agree.*
   `result.attrs["unmapped_teams"]` so a join gap is never silent. Duplicates on
   `(season, home_team, away_team)` are dropped, keeping the last.
 - `clean_fpl_fixtures(fixtures_raw, teams_raw, season, known_teams=None)`: turns FPL JSON into
-  the `fixtures` table. It maps FPL club ids to canonical names, skips finished games, parses
+  the `fixtures` table. It maps FPL club ids to canonical names, skips games that have reached
+  full time (`finished` or `finished_provisional`), parses
   kickoff times as UTC, and again reports unmapped teams.
 - `clean_fpl_results(fixtures_raw, teams_raw, season, known_teams=None)`: the fast lane. Keeps
-  only fixtures that are `finished` and have both scores, converts the kickoff to a **UK**
+  only fixtures that have reached full time (`finished_provisional`, or `finished`) and have both
+  scores, converts the kickoff to a **UK**
   date, derives `H`/`D`/`A`, and returns the same schema as `clean_footballdata`. Fixtures
   outside the season's 1 August to 31 July window are dropped, so a feed that has not rolled
   over to a new season cannot label old results with the new one.
@@ -805,7 +807,7 @@ pipeline tests use small hand-made DataFrames.
 ### 11.2 Running tests
 
 ```bash
-pytest                              # everything (71 tests)
+pytest                              # everything (73 tests)
 pytest tests/test_model.py          # one file
 pytest -k tune                      # tests whose name contains "tune"
 pytest -x                           # stop at the first failure
@@ -842,9 +844,10 @@ ruff check src tests                # lint
 - CLI: `test_parse_seasons_accepts_ranges_lists_and_empty`,
   `test_cmd_run_executes_all_steps_and_stops_on_failure`.
 
-**`tests/test_fpl_results.py` (23 tests): the FPL fast lane**
+**`tests/test_fpl_results.py` (25 tests): the FPL fast lane**
 
-- Cleaning: only finished matches with scores are kept, names are mapped and unmapped clubs
+- Cleaning: matches at full time with scores are kept (including those FPL has not yet flipped
+  to `finished`, but not live ones), the schedule cleaner leaves them out, names are mapped and unmapped clubs
   reported, the date is the UK date (a 23:30 UTC August kickoff lands on the next day), fixtures
   outside the season window are ignored, and an empty result still loads.
 - Storage: an old database is migrated, `upsert_matches` tags its rows, `merge_fpl_results`
@@ -957,7 +960,10 @@ throwaway database, and give the test a name that states the behaviour it protec
    and `index.html` hard-codes the half-life and the 538 season range in its text. One constant
    would be safer. A leftover `1e-3` ridge in the climatology branch of `backtest.tune` is
    harmless (the baseline does not depend on it) but is stale.
-8. **FPL results are an unofficial feed.** The FPL API is public but undocumented, so Premier
+8. **FPL results are an unofficial feed.** Its `finished` flag lags: FPL sets it only after the
+   bonus points are checked, which can be a day after the whistle, so the pipeline trusts
+   `finished_provisional` (full time) instead and the log counts how many matches are still
+   awaiting the final flag. The FPL API is public but undocumented, so Premier
    League could change it without notice. The pipeline treats it as optional (a failure only
    prints a warning), and FPL rows are provisional by design: football-data replaces them, and
    `check_source_agreement` fails the run if the scores differ. Only date, teams and score come

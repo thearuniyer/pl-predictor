@@ -15,7 +15,7 @@ TEAMS = [
 ]
 
 
-def fpl_fixture(home, away, hg, ag, kickoff="2026-08-22T14:00:00Z", finished=True):
+def fpl_fixture(home, away, hg, ag, kickoff="2026-08-22T14:00:00Z", finished=True, provisional=None):
     return {
         "event": 1,
         "kickoff_time": kickoff,
@@ -24,7 +24,7 @@ def fpl_fixture(home, away, hg, ag, kickoff="2026-08-22T14:00:00Z", finished=Tru
         "team_h_score": hg,
         "team_a_score": ag,
         "finished": finished,
-        "finished_provisional": finished,
+        "finished_provisional": finished if provisional is None else provisional,
     }
 
 
@@ -70,6 +70,21 @@ def test_clean_fpl_results_keeps_only_finished_matches_with_scores():
     assert list(out["result"]) == ["H", "D"]
     assert list(out.columns) == clean.MATCH_COLUMNS
     assert out["home_goals"].dtype.kind == "i"
+
+
+def test_clean_fpl_results_accepts_matches_awaiting_fpls_final_confirmation():
+    # Full time, score in, but FPL has not yet flipped `finished` (it waits for bonus points).
+    awaiting = fpl_fixture(1, 2, 2, 1, finished=False, provisional=True)
+    in_play = fpl_fixture(3, 4, 1, 0, finished=False, provisional=False)  # live score: not final
+    out = clean.clean_fpl_results([awaiting, in_play], TEAMS, 2026)
+    assert [(r.home_team, r.away_team) for r in out.itertuples()] == [("Arsenal", "Chelsea")]
+
+
+def test_clean_fpl_fixtures_leaves_out_matches_that_have_reached_full_time():
+    awaiting = fpl_fixture(1, 2, 2, 1, finished=False, provisional=True)
+    upcoming = fpl_fixture(3, 4, None, None, finished=False, provisional=False)
+    out = clean.clean_fpl_fixtures([awaiting, upcoming], TEAMS, 2026)
+    assert [(r.home_team, r.away_team) for r in out.itertuples()] == [("Brighton and Hove Albion", "Wolverhampton Wanderers")]
 
 
 def test_clean_fpl_results_maps_names_and_reports_unmapped_clubs():
@@ -289,12 +304,16 @@ def patch_sources(monkeypatch, fpl_fixtures, fpl_error=None):
 def test_refresh_adds_fpl_results_that_football_data_does_not_have_yet(monkeypatch, tmp_path, capsys):
     patch_sources(
         monkeypatch,
-        [fpl_fixture(1, 2, 2, 1), fpl_fixture(3, 4, 0, 0, kickoff="2026-08-23T14:00:00Z")],
+        [
+            fpl_fixture(1, 2, 2, 1),
+            fpl_fixture(3, 4, 0, 0, kickoff="2026-08-23T14:00:00Z", finished=False, provisional=True),
+        ],
     )
     db = tmp_path / "test.duckdb"
     assert cli.cmd_refresh(refresh_args(db)) == 0
     out = capsys.readouterr().out
-    assert "fpl results: 2 finished matches this season, 1 not yet in football-data" in out
+    assert "fpl results: 2 finished matches this season (1 awaiting FPL's final bonus-points check)" in out
+    assert "1 not yet in football-data (provisional)" in out
     con = storage.connect(db)
     assert sources(con) == {
         ("Arsenal", "Chelsea"): "football-data",

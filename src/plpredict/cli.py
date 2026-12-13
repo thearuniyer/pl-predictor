@@ -82,8 +82,12 @@ def _load_fpl_results(con, teams: list[dict], raw_fixtures: list[dict], season: 
         results = clean.clean_fpl_results(raw_fixtures, teams, season, known_teams=known)
         storage.replace_table(con, "fpl_results", results)
         provisional = storage.merge_fpl_results(con)
+        awaiting = sum(
+            1 for item in raw_fixtures if item.get("finished_provisional") and not item.get("finished")
+        )
         print(
-            f"fpl results: {len(results)} finished matches this season, "
+            f"fpl results: {len(results)} finished matches this season "
+            f"({awaiting} awaiting FPL's final bonus-points check), "
             f"{provisional} not yet in football-data (provisional)"
         )
         unmapped = results.attrs.get("unmapped_teams", [])

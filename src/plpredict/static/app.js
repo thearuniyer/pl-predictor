@@ -30,6 +30,13 @@ function standingTrendBadge(team, currentRankMap, projRankMap) {
   return `<span class="trend-badge trend-flat" data-tip="Currently #${cur}, matching projected #${proj}">—</span>`;
 }
 
+function teamNameHtml(team) {
+  if (team === "Manchester City") {
+    return `<span data-tip="Could be relegated">${team}*</span>`;
+  }
+  return `<span>${team}</span>`;
+}
+
 function showTooltip(event, html) {
   const tip = document.getElementById("chart-tooltip");
   tip.innerHTML = html;
@@ -165,7 +172,7 @@ function renderTable() {
       return `
         <tr class="${divider}">
           <td class="col-rank">${i + 1}</td>
-          <td class="col-team"><span class="team-cell">${standingTrendBadge(r.team, currentRank, projRank)}<span>${r.team}</span></span></td>
+          <td class="col-team"><span class="team-cell">${standingTrendBadge(r.team, currentRank, projRank)}${teamNameHtml(r.team)}</span></td>
           <td class="num">${r.mp}</td>
           <td class="num">${r.gd > 0 ? "+" + r.gd : r.gd}</td>
           <td class="num"><strong>${r.pts}</strong></td>
