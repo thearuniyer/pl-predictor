@@ -29,10 +29,11 @@ function standingTrendBadge(team, currentRankMap, projRankMap) {
 }
 
 function teamNameHtml(team) {
+  const safe = esc(team);
   if (team === "Manchester City") {
-    return `<span data-tip="Could be relegated">${team}*</span>`;
+    return `<span data-tip="Could be relegated">${safe}*</span>`;
   }
-  return `<span>${team}</span>`;
+  return `<span>${safe}</span>`;
 }
 
 // A row of labelled stat boxes with a hover tip, shared by the summary and track-record strips.
