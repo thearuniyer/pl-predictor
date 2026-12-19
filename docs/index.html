@@ -45,36 +45,39 @@
       <div class="panel-header">
         <div>
           <h2>Projected Final Table</h2>
-          <p class="panel-note">
-            Click any column header to sort. Attack (ATT) and Defence (DEF) are log-strengths from a
-            time-decayed Dixon-Coles Poisson model; probabilities come from <span id="sims-count">10,000</span> Monte
-            Carlo season simulations.
-          </p>
         </div>
       </div>
+      <div class="mobile-view-toggle" id="mobile-view-toggle" role="tablist" aria-label="Mobile table columns">
+        <button class="mv-btn active" data-view="odds" type="button">Odds</button>
+        <button class="mv-btn" data-view="table" type="button">Table</button>
+        <button class="mv-btn" data-view="ratings" type="button">Ratings</button>
+      </div>
       <div class="table-wrap">
-        <table class="forecast-table" id="forecast-table">
+        <table class="forecast-table" id="forecast-table" data-mobile-view="odds">
           <thead>
             <tr>
               <th class="col-rank" data-sort="rank">#</th>
               <th class="col-team" data-sort="team">Team</th>
-              <th class="num" data-sort="mp" data-tip="Matches played so far this season.">MP</th>
-              <th class="num" data-sort="gd" data-tip="Goal Difference: goals scored minus goals conceded.">GD</th>
-              <th class="num" data-sort="pts" data-tip="Current real-world league points (3 for a win, 1 for a draw).">
+              <th class="num col-grp-table" data-sort="mp" data-tip="Matches played so far this season.">MP</th>
+              <th class="num col-grp-desktop" data-sort="gd"
+                data-tip="Goal Difference: goals scored minus goals conceded.">GD</th>
+              <th class="num col-grp-table" data-sort="pts"
+                data-tip="Current real-world league points (3 for a win, 1 for a draw).">
                 PTS</th>
-              <th class="num rating-col" data-sort="attack"
+              <th class="num rating-col col-grp-ratings" data-sort="attack"
                 data-tip="Attack rating vs. league average (0.00). Positive means the team scores more goals than average.">
                 ATT</th>
-              <th class="num rating-col" data-sort="defence"
+              <th class="num rating-col col-grp-ratings" data-sort="defence"
                 data-tip="Defence rating vs. league average (0.00). Positive means the team concedes fewer goals than average.">
                 DEF</th>
-              <th class="num" data-sort="exp_points" data-tip="Average final points across 10,000 simulated seasons.">
+              <th class="num col-grp-table col-grp-ratings" data-sort="exp_points"
+                data-tip="Average final points across 10,000 simulated seasons.">
                 PROJ. PTS</th>
-              <th class="num heat-col" data-sort="p_title"
+              <th class="num heat-col col-grp-odds" data-sort="p_title"
                 data-tip="Chance of finishing 1st and winning the Premier League.">WIN LEAGUE</th>
-              <th class="num heat-col" data-sort="p_top4"
+              <th class="num heat-col col-grp-odds" data-sort="p_top4"
                 data-tip="Chance of finishing in the top 4 (Champions League spots).">TOP 4</th>
-              <th class="num heat-col" data-sort="p_relegation"
+              <th class="num heat-col col-grp-odds" data-sort="p_relegation"
                 data-tip="Chance of finishing in the bottom 3 (18th–20th) and being relegated.">RELEGATE</th>
             </tr>
           </thead>
@@ -216,10 +219,12 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <p>
-        Built with <strong>plpredict</strong> — Dixon-Coles Poisson model with exponential time decay
-        (half-life 365 days) &amp; Monte Carlo simulation. Results data from football-data.co.uk;
-        2016–2022 benchmark from FiveThirtyEight SPI archive. Website by <a
-          href="https://github.com/thearuniyer">@thearuniyer</a>.
+        Dixon-Coles Poisson model with exponential time decay
+        (half-life 365 days) &amp; Monte Carlo simulation.
+        Results data from football-data.co.uk, 2016–2022 benchmark from FiveThirtyEight SPI archive.
+      </p>
+      <p>
+        Website by <a href="https://github.com/thearuniyer">@thearuniyer</a>.
       </p>
     </div>
   </footer>

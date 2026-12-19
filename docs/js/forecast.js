@@ -47,14 +47,16 @@ export function renderSummary() {
   const m = state.data.meta;
   document.getElementById("subtitle-season").textContent = `${m.season_label} Season`;
   document.getElementById("subtitle-date").textContent = `Data through ${m.last_match_date}`;
-  document.getElementById("sims-count").textContent = m.n_sims.toLocaleString();
 
   const leader = [...state.data.standings].sort((a, b) => b.p_title - a.p_title)[0];
+  const homeBoostPct = Math.round((Math.exp(m.home_adv) - 1) * 100);
+  const drawPct = Math.round(-m.rho * 100);
+  const drawLabel = drawPct > 0 ? `+${drawPct}% draws` : `${drawPct}% draws`;
   document.getElementById("summary-strip").innerHTML = statBoxesHtml([
     { label: "Matches Played", value: `${m.matches_played} / ${m.matches_played + m.fixtures_remaining}`, tip: "Premier League games finished so far out of 380 total." },
     { label: "Title Favourite", value: leader ? `${leader.team} (${fmtPct(leader.p_title)})` : "—", tip: "Club most likely to finish 1st across 10,000 simulated seasons." },
-    { label: "Home Advantage", value: `+${m.home_adv.toFixed(2)} log-goals`, tip: "Extra scoring boost for the home team (~35% more expected goals than away)." },
-    { label: "Dixon-Coles ρ", value: m.rho.toFixed(3), tip: "Small adjustment that fixes how often low-scoring games (0–0, 1–0, 0–1, 1–1) happen." },
+    { label: "Home Advantage", value: `+${homeBoostPct}% goals`, tip: `Home teams score roughly ${homeBoostPct}% more expected goals than away teams. (Model coefficient: home_adv = +${m.home_adv.toFixed(3)} log-goals.)` },
+    { label: "Low-Score Boost", value: drawLabel, tip: `Small correction for 0–0 and 1–1 draws so simulated scorelines match real football. (Model coefficient: Dixon-Coles ρ = ${m.rho.toFixed(3)}.)` },
   ]);
 }
 
@@ -87,15 +89,15 @@ export function renderTable() {
         <tr class="${divider}">
           <td class="col-rank">${i + 1}</td>
           <td class="col-team"><span class="team-cell">${standingTrendBadge(r.team, currentRank, projRank)}${teamNameHtml(r.team)}</span></td>
-          <td class="num">${r.mp}</td>
-          <td class="num">${r.gd > 0 ? "+" + r.gd : r.gd}</td>
-          <td class="num"><strong>${r.pts}</strong></td>
-          <td class="num ${attCls}">${r.attack >= 0 ? "+" : ""}${r.attack.toFixed(2)}</td>
-          <td class="num ${dfnCls}">${r.defence >= 0 ? "+" : ""}${r.defence.toFixed(2)}</td>
-          <td class="num"><strong>${r.exp_points.toFixed(1)}</strong></td>
-          <td class="num heat-cell" style="${heatStyle(r.p_title, "--heat-gold")}">${fmtPct(r.p_title)}</td>
-          <td class="num heat-cell" style="${heatStyle(r.p_top4, "--heat-blue")}">${fmtPct(r.p_top4)}</td>
-          <td class="num heat-cell" style="${heatStyle(r.p_relegation, "--heat-coral")}">${fmtPct(r.p_relegation)}</td>
+          <td class="num col-grp-table">${r.mp}</td>
+          <td class="num col-grp-desktop">${r.gd > 0 ? "+" + r.gd : r.gd}</td>
+          <td class="num col-grp-table"><strong>${r.pts}</strong></td>
+          <td class="num col-grp-ratings ${attCls}">${r.attack >= 0 ? "+" : ""}${r.attack.toFixed(2)}</td>
+          <td class="num col-grp-ratings ${dfnCls}">${r.defence >= 0 ? "+" : ""}${r.defence.toFixed(2)}</td>
+          <td class="num col-grp-table col-grp-ratings"><strong>${r.exp_points.toFixed(1)}</strong></td>
+          <td class="num heat-cell col-grp-odds" style="${heatStyle(r.p_title, "--heat-gold")}">${fmtPct(r.p_title)}</td>
+          <td class="num heat-cell col-grp-odds" style="${heatStyle(r.p_top4, "--heat-blue")}">${fmtPct(r.p_top4)}</td>
+          <td class="num heat-cell col-grp-odds" style="${heatStyle(r.p_relegation, "--heat-coral")}">${fmtPct(r.p_relegation)}</td>
         </tr>`;
     })
     .join("");
@@ -115,4 +117,17 @@ export function initTableSort() {
       renderTable();
     });
   });
+
+  const toggle = document.getElementById("mobile-view-toggle");
+  const table = document.getElementById("forecast-table");
+  if (toggle && table) {
+    toggle.addEventListener("click", (e) => {
+      const btn = e.target.closest(".mv-btn");
+      if (!btn) return;
+      table.setAttribute("data-mobile-view", btn.dataset.view);
+      toggle.querySelectorAll(".mv-btn").forEach((b) => {
+        b.classList.toggle("active", b === btn);
+      });
+    });
+  }
 }

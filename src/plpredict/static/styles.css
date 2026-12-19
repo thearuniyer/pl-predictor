@@ -110,6 +110,7 @@ body {
     flex-direction: column;
     gap: 12px;
   }
+
   .header-controls {
     position: static;
   }
@@ -717,4 +718,143 @@ h3 {
   padding: 18px 0;
   font-size: 12px;
   color: var(--muted);
+  text-align: center;
+}
+
+.footer-inner p {
+  margin: 4px 0;
+}
+
+.footer-inner a {
+  color: var(--accent-blue);
+  font-weight: 700;
+}
+
+/* Mobile-only column group switcher (hidden on desktop/tablet) */
+.mobile-view-toggle {
+  display: none;
+  grid-template-columns: repeat(3, 1fr);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  margin-bottom: 10px;
+}
+
+.mv-btn {
+  padding: 8px 6px;
+  border: none;
+  border-right: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--muted);
+  border-radius: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+}
+
+.mv-btn:last-child {
+  border-right: none;
+}
+
+.mv-btn.active {
+  background: var(--accent-blue);
+  color: var(--surface);
+}
+
+/* Responsive mobile layout (<= 640px) */
+@media (max-width: 640px) {
+  .container {
+    padding: 0 12px;
+  }
+
+  h1 {
+    font-size: 24px;
+  }
+
+  h2 {
+    font-size: 19px;
+  }
+
+  .tabs-inner {
+    justify-content: center;
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+
+  .tab {
+    flex: 1 1 auto;
+    text-align: center;
+    padding: 9px 10px 8px;
+    font-size: 10.5px;
+    letter-spacing: 0.03em;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tab.active {
+    border-bottom-color: var(--border-strong);
+  }
+
+  .summary-strip {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .stat-value {
+    font-size: 15px;
+  }
+
+  .mobile-view-toggle {
+    display: grid;
+  }
+
+  #forecast-table th,
+  #forecast-table td {
+    padding: 7px 6px;
+    font-size: 12px;
+  }
+
+  #forecast-table .col-team {
+    min-width: 0;
+    max-width: 145px;
+    white-space: normal;
+  }
+
+  #forecast-table .heat-col {
+    width: auto;
+  }
+
+  /* Zero-scroll column grouping */
+  #forecast-table .col-grp-desktop {
+    display: none;
+  }
+
+  #forecast-table[data-mobile-view="odds"] .col-grp-table,
+  #forecast-table[data-mobile-view="odds"] .col-grp-ratings {
+    display: none;
+  }
+
+  #forecast-table[data-mobile-view="table"] .col-grp-odds,
+  #forecast-table[data-mobile-view="table"] .col-grp-ratings:not(.col-grp-table) {
+    display: none;
+  }
+
+  #forecast-table[data-mobile-view="ratings"] .col-grp-odds,
+  #forecast-table[data-mobile-view="ratings"] .col-grp-table:not(.col-grp-ratings) {
+    display: none;
+  }
+
+  .charts-grid,
+  .fixtures-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .metric-pills {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .fixture-top {
+    flex-wrap: wrap;
+  }
 }
