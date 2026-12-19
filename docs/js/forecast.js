@@ -45,8 +45,8 @@ export function statBoxesHtml(boxes) {
 
 export function renderSummary() {
   const m = state.data.meta;
-  document.getElementById("subtitle").textContent =
-    `${m.season_label} Season · Data through ${m.last_match_date} · Generated ${m.generated_at}`;
+  document.getElementById("subtitle-season").textContent = `${m.season_label} Season`;
+  document.getElementById("subtitle-date").textContent = `Data through ${m.last_match_date}`;
   document.getElementById("sims-count").textContent = m.n_sims.toLocaleString();
 
   const leader = [...state.data.standings].sort((a, b) => b.p_title - a.p_title)[0];
