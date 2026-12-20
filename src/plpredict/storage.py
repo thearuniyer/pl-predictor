@@ -186,9 +186,7 @@ def merge_fpl_results(con: duckdb.DuckDBPyConnection) -> int:
         return 0
 
     _rebuild_fpl_rows(con)
-    rows = con.execute(
-        f"SELECT COUNT(*) FROM matches WHERE source = '{SOURCE_FPL}'"
-    ).fetchall()
+    rows = con.execute(f"SELECT COUNT(*) FROM matches WHERE source = '{SOURCE_FPL}'").fetchall()
     return rows[0][0]
 
 

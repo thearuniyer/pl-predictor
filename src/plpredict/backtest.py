@@ -17,6 +17,109 @@ import pandas as pd
 from . import model as dc
 
 OUTCOMES = ["H", "D", "A"]
+MODEL_PROBABILITY_COLUMNS = ("p_home", "p_draw", "p_away")
+PREDICTION_COLUMNS = [
+    "date",
+    "season",
+    "home_team",
+    "away_team",
+    "p_home",
+    "p_draw",
+    "p_away",
+    "result",
+]
+LOG_LOSS_PROBABILITY_FLOOR = 1e-12
+# Fit settings for the climatology reference row in `tune`: its ratings are never used, so any
+# valid values do. A near-zero ridge keeps the fit cheap and well behaved.
+CLIMATOLOGY_HALF_LIFE_DAYS = 365.0
+CLIMATOLOGY_RIDGE = 1e-3
+
+
+# --- shared helpers -----------------------------------------------------------------------------
+
+
+def _normalised_probabilities(preds: pd.DataFrame, p_cols: tuple[str, str, str]) -> np.ndarray:
+    """Home/draw/away probabilities as an array whose rows sum to exactly 1."""
+    probabilities = preds[list(p_cols)].to_numpy(dtype=float)
+    return probabilities / probabilities.sum(axis=1, keepdims=True)
+
+
+def _outcome_matrix(preds: pd.DataFrame) -> np.ndarray:
+    """One row per match with a 1 in the column of what happened (home, draw or away)."""
+    return np.stack([(preds["result"] == code).to_numpy(dtype=float) for code in OUTCOMES], axis=1)
+
+
+def _rps_per_match(probabilities: np.ndarray, outcomes: np.ndarray) -> np.ndarray:
+    cumulative_gap = np.cumsum(probabilities, axis=1)[:, :2] - np.cumsum(outcomes, axis=1)[:, :2]
+    return 0.5 * np.sum(cumulative_gap**2, axis=1)
+
+
+def _log_loss_per_match(probabilities: np.ndarray, outcomes: np.ndarray) -> np.ndarray:
+    probability_of_what_happened = np.sum(probabilities * outcomes, axis=1)
+    return -np.log(np.clip(probability_of_what_happened, LOG_LOSS_PROBABILITY_FLOOR, None))
+
+
+# --- walk-forward predictions -------------------------------------------------------------------
+
+
+def _promoted_club_prior(
+    matches: pd.DataFrame,
+    season: int,
+    half_life_days: float,
+    ridge: float,
+    prior_history: dict[int, list[tuple[float, float]]] | None,
+) -> tuple[set[str], tuple[float, float] | None]:
+    """Clubs promoted into `season` and the prior to start them from (None: use the old rule)."""
+    if prior_history is None:
+        prior_history = dc.first_season_ratings(matches, half_life_days, ridge)
+    prior = dc.promoted_prior_for(season, prior_history)
+    if prior is None:
+        return set(), None
+    return dc.promoted_clubs(matches, season), prior
+
+
+def _predict_block(fitted: dc.DixonColes, block: pd.DataFrame) -> list[tuple]:
+    rows = []
+    for match in block.itertuples(index=False):
+        p_home, p_draw, p_away = fitted.outcome_probs(match.home_team, match.away_team)
+        rows.append(
+            (
+                match.date,
+                match.season,
+                match.home_team,
+                match.away_team,
+                p_home,
+                p_draw,
+                p_away,
+                match.result,
+            )
+        )
+    return rows
+
+
+def _predict_in_blocks(
+    all_matches: pd.DataFrame,
+    target_season: pd.DataFrame,
+    refit_days: int,
+    min_train_matches: int,
+    fit_settings: dict,
+) -> list[tuple]:
+    """Refit every `refit_days` on earlier matches only, then predict that block of matches."""
+    prediction_rows = []
+    block_start = target_season["date"].min().normalize()
+    season_end = target_season["date"].max()
+    while block_start <= season_end:
+        block_end = block_start + pd.Timedelta(days=refit_days)
+        is_in_block = (target_season["date"] >= block_start) & (target_season["date"] < block_end)
+        block = target_season[is_in_block]
+        training_matches = all_matches[all_matches["date"] < block_start]
+
+        has_enough_history = len(training_matches) >= min_train_matches
+        if not block.empty and has_enough_history:
+            fitted = dc.fit(training_matches, as_of=block_start, **fit_settings)
+            prediction_rows.extend(_predict_block(fitted, block))
+        block_start = block_end
+    return prediction_rows
 
 
 def walk_forward(
@@ -36,81 +139,75 @@ def walk_forward(
     average (see `model.fit`). `prior_history` can be passed in to avoid recomputing it for
     every season; it must come from `model.first_season_ratings` on the same data.
     """
-    matches_df = matches.copy()
-    matches_df["date"] = pd.to_datetime(matches_df["date"])
-    target_season = matches_df[matches_df["season"] == season].sort_values("date")
+    all_matches = matches.copy()
+    all_matches["date"] = pd.to_datetime(all_matches["date"])
+    target_season = all_matches[all_matches["season"] == season].sort_values("date")
     if target_season.empty:
         raise ValueError(f"no matches for season {season}")
 
     promoted: set[str] = set()
     prior = None
     if promoted_prior:
-        if prior_history is None:
-            prior_history = dc.first_season_ratings(matches_df, half_life_days, ridge)
-        prior = dc.promoted_prior_for(season, prior_history)
-        if prior is not None:
-            promoted = dc.promoted_clubs(matches_df, season)
+        promoted, prior = _promoted_club_prior(
+            all_matches, season, half_life_days, ridge, prior_history
+        )
 
-    prediction_rows = []
-    block_start = target_season["date"].min().normalize()
-    season_end = target_season["date"].max()
+    fit_settings = {
+        "half_life_days": half_life_days,
+        "ridge": ridge,
+        "promoted": promoted,
+        "promoted_prior": prior,
+    }
+    prediction_rows = _predict_in_blocks(
+        all_matches, target_season, refit_days, min_train_matches, fit_settings
+    )
+    return pd.DataFrame(prediction_rows, columns=PREDICTION_COLUMNS)
 
-    while block_start <= season_end:
-        block_end = block_start + pd.Timedelta(days=refit_days)
-        block = target_season[
-            (target_season["date"] >= block_start) & (target_season["date"] < block_end)
-        ]
-        train = matches_df[matches_df["date"] < block_start]
-        if not block.empty and len(train) >= min_train_matches:
-            fitted = dc.fit(
-                train,
-                as_of=block_start,
-                half_life_days=half_life_days,
-                ridge=ridge,
-                promoted=promoted,
-                promoted_prior=prior,
-            )
-            for match in block.itertuples(index=False):
-                p_home, p_draw, p_away = fitted.outcome_probs(match.home_team, match.away_team)
-                prediction_rows.append(
-                    (
-                        match.date,
-                        match.season,
-                        match.home_team,
-                        match.away_team,
-                        p_home,
-                        p_draw,
-                        p_away,
-                        match.result,
-                    )
-                )
-        block_start = block_end
 
-    columns = ["date", "season", "home_team", "away_team", "p_home", "p_draw", "p_away", "result"]
-    return pd.DataFrame(prediction_rows, columns=columns)
+# --- scoring ------------------------------------------------------------------------------------
 
 
 def baseline_probs(matches: pd.DataFrame, before: pd.Timestamp) -> tuple[float, float, float]:
     """Climatology: league-wide home/draw/away frequencies before `before`."""
     past_matches = matches[pd.to_datetime(matches["date"]) < before]
-    freq = past_matches["result"].value_counts(normalize=True)
-    return float(freq.get("H", 0)), float(freq.get("D", 0)), float(freq.get("A", 0))
+    frequencies = past_matches["result"].value_counts(normalize=True)
+    return (
+        float(frequencies.get("H", 0)),
+        float(frequencies.get("D", 0)),
+        float(frequencies.get("A", 0)),
+    )
 
 
 def score(
     preds: pd.DataFrame,
-    p_cols: tuple[str, str, str] = ("p_home", "p_draw", "p_away"),
+    p_cols: tuple[str, str, str] = MODEL_PROBABILITY_COLUMNS,
 ) -> dict[str, float]:
     """Compute Brier score, Ranked Probability Score (RPS), and log loss."""
-    probs = preds[list(p_cols)].to_numpy(dtype=float)
-    probs = probs / probs.sum(axis=1, keepdims=True)
-    outcomes = np.stack([(preds["result"] == code).to_numpy(dtype=float) for code in OUTCOMES], axis=1)
+    probabilities = _normalised_probabilities(preds, p_cols)
+    outcomes = _outcome_matrix(preds)
 
-    brier = float(np.mean(np.sum((probs - outcomes) ** 2, axis=1)))
-    cum_diff = np.cumsum(probs, axis=1)[:, :2] - np.cumsum(outcomes, axis=1)[:, :2]
-    rps = float(np.mean(0.5 * np.sum(cum_diff**2, axis=1)))
-    logloss = float(-np.mean(np.log(np.clip(np.sum(probs * outcomes, axis=1), 1e-12, None))))
-    return {"n": len(preds), "brier": brier, "rps": rps, "log_loss": logloss}
+    brier = float(np.mean(np.sum((probabilities - outcomes) ** 2, axis=1)))
+    rps = float(np.mean(_rps_per_match(probabilities, outcomes)))
+    log_loss = float(np.mean(_log_loss_per_match(probabilities, outcomes)))
+    return {"n": len(preds), "brier": brier, "rps": rps, "log_loss": log_loss}
+
+
+def _attach_spi_forecasts(
+    scored: pd.DataFrame, spi: pd.DataFrame
+) -> tuple[pd.DataFrame, tuple[int, int]]:
+    """Add the archived 538 probabilities. Returns the matched frame and (matched, total)."""
+    total = len(scored)
+    spi_renamed = spi.rename(columns={"prob1": "s_home", "probtie": "s_draw", "prob2": "s_away"})
+    # Join on season + teams, not date: each pairing is played once per season as the home
+    # side, and dates can differ by a day between sources (kick-off times, postponements).
+    matched = scored.merge(
+        spi_renamed[["season", "home_team", "away_team", "s_home", "s_draw", "s_away"]],
+        on=["season", "home_team", "away_team"],
+        how="inner",
+    )
+    if matched.empty:
+        raise ValueError("no overlap between model predictions and 538 forecasts")
+    return matched, (len(matched), total)
 
 
 def compare(
@@ -124,23 +221,11 @@ def compare(
     """
     scored = preds.copy()
     scored["date"] = pd.to_datetime(scored["date"])
-    matched = None
 
-    if spi is not None and not spi.empty:
-        total = len(scored)
-        spi_renamed = spi.rename(
-            columns={"prob1": "s_home", "probtie": "s_draw", "prob2": "s_away"}
-        )
-        # Join on season + teams, not date: each pairing is played once per season as the home
-        # side, and dates can differ by a day between sources (kick-off times, postponements).
-        scored = scored.merge(
-            spi_renamed[["season", "home_team", "away_team", "s_home", "s_draw", "s_away"]],
-            on=["season", "home_team", "away_team"],
-            how="inner",
-        )
-        if scored.empty:
-            raise ValueError("no overlap between model predictions and 538 forecasts")
-        matched = (len(scored), total)
+    matched_to_spi = None
+    has_spi_forecasts = spi is not None and not spi.empty
+    if has_spi_forecasts:
+        scored, matched_to_spi = _attach_spi_forecasts(scored, spi)
 
     base_home, base_draw, base_away = baseline_probs(matches, scored["date"].min())
     scored["b_home"], scored["b_draw"], scored["b_away"] = base_home, base_draw, base_away
@@ -149,55 +234,61 @@ def compare(
         "plpredict model": score(scored),
         "climatology baseline": score(scored, ("b_home", "b_draw", "b_away")),
     }
-    if "s_home" in scored.columns:
+    if has_spi_forecasts:
         comparison["538 SPI (archived)"] = score(scored, ("s_home", "s_draw", "s_away"))
 
     summary = pd.DataFrame(comparison).T
-    if matched is not None:
-        summary.attrs["matched_to_538"] = matched
+    if matched_to_spi is not None:
+        summary.attrs["matched_to_538"] = matched_to_spi
     return summary
+
+
+# --- calibration --------------------------------------------------------------------------------
+
+
+def _calibration_bin_mask(
+    flat_probabilities: np.ndarray, edges: np.ndarray, bin_index: int
+) -> np.ndarray:
+    bin_low, bin_high = float(edges[bin_index]), float(edges[bin_index + 1])
+    is_last_bin = bin_index == len(edges) - 2
+    # Only the last bin includes its upper edge, so a probability of exactly 1.0 is counted once.
+    if is_last_bin:
+        return (flat_probabilities >= bin_low) & (flat_probabilities <= bin_high)
+    return (flat_probabilities >= bin_low) & (flat_probabilities < bin_high)
 
 
 def calibration_bins(
     preds: pd.DataFrame,
-    p_cols: tuple[str, str, str] = ("p_home", "p_draw", "p_away"),
+    p_cols: tuple[str, str, str] = MODEL_PROBABILITY_COLUMNS,
     n_bins: int = 10,
 ) -> dict:
     """Reliability diagram bins and Expected Calibration Error (ECE) over H/D/A outcomes."""
     if preds.empty:
         return {"ece": 0.0, "n_outcomes": 0, "bins": []}
 
-    probs_matrix = preds[list(p_cols)].to_numpy(dtype=float)
-    probs_matrix = probs_matrix / probs_matrix.sum(axis=1, keepdims=True)
-    outcomes_matrix = np.stack(
-        [(preds["result"] == code).to_numpy(dtype=float) for code in OUTCOMES], axis=1
-    )
-
-    flat_probs = probs_matrix.ravel()
-    flat_outcomes = outcomes_matrix.ravel()
+    flat_probabilities = _normalised_probabilities(preds, p_cols).ravel()
+    flat_outcomes = _outcome_matrix(preds).ravel()
     edges = np.linspace(0.0, 1.0, n_bins + 1)
+    total = len(flat_probabilities)
 
     bins = []
     ece = 0.0
-    total = len(flat_probs)
-    for idx in range(n_bins):
-        bin_low, bin_high = float(edges[idx]), float(edges[idx + 1])
-        in_bin = (flat_probs >= bin_low) & (
-            flat_probs <= bin_high if idx == n_bins - 1 else flat_probs < bin_high
-        )
+    for bin_index in range(n_bins):
+        in_bin = _calibration_bin_mask(flat_probabilities, edges, bin_index)
         count = int(in_bin.sum())
         if count == 0:
             continue
-        mean_pred = float(flat_probs[in_bin].mean())
-        obs_freq = float(flat_outcomes[in_bin].mean())
-        ece += (count / total) * abs(obs_freq - mean_pred)
+
+        mean_predicted = float(flat_probabilities[in_bin].mean())
+        observed_frequency = float(flat_outcomes[in_bin].mean())
+        ece += (count / total) * abs(observed_frequency - mean_predicted)
         bins.append(
             {
-                "bin_low": round(bin_low, 2),
-                "bin_high": round(bin_high, 2),
+                "bin_low": round(float(edges[bin_index]), 2),
+                "bin_high": round(float(edges[bin_index + 1]), 2),
                 "count": count,
-                "mean_pred": round(mean_pred, 4),
-                "obs_freq": round(obs_freq, 4),
+                "mean_pred": round(mean_predicted, 4),
+                "obs_freq": round(observed_frequency, 4),
             }
         )
     return {"ece": round(float(ece), 4), "n_outcomes": total, "bins": bins}
@@ -210,8 +301,11 @@ def early_season_mask(preds: pd.DataFrame, n_matches: int = 120) -> pd.Series:
     season, promoted clubs are rated from almost nothing, and an overconfident model hurts most.
     """
     ordered = preds.sort_values(["season", "date"])
-    rank = ordered.groupby("season").cumcount()
-    return (rank < n_matches).reindex(preds.index)
+    position_in_season = ordered.groupby("season").cumcount()
+    return (position_in_season < n_matches).reindex(preds.index)
+
+
+# --- tuning -------------------------------------------------------------------------------------
 
 
 def _pooled_scores(
@@ -227,18 +321,20 @@ def _pooled_scores(
     """
     if not frames:
         return {}
-    pooled = []
-    for frame in frames:
-        frame = frame.copy()
+
+    pooled_frames = []
+    for original in frames:
+        frame = original.copy()
         frame["date"] = pd.to_datetime(frame["date"])
         if p_cols is not None:
             home, draw, away = baseline_probs(matches, frame["date"].min())
             frame["p_home"], frame["p_draw"], frame["p_away"] = home, draw, away
         frame["early"] = early_season_mask(frame, early_matches)
-        pooled.append(frame)
-    both = pd.concat(pooled, ignore_index=True)
-    overall = score(both)
-    early = score(both[both["early"]])
+        pooled_frames.append(frame)
+
+    pooled = pd.concat(pooled_frames, ignore_index=True)
+    overall = score(pooled)
+    early = score(pooled[pooled["early"]])
     return {
         "rps": overall["rps"],
         "log_loss": overall["log_loss"],
@@ -248,19 +344,21 @@ def _pooled_scores(
 
 
 def _format_duration(seconds: float) -> str:
-    seconds = round(seconds)
-    minutes, secs = divmod(seconds, 60)
-    return f"{minutes}m{secs:02d}s" if minutes else f"{secs}s"
+    whole_seconds = round(seconds)
+    minutes, remaining_seconds = divmod(whole_seconds, 60)
+    if minutes:
+        return f"{minutes}m{remaining_seconds:02d}s"
+    return f"{remaining_seconds}s"
 
 
 def _progress_line(
     done: int, total: int, ridge: float, half_life: float, took: float, elapsed: float
 ) -> str:
-    remaining = elapsed / done * (total - done)
+    estimated_remaining = elapsed / done * (total - done)
     return (
         f"[{done}/{total}] ridge={ridge:g} half-life={half_life:g}d  "
         f"took {_format_duration(took)}, elapsed {_format_duration(elapsed)}, "
-        f"about {_format_duration(remaining)} left"
+        f"about {_format_duration(estimated_remaining)} left"
     )
 
 
@@ -281,6 +379,45 @@ def _predict_seasons(
     return [frame for frame in frames if not frame.empty]
 
 
+def _scores_for_season_groups(
+    matches: pd.DataFrame,
+    season_groups: dict[str, list[int]],
+    refit_days: int,
+    half_life_days: float,
+    ridge: float,
+    early_matches: int,
+    baseline_columns: tuple[str, str, str] | None,
+) -> dict[str, float]:
+    """Pooled scores for each group of seasons, with the group name as a column prefix."""
+    scores: dict[str, float] = {}
+    for group_name, seasons in season_groups.items():
+        frames = _predict_seasons(matches, seasons, refit_days, half_life_days, ridge)
+        group_scores = _pooled_scores(frames, matches, early_matches, baseline_columns)
+        scores.update({f"{group_name}_{metric}": value for metric, value in group_scores.items()})
+    return scores
+
+
+def _climatology_row(
+    matches: pd.DataFrame,
+    season_groups: dict[str, list[int]],
+    refit_days: int,
+    early_matches: int,
+) -> dict[str, float | str]:
+    row: dict[str, float | str] = {"ridge": float("nan"), "half_life_days": float("nan")}
+    row.update(
+        _scores_for_season_groups(
+            matches,
+            season_groups,
+            refit_days,
+            CLIMATOLOGY_HALF_LIFE_DAYS,
+            CLIMATOLOGY_RIDGE,
+            early_matches,
+            MODEL_PROBABILITY_COLUMNS,
+        )
+    )
+    return row
+
+
 def tune(
     matches: pd.DataFrame,
     tune_seasons: list[int],
@@ -299,50 +436,50 @@ def tune(
 
     `progress`, if given, is called with a one-line status message as each setting finishes.
     """
+    say = progress or (lambda _message: None)
+    season_groups = {"tune": tune_seasons, "holdout": holdout_seasons}
+    total_settings = len(ridges) * len(half_lives)
+    grid_started = time.monotonic()
+
     rows = []
-    total = len(ridges) * len(half_lives)
-    started = time.monotonic()
     for ridge in ridges:
         for half_life in half_lives:
             setting_started = time.monotonic()
             row: dict[str, float | str] = {"ridge": ridge, "half_life_days": half_life}
-            for label, seasons in (("tune", tune_seasons), ("holdout", holdout_seasons)):
-                frames = _predict_seasons(matches, seasons, refit_days, half_life, ridge)
-                scores = _pooled_scores(frames, matches, early_matches, None)
-                row.update({f"{label}_{key}": value for key, value in scores.items()})
-            rows.append(row)
-            if progress is not None:
-                progress(
-                    _progress_line(
-                        len(rows), total, ridge, half_life,
-                        time.monotonic() - setting_started, time.monotonic() - started,
-                    )
+            row.update(
+                _scores_for_season_groups(
+                    matches, season_groups, refit_days, half_life, ridge, early_matches, None
                 )
+            )
+            rows.append(row)
+            say(
+                _progress_line(
+                    len(rows),
+                    total_settings,
+                    ridge,
+                    half_life,
+                    took=time.monotonic() - setting_started,
+                    elapsed=time.monotonic() - grid_started,
+                )
+            )
 
-    if progress is not None:
-        progress("scoring the climatology baseline...")
-    baseline: dict[str, float | str] = {"ridge": float("nan"), "half_life_days": float("nan")}
-    cols = ("p_home", "p_draw", "p_away")
-    for label, seasons in (("tune", tune_seasons), ("holdout", holdout_seasons)):
-        frames = _predict_seasons(matches, seasons, refit_days, 365.0, 1e-3)
-        scores = _pooled_scores(frames, matches, early_matches, cols)
-        baseline.update({f"{label}_{key}": value for key, value in scores.items()})
-
+    say("scoring the climatology baseline...")
     table = pd.DataFrame(rows).sort_values("tune_rps").reset_index(drop=True)
-    table.attrs["climatology"] = baseline
+    table.attrs["climatology"] = _climatology_row(matches, season_groups, refit_days, early_matches)
     return table
+
+
+# --- old rule vs promoted-club prior ------------------------------------------------------------
 
 
 def _per_match_scores(preds: pd.DataFrame) -> pd.DataFrame:
     """RPS and log loss for every prediction, so two models can be compared match by match."""
-    probs = preds[["p_home", "p_draw", "p_away"]].to_numpy(dtype=float)
-    probs = probs / probs.sum(axis=1, keepdims=True)
-    outcomes = np.stack([(preds["result"] == code).to_numpy(dtype=float) for code in OUTCOMES], axis=1)
-    cum_diff = np.cumsum(probs, axis=1)[:, :2] - np.cumsum(outcomes, axis=1)[:, :2]
+    probabilities = _normalised_probabilities(preds, MODEL_PROBABILITY_COLUMNS)
+    outcomes = _outcome_matrix(preds)
     return pd.DataFrame(
         {
-            "rps": 0.5 * np.sum(cum_diff**2, axis=1),
-            "log_loss": -np.log(np.clip(np.sum(probs * outcomes, axis=1), 1e-12, None)),
+            "rps": _rps_per_match(probabilities, outcomes),
+            "log_loss": _log_loss_per_match(probabilities, outcomes),
         },
         index=preds.index,
     )
@@ -357,13 +494,116 @@ def _block_bootstrap_ci(
     blocks keeps that dependence and gives an honest, wider interval than resampling matches.
     """
     rng = np.random.default_rng(seed)
-    codes, inverse = np.unique(blocks, return_inverse=True)
-    sums = np.bincount(inverse, weights=diff, minlength=len(codes))
-    counts = np.bincount(inverse, minlength=len(codes)).astype(float)
-    picks = rng.integers(0, len(codes), size=(n_boot, len(codes)))
-    means = sums[picks].sum(axis=1) / counts[picks].sum(axis=1)
-    low, high = np.percentile(means, [2.5, 97.5])
+    block_names, block_of_each_match = np.unique(blocks, return_inverse=True)
+    n_blocks = len(block_names)
+    block_sums = np.bincount(block_of_each_match, weights=diff, minlength=n_blocks)
+    block_sizes = np.bincount(block_of_each_match, minlength=n_blocks).astype(float)
+
+    resampled_blocks = rng.integers(0, n_blocks, size=(n_boot, n_blocks))
+    resampled_means = block_sums[resampled_blocks].sum(axis=1) / block_sizes[resampled_blocks].sum(
+        axis=1
+    )
+    low, high = np.percentile(resampled_means, [2.5, 97.5])
     return float(low), float(high)
+
+
+def _predict_with_both_rules(
+    matches: pd.DataFrame,
+    season: int,
+    history: dict[int, list[tuple[float, float]]],
+    refit_days: int,
+    half_life_days: float,
+    ridge: float,
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    old_rule = walk_forward(matches, season, refit_days, half_life_days, ridge=ridge)
+    promoted_prior = walk_forward(
+        matches,
+        season,
+        refit_days,
+        half_life_days,
+        ridge=ridge,
+        promoted_prior=True,
+        prior_history=history,
+    )
+    return old_rule, promoted_prior
+
+
+def _prior_summary_row(season: int, history: dict[int, list[tuple[float, float]]]) -> dict:
+    prior = dc.promoted_prior_for(season, history)
+    n_promoted_seen = sum(
+        len(ratings) for history_season, ratings in history.items() if history_season < season
+    )
+    return {
+        "season": season,
+        "prior_attack": None if prior is None else prior[0],
+        "prior_defence": None if prior is None else prior[1],
+        "n_promoted_seen": n_promoted_seen,
+    }
+
+
+def _pair_predictions(
+    old_rule: pd.DataFrame,
+    promoted_prior: pd.DataFrame,
+    matches: pd.DataFrame,
+    season: int,
+    early_matches: int,
+) -> pd.DataFrame:
+    """One row per match holding both rules' probabilities, plus the slice flags."""
+    match_keys = ["season", "home_team", "away_team"]
+    new_probabilities = promoted_prior[[*match_keys, *MODEL_PROBABILITY_COLUMNS]]
+    paired = old_rule.merge(new_probabilities, on=match_keys, suffixes=("", "_new"))
+
+    promoted = dc.promoted_clubs(matches, season)
+    paired["involves_promoted"] = paired["home_team"].isin(promoted) | paired["away_team"].isin(
+        promoted
+    )
+    paired["early"] = early_season_mask(paired, early_matches)
+    paired["week"] = (paired["date"] - paired["date"].min()).dt.days // 7
+    return paired
+
+
+def _slice_masks(data: pd.DataFrame, early_matches: int) -> dict[str, np.ndarray]:
+    is_early = data["early"].to_numpy()
+    involves_promoted = data["involves_promoted"].to_numpy()
+    return {
+        "all matches": np.ones(len(data), dtype=bool),
+        f"first {early_matches} of each season": is_early,
+        "involving a promoted club": involves_promoted,
+        "promoted club, early season": is_early & involves_promoted,
+        "no promoted club": ~involves_promoted,
+    }
+
+
+def _slice_comparison_rows(data: pd.DataFrame, early_matches: int, n_boot: int) -> list[dict]:
+    old_scores = _per_match_scores(data)
+    new_probabilities = data.assign(
+        p_home=data["p_home_new"], p_draw=data["p_draw_new"], p_away=data["p_away_new"]
+    )
+    new_scores = _per_match_scores(new_probabilities)
+    blocks = (data["season"].astype(str) + "-" + data["week"].astype(str)).to_numpy()
+
+    rows = []
+    for slice_name, mask in _slice_masks(data, early_matches).items():
+        if not mask.any():
+            continue
+        for metric in ("rps", "log_loss"):
+            old_values = old_scores.loc[mask, metric].to_numpy()
+            new_values = new_scores.loc[mask, metric].to_numpy()
+            difference = old_values - new_values
+            ci_low, ci_high = _block_bootstrap_ci(difference, blocks[mask], n_boot)
+            rows.append(
+                {
+                    "slice": slice_name,
+                    "metric": metric,
+                    "n": int(mask.sum()),
+                    "old_rule": float(old_values.mean()),
+                    "promoted_prior": float(new_values.mean()),
+                    "diff": float(difference.mean()),
+                    "ci_low": ci_low,
+                    "ci_high": ci_high,
+                }
+            )
+    return rows
 
 
 def compare_priors(
@@ -382,74 +622,28 @@ def compare_priors(
     so a positive number means the promoted prior scored better. `priors` lists the prior
     (attack, defence) learned for each season, built only from earlier seasons.
     """
-    say = progress or (lambda _msg: None)
+    say = progress or (lambda _message: None)
     say("estimating first-season ratings of past promoted clubs...")
     history = dc.first_season_ratings(matches, half_life_days, ridge)
-    matches_df = matches.copy()
-    matches_df["date"] = pd.to_datetime(matches_df["date"])
+    dated_matches = matches.copy()
+    dated_matches["date"] = pd.to_datetime(dated_matches["date"])
 
-    frames = []
+    paired_seasons = []
     prior_rows = []
     for season in seasons:
         say(f"season {season}: predicting with both rules...")
-        old = walk_forward(matches, season, refit_days, half_life_days, ridge=ridge)
-        new = walk_forward(
-            matches, season, refit_days, half_life_days, ridge=ridge,
-            promoted_prior=True, prior_history=history,
+        old_rule, promoted_prior = _predict_with_both_rules(
+            matches, season, history, refit_days, half_life_days, ridge
         )
-        if old.empty or new.empty:
+        if old_rule.empty or promoted_prior.empty:
             continue
-        prior = dc.promoted_prior_for(season, history)
-        prior_rows.append(
-            {
-                "season": season,
-                "prior_attack": None if prior is None else prior[0],
-                "prior_defence": None if prior is None else prior[1],
-                "n_promoted_seen": sum(len(v) for s, v in history.items() if s < season),
-            }
+        prior_rows.append(_prior_summary_row(season, history))
+        paired_seasons.append(
+            _pair_predictions(old_rule, promoted_prior, dated_matches, season, early_matches)
         )
-        keys = ["season", "home_team", "away_team"]
-        both = old.merge(new[[*keys, "p_home", "p_draw", "p_away"]], on=keys, suffixes=("", "_new"))
-        promoted = dc.promoted_clubs(matches_df, season)
-        both["involves_promoted"] = both["home_team"].isin(promoted) | both["away_team"].isin(promoted)
-        both["early"] = early_season_mask(both, early_matches)
-        both["week"] = (both["date"] - both["date"].min()).dt.days // 7
-        frames.append(both)
-    if not frames:
+    if not paired_seasons:
         raise ValueError("no seasons could be predicted with both rules")
 
-    data = pd.concat(frames, ignore_index=True)
-    old_scores = _per_match_scores(data)
-    new_scores = _per_match_scores(
-        data.assign(p_home=data["p_home_new"], p_draw=data["p_draw_new"], p_away=data["p_away_new"])
-    )
-    blocks = (data["season"].astype(str) + "-" + data["week"].astype(str)).to_numpy()
-
-    slices = {
-        "all matches": np.ones(len(data), dtype=bool),
-        f"first {early_matches} of each season": data["early"].to_numpy(),
-        "involving a promoted club": data["involves_promoted"].to_numpy(),
-        "promoted club, early season": (data["early"] & data["involves_promoted"]).to_numpy(),
-        "no promoted club": (~data["involves_promoted"]).to_numpy(),
-    }
-    rows = []
-    for name, mask in slices.items():
-        if not mask.any():
-            continue
-        for metric in ("rps", "log_loss"):
-            a = old_scores.loc[mask, metric].to_numpy()
-            b = new_scores.loc[mask, metric].to_numpy()
-            low, high = _block_bootstrap_ci(a - b, blocks[mask], n_boot)
-            rows.append(
-                {
-                    "slice": name,
-                    "metric": metric,
-                    "n": int(mask.sum()),
-                    "old_rule": float(a.mean()),
-                    "promoted_prior": float(b.mean()),
-                    "diff": float((a - b).mean()),
-                    "ci_low": low,
-                    "ci_high": high,
-                }
-            )
+    data = pd.concat(paired_seasons, ignore_index=True)
+    rows = _slice_comparison_rows(data, early_matches, n_boot)
     return pd.DataFrame(rows), pd.DataFrame(prior_rows)
