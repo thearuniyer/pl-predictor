@@ -77,13 +77,32 @@ def browser():
         chromium.close()
 
 
+def block_third_parties(page):
+    """Keep tests hermetic: the page may only talk to our local test server.
+
+    The live site carries a third-party analytics beacon that would otherwise make real network
+    calls (and CORS errors) from 127.0.0.1.
+    """
+    page.route(
+        lambda url: not url.startswith("http://127.0.0.1"),
+        lambda route: route.abort(),
+    )
+
+
 @pytest.fixture
 def page(browser):
     page = browser.new_page()
     page.set_default_timeout(5000)  # fail fast: the page is local and small
+    block_third_parties(page)
     page.errors = []
     page.on("pageerror", lambda exc: page.errors.append(str(exc)))
-    page.on("console", lambda msg: page.errors.append(msg.text) if msg.type == "error" else None)
+    # Requests we blocked on purpose show up as "Failed to load resource"; ignore only those.
+    page.on(
+        "console",
+        lambda msg: page.errors.append(msg.text)
+        if msg.type == "error" and "Failed to load resource" not in msg.text
+        else None,
+    )
     yield page
     page.close()
 
@@ -199,3 +218,36 @@ def test_club_names_from_the_data_are_shown_as_text_never_run_as_html(page, site
     assert page.locator("img").count() == 0
     assert page.evaluate("window.pwned") is None
     assert page.errors == []
+
+
+@pytest.mark.parametrize("width", [320, 360, 390])
+@pytest.mark.parametrize("tab", TABS)
+def test_no_horizontal_scroll_on_phones(browser, site, width, tab):
+    """Regression: the page must never be wider than the phone screen on any tab."""
+    page = browser.new_page(viewport={"width": width, "height": 780}, has_touch=True, is_mobile=True)
+    page.set_default_timeout(5000)
+    block_third_parties(page)
+    try:
+        open_site(page, site)
+        open_tab(page, tab)
+        widths = page.evaluate("[document.documentElement.scrollWidth, window.innerWidth]")
+        assert widths[0] <= widths[1], f"{tab} tab is {widths[0]}px wide on a {widths[1]}px screen"
+    finally:
+        page.close()
+
+
+def test_phone_tap_targets_are_big_enough(browser, site):
+    page = browser.new_page(viewport={"width": 360, "height": 780}, has_touch=True, is_mobile=True)
+    page.set_default_timeout(5000)
+    block_third_parties(page)
+    try:
+        open_site(page, site)
+        small = page.evaluate(
+            """() => [...document.querySelectorAll('.tab, .pill, #theme-toggle, #club-filter')]
+                 .filter(e => e.offsetParent !== null)
+                 .map(e => [e.className || e.id, e.getBoundingClientRect().height])
+                 .filter(([, h]) => h < 40)"""
+        )
+        assert small == []
+    finally:
+        page.close()

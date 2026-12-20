@@ -846,15 +846,115 @@ h3 {
 
   .charts-grid,
   .fixtures-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
+  /* Tabs: tidy 2x2 grid instead of a ragged wrapped row */
+  .tabs-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .tab {
+    min-height: 44px;
+    font-size: 11px;
+    padding: 8px 6px;
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    white-space: normal;
+    line-height: 1.2;
+  }
+
+  .tab:nth-child(2n) {
+    border-right: none;
+  }
+
+  /* Pill groups: equal-width segments that never overflow */
   .metric-pills {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    width: 100%;
+  }
+
+  .pill {
+    min-height: 44px;
+    padding: 6px 8px;
+    white-space: normal;
+    line-height: 1.2;
+    font-size: 11px;
+  }
+
+  .mobile-view-toggle button {
+    min-height: 44px;
+  }
+
+  /* Filter row: pills on their own line, select takes the rest */
+  .filter-controls {
     flex-wrap: wrap;
-    justify-content: center;
+    width: 100%;
+  }
+
+  .filter-controls .metric-pills {
+    flex: 1 1 100%;
+  }
+
+  .filter-controls select {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 44px;
+    font-size: 14px;
+  }
+
+  .theme-btn {
+    min-height: 44px;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .stat-label {
+    font-size: 11px;
+  }
+
+  #forecast-table th {
+    font-size: 11px;
+    letter-spacing: 0;
   }
 
   .fixture-top {
     flex-wrap: wrap;
   }
+
+  /* Charts: keep text legible by scrolling sideways instead of shrinking */
+  .svg-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .svg-wrap svg {
+    min-width: 520px;
+  }
+
+  #ratings-chart svg {
+    min-width: 680px;
+  }
+}
+.show-more {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  border: none;
+  border-top: 1px solid var(--border-strong);
+  background: var(--surface-alt);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.charts-grid > * {
+  min-width: 0;
 }
