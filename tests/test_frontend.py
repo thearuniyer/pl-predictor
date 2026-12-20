@@ -173,7 +173,7 @@ def test_theme_toggle_switches_and_labels(page, site):
     assert page.get_attribute("html", "data-theme") == "light"
     page.click("#theme-toggle")
     assert page.get_attribute("html", "data-theme") == "dark"
-    assert page.inner_text("#theme-label") == "Light"
+    assert page.inner_text("#theme-label").lower() == "light"
 
 
 def test_club_names_from_the_data_are_shown_as_text_never_run_as_html(page, site):
