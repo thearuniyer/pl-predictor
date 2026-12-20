@@ -38,26 +38,40 @@ _MATCH_FIELDS = "date, season, home_team, away_team, home_goals, away_goals, res
 
 
 def connect(path: Path | str | None = None) -> duckdb.DuckDBPyConnection:
-    target = str(path or config.DB_PATH)
-    if target != ":memory:":
-        Path(target).parent.mkdir(parents=True, exist_ok=True)
-    con = duckdb.connect(target)
-    con.execute(SCHEMA)
-    _migrate_matches(con)
-    return con
+    database_target = str(path or config.DB_PATH)
+    is_in_memory = database_target == ":memory:"
+    if not is_in_memory:
+        Path(database_target).parent.mkdir(parents=True, exist_ok=True)
+
+    connection = duckdb.connect(database_target)
+    connection.execute(SCHEMA)
+    _migrate_matches(connection)
+    return connection
+
+
+def _column_names(con: duckdb.DuckDBPyConnection, table: str) -> set[str]:
+    rows = con.execute(
+        "SELECT column_name FROM information_schema.columns WHERE table_name = ?", [table]
+    ).fetchall()
+    return {row[0] for row in rows}
+
+
+def _table_exists(con: duckdb.DuckDBPyConnection, table: str) -> bool:
+    # fetchall (not fetchone) so no half-read result is left open on the connection.
+    rows = con.execute(
+        "SELECT COUNT(*) FROM information_schema.tables WHERE table_name = ?", [table]
+    ).fetchall()
+    return rows[0][0] > 0
 
 
 def _migrate_matches(con: duckdb.DuckDBPyConnection) -> None:
     """Add the source columns to a database created before they existed."""
-    columns = {
-        row[0]
-        for row in con.execute(
-            "SELECT column_name FROM information_schema.columns WHERE table_name = 'matches'"
-        ).fetchall()
-    }
-    if "source" not in columns:
-        con.execute(f"ALTER TABLE matches ADD COLUMN source VARCHAR DEFAULT '{SOURCE_FOOTBALL_DATA}'")
-    if "ingested_at" not in columns:
+    existing_columns = _column_names(con, "matches")
+    if "source" not in existing_columns:
+        con.execute(
+            f"ALTER TABLE matches ADD COLUMN source VARCHAR DEFAULT '{SOURCE_FOOTBALL_DATA}'"
+        )
+    if "ingested_at" not in existing_columns:
         con.execute("ALTER TABLE matches ADD COLUMN ingested_at TIMESTAMP")
 
 
@@ -65,18 +79,8 @@ def _utc_now() -> dt.datetime:
     return dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
 
 
-def upsert_matches(con: duckdb.DuckDBPyConnection, df: pd.DataFrame) -> int:
-    """Idempotent load of football-data.co.uk results: re-running never duplicates rows.
-
-    The frame is treated as the complete picture of every season it contains: matching rows are
-    updated, and earlier football-data rows for those seasons that it no longer contains (a club
-    that was renamed, a match whose date moved) are removed. football-data is also the
-    authoritative source, so any provisional FPL row for the same pairing in the same season is
-    removed (even if its date differs). Returns rows written.
-    """
-    if df.empty:
-        return 0
-    con.register("incoming", df)
+def _write_football_data_rows(con: duckdb.DuckDBPyConnection) -> None:
+    """Insert the registered `incoming` rows, updating any match that already exists."""
     con.execute(
         f"""
         INSERT INTO matches ({_MATCH_FIELDS}, source, ingested_at)
@@ -91,9 +95,14 @@ def upsert_matches(con: duckdb.DuckDBPyConnection, df: pd.DataFrame) -> int:
         """,
         [SOURCE_FOOTBALL_DATA, _utc_now()],
     )
-    # Each load is a full copy of the seasons it contains, so drop football-data rows that the
-    # source no longer reports for those seasons. Without this, a renamed club or a rescheduled
-    # match would leave its old row behind and the season would end up with duplicates.
+
+
+def _delete_football_data_rows_missing_from_incoming(con: duckdb.DuckDBPyConnection) -> None:
+    """Drop football-data rows that the new load no longer reports for the seasons it covers.
+
+    Each load is a full copy of its seasons. Without this, a renamed club or a rescheduled
+    match would leave its old row behind and the season would end up with duplicates.
+    """
     con.execute(
         f"""
         DELETE FROM matches
@@ -105,7 +114,13 @@ def upsert_matches(con: duckdb.DuckDBPyConnection, df: pd.DataFrame) -> int:
               AND i.away_team = matches.away_team)
         """
     )
-    con.unregister("incoming")
+
+
+def _delete_fpl_rows_that_football_data_now_covers(con: duckdb.DuckDBPyConnection) -> None:
+    """football-data is authoritative, so its row replaces the provisional FPL row.
+
+    Matched on season and pairing, not date, because the two sources can disagree on the date.
+    """
     con.execute(
         f"""
         DELETE FROM matches
@@ -117,21 +132,29 @@ def upsert_matches(con: duckdb.DuckDBPyConnection, df: pd.DataFrame) -> int:
               AND other.away_team = matches.away_team)
         """
     )
+
+
+def upsert_matches(con: duckdb.DuckDBPyConnection, df: pd.DataFrame) -> int:
+    """Idempotent load of football-data.co.uk results: re-running never duplicates rows.
+
+    The frame is treated as the complete picture of every season it contains: matching rows are
+    updated, and earlier football-data rows for those seasons that it no longer contains are
+    removed. Any provisional FPL row for the same pairing in the same season is removed too.
+    Returns rows written.
+    """
+    if df.empty:
+        return 0
+
+    con.register("incoming", df)
+    _write_football_data_rows(con)
+    _delete_football_data_rows_missing_from_incoming(con)
+    con.unregister("incoming")
+    _delete_fpl_rows_that_football_data_now_covers(con)
     return len(df)
 
 
-def merge_fpl_results(con: duckdb.DuckDBPyConnection) -> int:
-    """Rebuild the FPL-sourced rows of `matches` from the `fpl_results` table.
-
-    Only pairings that football-data does not have yet are added, and they are tagged
-    source='fpl'. Rebuilding from scratch each time makes this idempotent and means an FPL
-    correction is picked up. Returns the number of FPL-sourced rows now in `matches`.
-    """
-    has_table = con.execute(
-        "SELECT COUNT(*) FROM information_schema.tables WHERE table_name = 'fpl_results'"
-    ).fetchall()[0][0]
-    if not has_table:
-        return 0
+def _rebuild_fpl_rows(con: duckdb.DuckDBPyConnection) -> None:
+    """Replace every FPL-sourced match with the pairings football-data does not have yet."""
     con.execute("BEGIN TRANSACTION")
     try:
         con.execute(f"DELETE FROM matches WHERE source = '{SOURCE_FPL}'")
@@ -150,21 +173,34 @@ def merge_fpl_results(con: duckdb.DuckDBPyConnection) -> int:
     except Exception:
         con.execute("ROLLBACK")
         raise
-    # fetchall (not fetchone) so no half-read result is left open on the connection.
-    return con.execute(
+
+
+def merge_fpl_results(con: duckdb.DuckDBPyConnection) -> int:
+    """Rebuild the FPL-sourced rows of `matches` from the `fpl_results` table.
+
+    Only pairings that football-data does not have yet are added, and they are tagged
+    source='fpl'. Rebuilding from scratch each time makes this idempotent and means an FPL
+    correction is picked up. Returns the number of FPL-sourced rows now in `matches`.
+    """
+    if not _table_exists(con, "fpl_results"):
+        return 0
+
+    _rebuild_fpl_rows(con)
+    rows = con.execute(
         f"SELECT COUNT(*) FROM matches WHERE source = '{SOURCE_FPL}'"
-    ).fetchall()[0][0]
+    ).fetchall()
+    return rows[0][0]
 
 
 def load_matches(con: duckdb.DuckDBPyConnection) -> pd.DataFrame:
+    """All matches in date order (home team breaks ties, so the order is repeatable)."""
     return con.execute("SELECT * FROM matches ORDER BY date, home_team").df()
 
 
 def load_table_if_exists(con: duckdb.DuckDBPyConnection, name: str) -> pd.DataFrame | None:
-    exists = con.execute(
-        "SELECT COUNT(*) FROM information_schema.tables WHERE table_name = ?", [name]
-    ).fetchone()[0]
-    return con.execute(f"SELECT * FROM {name}").df() if exists else None
+    if not _table_exists(con, name):
+        return None
+    return con.execute(f"SELECT * FROM {name}").df()
 
 
 def replace_table(con: duckdb.DuckDBPyConnection, name: str, df: pd.DataFrame) -> int:

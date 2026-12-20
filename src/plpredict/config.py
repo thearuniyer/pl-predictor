@@ -32,4 +32,6 @@ FPL_FIXTURES_URL = "https://fantasy.premierleague.com/api/fixtures/"
 
 def season_code(start_year: int) -> str:
     """2025 -> '2526' (football-data.co.uk season folder name)."""
-    return f"{start_year % 100:02d}{(start_year + 1) % 100:02d}"
+    start_digits = start_year % 100
+    end_digits = (start_year + 1) % 100
+    return f"{start_digits:02d}{end_digits:02d}"

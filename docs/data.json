@@ -2,7 +2,7 @@
   "meta": {
     "season": 2026,
     "season_label": "2026/27",
-    "generated_at": "2026-12-20 11:30 UTC",
+    "generated_at": "2026-12-20 14:21 UTC",
     "last_match_date": "2026-12-19",
     "matches_played": 155,
     "fixtures_remaining": 225,
@@ -27,7 +27,7 @@
       "rating": 0.983,
       "exp_points": 81.5,
       "exp_position": 1.25,
-      "p_title": 0.7998,
+      "p_title": 0.8,
       "p_top4": 0.9974,
       "p_relegation": 0.0
     },
@@ -46,7 +46,7 @@
       "rating": 0.826,
       "exp_points": 73.6,
       "exp_position": 2.37,
-      "p_title": 0.1658,
+      "p_title": 0.1656,
       "p_top4": 0.946,
       "p_relegation": 0.0
     },
@@ -104,7 +104,7 @@
       "exp_points": 59.7,
       "exp_position": 6.61,
       "p_title": 0.0016,
-      "p_top4": 0.2325,
+      "p_top4": 0.2324,
       "p_relegation": 0.0001
     },
     {
@@ -123,7 +123,7 @@
       "exp_points": 58.3,
       "exp_position": 7.43,
       "p_title": 0.0012,
-      "p_top4": 0.1606,
+      "p_top4": 0.1607,
       "p_relegation": 0.0001
     },
     {
@@ -295,7 +295,7 @@
       "exp_position": 15.26,
       "p_title": 0.0,
       "p_top4": 0.0,
-      "p_relegation": 0.1765
+      "p_relegation": 0.1766
     },
     {
       "team": "Fulham",
@@ -314,7 +314,7 @@
       "exp_position": 15.92,
       "p_title": 0.0,
       "p_top4": 0.0,
-      "p_relegation": 0.2467
+      "p_relegation": 0.2466
     },
     {
       "team": "Sunderland",
@@ -1063,7 +1063,7 @@
       "xg_home": 1.31,
       "xg_away": 1.4,
       "p_home": 0.3397,
-      "p_draw": 0.2793,
+      "p_draw": 0.2792,
       "p_away": 0.3811
     },
     {
@@ -1076,7 +1076,7 @@
       "xg_away": 1.7,
       "p_home": 0.1666,
       "p_draw": 0.2575,
-      "p_away": 0.5759
+      "p_away": 0.5758
     },
     {
       "home": "Arsenal",
@@ -1712,7 +1712,7 @@
       "xg_away": 1.14,
       "p_home": 0.3436,
       "p_draw": 0.3093,
-      "p_away": 0.3471
+      "p_away": 0.347
     },
     {
       "home": "Hull City",
@@ -1928,7 +1928,7 @@
       "xg_away": 1.67,
       "p_home": 0.2394,
       "p_draw": 0.2637,
-      "p_away": 0.497
+      "p_away": 0.4969
     },
     {
       "home": "Coventry City",
@@ -2106,7 +2106,7 @@
       "matchweek": 30,
       "xg_home": 2.42,
       "xg_away": 1.0,
-      "p_home": 0.6808,
+      "p_home": 0.6807,
       "p_draw": 0.1885,
       "p_away": 0.1307
     },
@@ -2228,7 +2228,7 @@
       "xg_away": 1.26,
       "p_home": 0.3206,
       "p_draw": 0.2992,
-      "p_away": 0.3802
+      "p_away": 0.3801
     },
     {
       "home": "Sunderland",
@@ -2960,7 +2960,7 @@
       "xg_away": 0.9,
       "p_home": 0.631,
       "p_draw": 0.2213,
-      "p_away": 0.1476
+      "p_away": 0.1477
     },
     {
       "home": "Tottenham Hotspur",
@@ -3020,7 +3020,7 @@
       "xg_away": 1.62,
       "p_home": 0.253,
       "p_draw": 0.2677,
-      "p_away": 0.4793
+      "p_away": 0.4794
     },
     {
       "home": "Crystal Palace",
@@ -3132,6 +3132,11 @@
           "brier": 0.6303,
           "rps": 0.2377,
           "log_loss": 1.0441
+        },
+        "538 SPI (archived)": {
+          "brier": 0.5215,
+          "rps": 0.1856,
+          "log_loss": 0.8908
         }
       }
     },
@@ -3149,6 +3154,11 @@
           "brier": 0.6442,
           "rps": 0.2302,
           "log_loss": 1.0657
+        },
+        "538 SPI (archived)": {
+          "brier": 0.5799,
+          "rps": 0.2006,
+          "log_loss": 0.9794
         }
       }
     },
@@ -3166,6 +3176,11 @@
           "brier": 0.6647,
           "rps": 0.2469,
           "log_loss": 1.0905
+        },
+        "538 SPI (archived)": {
+          "brier": 0.603,
+          "rps": 0.2158,
+          "log_loss": 1.0151
         }
       }
     },
@@ -3183,6 +3198,11 @@
           "brier": 0.6479,
           "rps": 0.235,
           "log_loss": 1.0696
+        },
+        "538 SPI (archived)": {
+          "brier": 0.5594,
+          "rps": 0.192,
+          "log_loss": 0.9458
         }
       }
     },
@@ -3200,6 +3220,11 @@
           "brier": 0.6337,
           "rps": 0.2286,
           "log_loss": 1.0508
+        },
+        "538 SPI (archived)": {
+          "brier": 0.5815,
+          "rps": 0.2032,
+          "log_loss": 0.978
         }
       }
     },
@@ -3287,16 +3312,16 @@
         {
           "bin_low": 0.1,
           "bin_high": 0.2,
-          "count": 1624,
+          "count": 1625,
           "mean_pred": 0.1581,
-          "obs_freq": 0.1626
+          "obs_freq": 0.1625
         },
         {
           "bin_low": 0.2,
           "bin_high": 0.3,
-          "count": 3889,
-          "mean_pred": 0.2519,
-          "obs_freq": 0.2592
+          "count": 3888,
+          "mean_pred": 0.252,
+          "obs_freq": 0.2593
         },
         {
           "bin_low": 0.3,
@@ -3350,78 +3375,78 @@
       ]
     },
     "spi": {
-      "ece": 0.0111,
-      "n_outcomes": 1140,
+      "ece": 0.0099,
+      "n_outcomes": 6840,
       "bins": [
         {
           "bin_low": 0.0,
           "bin_high": 0.1,
-          "count": 86,
-          "mean_pred": 0.0574,
-          "obs_freq": 0.0581
+          "count": 359,
+          "mean_pred": 0.0629,
+          "obs_freq": 0.0864
         },
         {
           "bin_low": 0.1,
           "bin_high": 0.2,
-          "count": 175,
-          "mean_pred": 0.1558,
-          "obs_freq": 0.1657
+          "count": 946,
+          "mean_pred": 0.1565,
+          "obs_freq": 0.1448
         },
         {
           "bin_low": 0.2,
           "bin_high": 0.3,
-          "count": 383,
-          "mean_pred": 0.2545,
-          "obs_freq": 0.2637
+          "count": 2592,
+          "mean_pred": 0.2525,
+          "obs_freq": 0.2554
         },
         {
           "bin_low": 0.3,
           "bin_high": 0.4,
-          "count": 175,
-          "mean_pred": 0.3427,
-          "obs_freq": 0.3314
+          "count": 990,
+          "mean_pred": 0.3473,
+          "obs_freq": 0.3253
         },
         {
           "bin_low": 0.4,
           "bin_high": 0.5,
-          "count": 109,
+          "count": 766,
           "mean_pred": 0.4473,
-          "obs_freq": 0.4495
+          "obs_freq": 0.4491
         },
         {
           "bin_low": 0.5,
           "bin_high": 0.6,
-          "count": 82,
-          "mean_pred": 0.5436,
-          "obs_freq": 0.5244
+          "count": 516,
+          "mean_pred": 0.5445,
+          "obs_freq": 0.5659
         },
         {
           "bin_low": 0.6,
           "bin_high": 0.7,
-          "count": 50,
-          "mean_pred": 0.6532,
-          "obs_freq": 0.62
+          "count": 305,
+          "mean_pred": 0.6503,
+          "obs_freq": 0.659
         },
         {
           "bin_low": 0.7,
           "bin_high": 0.8,
-          "count": 36,
-          "mean_pred": 0.7575,
-          "obs_freq": 0.7778
+          "count": 217,
+          "mean_pred": 0.7472,
+          "obs_freq": 0.7465
         },
         {
           "bin_low": 0.8,
           "bin_high": 0.9,
-          "count": 42,
-          "mean_pred": 0.8399,
-          "obs_freq": 0.8333
+          "count": 135,
+          "mean_pred": 0.8463,
+          "obs_freq": 0.8667
         },
         {
           "bin_low": 0.9,
           "bin_high": 1.0,
-          "count": 2,
-          "mean_pred": 0.9081,
-          "obs_freq": 0.5
+          "count": 14,
+          "mean_pred": 0.9144,
+          "obs_freq": 0.8571
         }
       ]
     }
@@ -3510,7 +3535,7 @@
         "result": "H",
         "p_home": 0.4989,
         "p_draw": 0.2871,
-        "p_away": 0.214,
+        "p_away": 0.2139,
         "top_pick": "H",
         "hit": true
       },
@@ -3639,7 +3664,7 @@
         "away_goals": 2,
         "result": "D",
         "p_home": 0.4153,
-        "p_draw": 0.3045,
+        "p_draw": 0.3046,
         "p_away": 0.2801,
         "top_pick": "H",
         "hit": false
@@ -3677,7 +3702,7 @@
         "home_goals": 0,
         "away_goals": 2,
         "result": "A",
-        "p_home": 0.4438,
+        "p_home": 0.4439,
         "p_draw": 0.3021,
         "p_away": 0.254,
         "top_pick": "H",
@@ -3703,9 +3728,9 @@
         "home_goals": 1,
         "away_goals": 1,
         "result": "D",
-        "p_home": 0.2691,
-        "p_draw": 0.2479,
-        "p_away": 0.483,
+        "p_home": 0.2692,
+        "p_draw": 0.248,
+        "p_away": 0.4829,
         "top_pick": "A",
         "hit": false
       },
@@ -3730,7 +3755,7 @@
         "away_goals": 1,
         "result": "H",
         "p_home": 0.5948,
-        "p_draw": 0.2261,
+        "p_draw": 0.226,
         "p_away": 0.1791,
         "top_pick": "H",
         "hit": true
@@ -3742,9 +3767,9 @@
         "home_goals": 3,
         "away_goals": 1,
         "result": "H",
-        "p_home": 0.6328,
-        "p_draw": 0.2094,
-        "p_away": 0.1579,
+        "p_home": 0.6329,
+        "p_draw": 0.2093,
+        "p_away": 0.1578,
         "top_pick": "H",
         "hit": true
       },
@@ -3757,7 +3782,7 @@
         "result": "D",
         "p_home": 0.3233,
         "p_draw": 0.2758,
-        "p_away": 0.4009,
+        "p_away": 0.4008,
         "top_pick": "A",
         "hit": false
       },
@@ -3770,7 +3795,7 @@
         "result": "D",
         "p_home": 0.4376,
         "p_draw": 0.2731,
-        "p_away": 0.2893,
+        "p_away": 0.2892,
         "top_pick": "H",
         "hit": false
       },
@@ -3781,9 +3806,9 @@
         "home_goals": 0,
         "away_goals": 0,
         "result": "D",
-        "p_home": 0.3681,
+        "p_home": 0.3682,
         "p_draw": 0.2615,
-        "p_away": 0.3704,
+        "p_away": 0.3703,
         "top_pick": "A",
         "hit": false
       },
@@ -3809,7 +3834,7 @@
         "result": "D",
         "p_home": 0.2252,
         "p_draw": 0.2697,
-        "p_away": 0.5052,
+        "p_away": 0.5051,
         "top_pick": "A",
         "hit": false
       },
@@ -3820,7 +3845,7 @@
         "home_goals": 2,
         "away_goals": 1,
         "result": "H",
-        "p_home": 0.5904,
+        "p_home": 0.5903,
         "p_draw": 0.2247,
         "p_away": 0.1849,
         "top_pick": "H",
@@ -3835,7 +3860,7 @@
         "result": "D",
         "p_home": 0.3937,
         "p_draw": 0.3268,
-        "p_away": 0.2794,
+        "p_away": 0.2795,
         "top_pick": "H",
         "hit": false
       },
@@ -3847,8 +3872,8 @@
         "away_goals": 1,
         "result": "H",
         "p_home": 0.6426,
-        "p_draw": 0.2202,
-        "p_away": 0.1372,
+        "p_draw": 0.2203,
+        "p_away": 0.1371,
         "top_pick": "H",
         "hit": true
       },
@@ -3859,8 +3884,8 @@
         "home_goals": 2,
         "away_goals": 0,
         "result": "H",
-        "p_home": 0.6716,
-        "p_draw": 0.2038,
+        "p_home": 0.6715,
+        "p_draw": 0.2039,
         "p_away": 0.1246,
         "top_pick": "H",
         "hit": true
@@ -3899,8 +3924,8 @@
         "away_goals": 2,
         "result": "D",
         "p_home": 0.4728,
-        "p_draw": 0.2764,
-        "p_away": 0.2508,
+        "p_draw": 0.2765,
+        "p_away": 0.2507,
         "top_pick": "H",
         "hit": false
       },
@@ -3926,7 +3951,7 @@
         "result": "A",
         "p_home": 0.3443,
         "p_draw": 0.3228,
-        "p_away": 0.333,
+        "p_away": 0.3329,
         "top_pick": "H",
         "hit": false
       },
@@ -3938,8 +3963,8 @@
         "away_goals": 1,
         "result": "D",
         "p_home": 0.2837,
-        "p_draw": 0.2784,
-        "p_away": 0.4379,
+        "p_draw": 0.2785,
+        "p_away": 0.4378,
         "top_pick": "A",
         "hit": false
       },
@@ -3963,9 +3988,9 @@
         "home_goals": 0,
         "away_goals": 2,
         "result": "A",
-        "p_home": 0.3635,
-        "p_draw": 0.2912,
-        "p_away": 0.3453,
+        "p_home": 0.3634,
+        "p_draw": 0.2913,
+        "p_away": 0.3454,
         "top_pick": "H",
         "hit": false
       },
@@ -3989,8 +4014,8 @@
         "home_goals": 3,
         "away_goals": 0,
         "result": "H",
-        "p_home": 0.5546,
-        "p_draw": 0.2541,
+        "p_home": 0.5547,
+        "p_draw": 0.254,
         "p_away": 0.1913,
         "top_pick": "H",
         "hit": true
@@ -4043,7 +4068,7 @@
         "result": "H",
         "p_home": 0.3092,
         "p_draw": 0.3115,
-        "p_away": 0.3794,
+        "p_away": 0.3793,
         "top_pick": "A",
         "hit": false
       },
@@ -4080,7 +4105,7 @@
         "home_goals": 0,
         "away_goals": 0,
         "result": "D",
-        "p_home": 0.5418,
+        "p_home": 0.5419,
         "p_draw": 0.2582,
         "p_away": 0.2,
         "top_pick": "H",
@@ -4093,7 +4118,7 @@
         "home_goals": 1,
         "away_goals": 4,
         "result": "A",
-        "p_home": 0.5158,
+        "p_home": 0.5157,
         "p_draw": 0.2536,
         "p_away": 0.2306,
         "top_pick": "H",
@@ -4108,7 +4133,7 @@
         "result": "H",
         "p_home": 0.3625,
         "p_draw": 0.2769,
-        "p_away": 0.3605,
+        "p_away": 0.3606,
         "top_pick": "H",
         "hit": true
       },
@@ -4119,7 +4144,7 @@
         "home_goals": 1,
         "away_goals": 1,
         "result": "D",
-        "p_home": 0.6795,
+        "p_home": 0.6794,
         "p_draw": 0.1994,
         "p_away": 0.1212,
         "top_pick": "H",
@@ -4145,9 +4170,9 @@
         "home_goals": 2,
         "away_goals": 0,
         "result": "H",
-        "p_home": 0.619,
+        "p_home": 0.6191,
         "p_draw": 0.2051,
-        "p_away": 0.1759,
+        "p_away": 0.1758,
         "top_pick": "H",
         "hit": true
       },
@@ -4159,8 +4184,8 @@
         "away_goals": 0,
         "result": "H",
         "p_home": 0.4745,
-        "p_draw": 0.2545,
-        "p_away": 0.271,
+        "p_draw": 0.2546,
+        "p_away": 0.2709,
         "top_pick": "H",
         "hit": true
       },
@@ -4197,9 +4222,9 @@
         "home_goals": 4,
         "away_goals": 4,
         "result": "D",
-        "p_home": 0.4615,
+        "p_home": 0.4616,
         "p_draw": 0.2598,
-        "p_away": 0.2787,
+        "p_away": 0.2786,
         "top_pick": "H",
         "hit": false
       },
@@ -4223,8 +4248,8 @@
         "home_goals": 1,
         "away_goals": 0,
         "result": "H",
-        "p_home": 0.5564,
-        "p_draw": 0.2879,
+        "p_home": 0.5565,
+        "p_draw": 0.2878,
         "p_away": 0.1557,
         "top_pick": "H",
         "hit": true
@@ -4238,7 +4263,7 @@
         "result": "D",
         "p_home": 0.3699,
         "p_draw": 0.2699,
-        "p_away": 0.3602,
+        "p_away": 0.3601,
         "top_pick": "H",
         "hit": false
       },
@@ -4262,7 +4287,7 @@
         "home_goals": 3,
         "away_goals": 1,
         "result": "H",
-        "p_home": 0.1875,
+        "p_home": 0.1876,
         "p_draw": 0.2499,
         "p_away": 0.5626,
         "top_pick": "A",
@@ -4277,7 +4302,7 @@
         "result": "H",
         "p_home": 0.4895,
         "p_draw": 0.3103,
-        "p_away": 0.2002,
+        "p_away": 0.2003,
         "top_pick": "H",
         "hit": true
       },
@@ -4315,8 +4340,8 @@
         "away_goals": 0,
         "result": "H",
         "p_home": 0.4393,
-        "p_draw": 0.2738,
-        "p_away": 0.2869,
+        "p_draw": 0.2739,
+        "p_away": 0.2868,
         "top_pick": "H",
         "hit": true
       },
@@ -4340,7 +4365,7 @@
         "home_goals": 2,
         "away_goals": 0,
         "result": "H",
-        "p_home": 0.4902,
+        "p_home": 0.4903,
         "p_draw": 0.2658,
         "p_away": 0.2439,
         "top_pick": "H",
@@ -4353,7 +4378,7 @@
         "home_goals": 2,
         "away_goals": 0,
         "result": "H",
-        "p_home": 0.4595,
+        "p_home": 0.4596,
         "p_draw": 0.2499,
         "p_away": 0.2905,
         "top_pick": "H",
@@ -4366,9 +4391,9 @@
         "home_goals": 3,
         "away_goals": 1,
         "result": "H",
-        "p_home": 0.3348,
-        "p_draw": 0.3324,
-        "p_away": 0.3329,
+        "p_home": 0.3349,
+        "p_draw": 0.3323,
+        "p_away": 0.3328,
         "top_pick": "H",
         "hit": true
       },
@@ -4405,7 +4430,7 @@
         "home_goals": 2,
         "away_goals": 0,
         "result": "H",
-        "p_home": 0.4366,
+        "p_home": 0.4367,
         "p_draw": 0.2722,
         "p_away": 0.2911,
         "top_pick": "H",
@@ -4483,9 +4508,9 @@
         "home_goals": 2,
         "away_goals": 0,
         "result": "H",
-        "p_home": 0.6456,
+        "p_home": 0.6457,
         "p_draw": 0.2402,
-        "p_away": 0.1142,
+        "p_away": 0.1141,
         "top_pick": "H",
         "hit": true
       },
@@ -4498,7 +4523,7 @@
         "result": "H",
         "p_home": 0.2188,
         "p_draw": 0.2475,
-        "p_away": 0.5337,
+        "p_away": 0.5336,
         "top_pick": "A",
         "hit": false
       },
@@ -4548,7 +4573,7 @@
         "home_goals": 3,
         "away_goals": 1,
         "result": "H",
-        "p_home": 0.5044,
+        "p_home": 0.5043,
         "p_draw": 0.2792,
         "p_away": 0.2164,
         "top_pick": "H",
@@ -4561,7 +4586,7 @@
         "home_goals": 2,
         "away_goals": 0,
         "result": "H",
-        "p_home": 0.4783,
+        "p_home": 0.4784,
         "p_draw": 0.2797,
         "p_away": 0.2419,
         "top_pick": "H",
@@ -4679,8 +4704,8 @@
         "away_goals": 1,
         "result": "H",
         "p_home": 0.0769,
-        "p_draw": 0.2128,
-        "p_away": 0.7103,
+        "p_draw": 0.2127,
+        "p_away": 0.7104,
         "top_pick": "A",
         "hit": false
       },
@@ -4705,8 +4730,8 @@
         "away_goals": 2,
         "result": "D",
         "p_home": 0.4531,
-        "p_draw": 0.3618,
-        "p_away": 0.1852,
+        "p_draw": 0.3617,
+        "p_away": 0.1851,
         "top_pick": "H",
         "hit": false
       },
@@ -4718,7 +4743,7 @@
         "away_goals": 3,
         "result": "A",
         "p_home": 0.3131,
-        "p_draw": 0.2645,
+        "p_draw": 0.2646,
         "p_away": 0.4224,
         "top_pick": "A",
         "hit": true
@@ -4770,8 +4795,8 @@
         "away_goals": 1,
         "result": "H",
         "p_home": 0.2546,
-        "p_draw": 0.2579,
-        "p_away": 0.4875,
+        "p_draw": 0.2578,
+        "p_away": 0.4876,
         "top_pick": "A",
         "hit": false
       },
@@ -4810,7 +4835,7 @@
         "result": "A",
         "p_home": 0.3187,
         "p_draw": 0.2579,
-        "p_away": 0.4234,
+        "p_away": 0.4233,
         "top_pick": "A",
         "hit": true
       },
@@ -4823,7 +4848,7 @@
         "result": "D",
         "p_home": 0.3468,
         "p_draw": 0.2786,
-        "p_away": 0.3746,
+        "p_away": 0.3745,
         "top_pick": "A",
         "hit": false
       },
@@ -4836,7 +4861,7 @@
         "result": "D",
         "p_home": 0.4625,
         "p_draw": 0.2768,
-        "p_away": 0.2607,
+        "p_away": 0.2606,
         "top_pick": "H",
         "hit": false
       },
@@ -4888,7 +4913,7 @@
         "result": "H",
         "p_home": 0.3235,
         "p_draw": 0.3411,
-        "p_away": 0.3354,
+        "p_away": 0.3355,
         "top_pick": "D",
         "hit": false
       },
@@ -4899,8 +4924,8 @@
         "home_goals": 0,
         "away_goals": 1,
         "result": "A",
-        "p_home": 0.7408,
-        "p_draw": 0.2035,
+        "p_home": 0.7409,
+        "p_draw": 0.2034,
         "p_away": 0.0557,
         "top_pick": "H",
         "hit": false
@@ -4938,7 +4963,7 @@
         "home_goals": 4,
         "away_goals": 1,
         "result": "H",
-        "p_home": 0.3448,
+        "p_home": 0.3447,
         "p_draw": 0.2642,
         "p_away": 0.391,
         "top_pick": "A",
@@ -4990,7 +5015,7 @@
         "home_goals": 1,
         "away_goals": 2,
         "result": "A",
-        "p_home": 0.4751,
+        "p_home": 0.475,
         "p_draw": 0.2664,
         "p_away": 0.2585,
         "top_pick": "H",
@@ -5005,7 +5030,7 @@
         "result": "D",
         "p_home": 0.4799,
         "p_draw": 0.3243,
-        "p_away": 0.1958,
+        "p_away": 0.1959,
         "top_pick": "H",
         "hit": false
       },
@@ -5016,8 +5041,8 @@
         "home_goals": 2,
         "away_goals": 3,
         "result": "A",
-        "p_home": 0.6399,
-        "p_draw": 0.2246,
+        "p_home": 0.6398,
+        "p_draw": 0.2247,
         "p_away": 0.1355,
         "top_pick": "H",
         "hit": false
@@ -5031,7 +5056,7 @@
         "result": "D",
         "p_home": 0.5987,
         "p_draw": 0.2255,
-        "p_away": 0.1758,
+        "p_away": 0.1759,
         "top_pick": "H",
         "hit": false
       },
@@ -5044,7 +5069,7 @@
         "result": "A",
         "p_home": 0.1775,
         "p_draw": 0.2858,
-        "p_away": 0.5366,
+        "p_away": 0.5367,
         "top_pick": "A",
         "hit": true
       },
@@ -5095,8 +5120,8 @@
         "away_goals": 1,
         "result": "D",
         "p_home": 0.4706,
-        "p_draw": 0.283,
-        "p_away": 0.2464,
+        "p_draw": 0.2831,
+        "p_away": 0.2463,
         "top_pick": "H",
         "hit": false
       },
@@ -5135,7 +5160,7 @@
         "result": "D",
         "p_home": 0.2919,
         "p_draw": 0.3503,
-        "p_away": 0.3578,
+        "p_away": 0.3577,
         "top_pick": "A",
         "hit": false
       },
@@ -5250,9 +5275,9 @@
         "home_goals": 1,
         "away_goals": 0,
         "result": "H",
-        "p_home": 0.3893,
+        "p_home": 0.3892,
         "p_draw": 0.3112,
-        "p_away": 0.2995,
+        "p_away": 0.2996,
         "top_pick": "H",
         "hit": true
       },
@@ -5289,8 +5314,8 @@
         "home_goals": 2,
         "away_goals": 2,
         "result": "D",
-        "p_home": 0.5837,
-        "p_draw": 0.2284,
+        "p_home": 0.5836,
+        "p_draw": 0.2285,
         "p_away": 0.1879,
         "top_pick": "H",
         "hit": false
@@ -5315,7 +5340,7 @@
         "home_goals": 1,
         "away_goals": 4,
         "result": "A",
-        "p_home": 0.1847,
+        "p_home": 0.1846,
         "p_draw": 0.2502,
         "p_away": 0.5652,
         "top_pick": "A",
@@ -5342,7 +5367,7 @@
         "away_goals": 0,
         "result": "H",
         "p_home": 0.4141,
-        "p_draw": 0.2691,
+        "p_draw": 0.2692,
         "p_away": 0.3167,
         "top_pick": "H",
         "hit": true
@@ -5354,7 +5379,7 @@
         "home_goals": 2,
         "away_goals": 1,
         "result": "H",
-        "p_home": 0.6711,
+        "p_home": 0.671,
         "p_draw": 0.1999,
         "p_away": 0.129,
         "top_pick": "H",
@@ -5393,7 +5418,7 @@
         "home_goals": 2,
         "away_goals": 0,
         "result": "H",
-        "p_home": 0.4089,
+        "p_home": 0.4088,
         "p_draw": 0.308,
         "p_away": 0.2831,
         "top_pick": "H",
@@ -5406,7 +5431,7 @@
         "home_goals": 2,
         "away_goals": 0,
         "result": "H",
-        "p_home": 0.2855,
+        "p_home": 0.2856,
         "p_draw": 0.3471,
         "p_away": 0.3673,
         "top_pick": "A",
