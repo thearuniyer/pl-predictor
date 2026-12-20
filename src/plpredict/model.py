@@ -14,6 +14,7 @@ the football betting market".
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 
 import numpy as np
@@ -81,8 +82,17 @@ def fit(
     as_of: pd.Timestamp | str | None = None,
     half_life_days: float = 365.0,
     ridge: float = 1.0,
+    promoted: Iterable[str] = (),
+    promoted_prior: tuple[float, float] | None = None,
 ) -> DixonColes:
-    """Fit on matches played strictly before `as_of` (default: use everything)."""
+    """Fit on matches played strictly before `as_of` (default: use everything).
+
+    `promoted` + `promoted_prior` switch on the promoted-club prior. The ridge penalty normally
+    pulls every club toward the league average (rating 0). For the clubs in `promoted` it pulls
+    toward `promoted_prior` = (attack, defence) instead, the typical first-season rating of a
+    promoted club, and a club with no games yet starts exactly there. Without a prior the old
+    rule applies: unseen clubs get the 25th-percentile rating and the ridge pulls toward 0.
+    """
     df = matches.copy()
     df["date"] = pd.to_datetime(df["date"])
     if as_of is not None:
@@ -137,8 +147,17 @@ def fit(
         tau[is_1_1] = 1 - rho
         log_lik += np.log(np.clip(tau, 1e-10, None))
 
-        penalty = ridge * (np.sum(attack**2) + np.sum(defence**2))
+        penalty = ridge * (
+            np.sum((attack - prior_attack) ** 2) + np.sum((defence - prior_defence) ** 2)
+        )
         return float(-(weights * log_lik).sum() + penalty)
+
+    prior_attack = np.zeros(n_teams)
+    prior_defence = np.zeros(n_teams)
+    if promoted_prior is not None:
+        for team in set(promoted) & team_to_idx.keys():
+            prior_attack[team_to_idx[team]] = promoted_prior[0]
+            prior_defence[team_to_idx[team]] = promoted_prior[1]
 
     initial_params = np.zeros(2 * n_teams + 2)
     initial_params[2 * n_teams] = 0.25
@@ -156,7 +175,71 @@ def fit(
         rho=float(rho),
         half_life_days=half_life_days,
         n_matches=len(df),
-        # Promoted sides are usually among the weakest: use the 25th percentile of ratings.
-        default_attack=float(np.percentile(attack, 25)),
-        default_defence=float(np.percentile(defence, 25)),
+        # A club with no games yet. With a promoted prior it starts at that prior; otherwise at
+        # the 25th percentile of ratings, since promoted sides are usually among the weakest.
+        default_attack=(
+            float(promoted_prior[0]) if promoted_prior else float(np.percentile(attack, 25))
+        ),
+        default_defence=(
+            float(promoted_prior[1]) if promoted_prior else float(np.percentile(defence, 25))
+        ),
     )
+
+
+def promoted_clubs(matches: pd.DataFrame, season: int, extra_teams: Iterable[str] = ()) -> set[str]:
+    """Clubs in `season` that were not in the league the season before.
+
+    Pass the fixture list as `extra_teams` before a season starts, when nobody has played yet.
+    Returns an empty set if the previous season is not in the data, because then "promoted"
+    cannot be told apart from "first season we happen to have".
+    """
+    current = matches[matches["season"] == season]
+    previous = matches[matches["season"] == season - 1]
+    if previous.empty:
+        return set()
+    this_season = set(current["home_team"]) | set(current["away_team"]) | set(extra_teams)
+    last_season = set(previous["home_team"]) | set(previous["away_team"])
+    return this_season - last_season
+
+
+def first_season_ratings(
+    matches: pd.DataFrame, half_life_days: float = 365.0, ridge: float = 1.0
+) -> dict[int, list[tuple[float, float]]]:
+    """For each season, the end-of-season (attack, defence) of the clubs promoted into it.
+
+    Each rating comes from a plain fit on everything up to the end of that season, so the value
+    for season `s` only uses matches played by the end of `s`. `promoted_prior_for` then averages
+    seasons strictly before the one being predicted. Ratings are shrunk toward 0 by the ridge,
+    so these averages are, if anything, slightly too close to the league average.
+    """
+    df = matches.copy()
+    df["date"] = pd.to_datetime(df["date"])
+    history: dict[int, list[tuple[float, float]]] = {}
+    for season in sorted(df["season"].unique()):
+        promoted = promoted_clubs(df, int(season))
+        if not promoted:
+            continue
+        upto = df[df["season"] <= season]
+        end = upto["date"].max() + pd.Timedelta(days=1)
+        fitted = fit(upto, as_of=end, half_life_days=half_life_days, ridge=ridge)
+        history[int(season)] = [
+            (fitted.attack[team], fitted.defence[team]) for team in promoted if team in fitted.attack
+        ]
+    return history
+
+
+def promoted_prior_for(
+    season: int,
+    history: dict[int, list[tuple[float, float]]],
+    min_clubs: int = 6,
+) -> tuple[float, float] | None:
+    """Average first-season rating of clubs promoted before `season`, or None if too few seen.
+
+    Returns None rather than a noisy guess: with fewer than `min_clubs` past promoted clubs
+    (about two seasons) the caller falls back to the old 25th-percentile rule.
+    """
+    observed = [pair for s, pairs in history.items() if s < season for pair in pairs]
+    if len(observed) < min_clubs:
+        return None
+    arr = np.asarray(observed, dtype=float)
+    return float(arr[:, 0].mean()), float(arr[:, 1].mean())

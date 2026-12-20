@@ -270,3 +270,125 @@ def test_tune_reports_progress_for_every_setting():
 def test_format_duration():
     assert backtest._format_duration(7) == "7s"
     assert backtest._format_duration(125) == "2m05s"
+
+
+# --- promoted-club prior ---------------------------------------------------------------------
+
+
+def promotion_league(n_seasons=7, seed=3, first_season=2010, gap=-0.35):
+    """20 clubs, 3 relegated and 3 promoted each year. Promoted clubs are weaker on average."""
+    rng = np.random.default_rng(seed)
+    strengths = {}
+
+    def new_club(number, weak):
+        mean = gap if weak else 0.0
+        strengths[f"Club {number:02d}"] = (rng.normal(mean, 0.2), rng.normal(mean, 0.2))
+        return f"Club {number:02d}"
+
+    league = [new_club(i, weak=False) for i in range(20)]
+    next_number = 20
+    rows = []
+    for offset in range(n_seasons):
+        season = first_season + offset
+        start = pd.Timestamp(f"{season}-08-15")
+        pairs = [(a, b) for a in league for b in league if a != b]
+        for k, idx in enumerate(rng.permutation(len(pairs))):
+            home, away = pairs[idx]
+            home_att, home_def = strengths[home]
+            away_att, away_def = strengths[away]
+            hg = int(rng.poisson(np.exp(0.1 + home_att - away_def + 0.25)))
+            ag = int(rng.poisson(np.exp(0.1 + away_att - home_def)))
+            rows.append(
+                {
+                    "date": (start + pd.Timedelta(days=7 * (k // 10))).date(),
+                    "season": season,
+                    "home_team": home,
+                    "away_team": away,
+                    "home_goals": hg,
+                    "away_goals": ag,
+                    "result": "H" if hg > ag else "A" if hg < ag else "D",
+                }
+            )
+        total = {c: sum(strengths[c]) for c in league}
+        relegated = sorted(league, key=total.get)[:3]
+        league = [c for c in league if c not in relegated]
+        league += [new_club(next_number + j, weak=True) for j in range(3)]
+        next_number += 3
+    return pd.DataFrame(rows)
+
+
+@pytest.fixture(scope="module")
+def promo_world():
+    return promotion_league()
+
+
+def test_promoted_clubs_are_those_absent_the_season_before(promo_world):
+    promoted = model.promoted_clubs(promo_world, 2012)
+    assert len(promoted) == 3
+    last_year = promo_world[promo_world["season"] == 2011]
+    assert promoted.isdisjoint(set(last_year["home_team"]))
+    # first season in the data has no previous season, so nobody can be called promoted
+    assert model.promoted_clubs(promo_world, 2010) == set()
+    # fixture list can name promoted clubs before they have played
+    assert "Newbie FC" in model.promoted_clubs(promo_world, 2012, extra_teams=["Newbie FC"])
+
+
+def test_prior_is_learned_from_earlier_seasons_only(promo_world):
+    history = model.first_season_ratings(promo_world)
+    assert model.promoted_prior_for(2011, history) is None  # too few promoted clubs seen yet
+    attack, defence = model.promoted_prior_for(2015, history)
+    assert attack < 0 and defence < 0  # promoted clubs in this world really are weaker
+    # changing what happens in 2015 or later cannot change the prior used for 2015
+    changed = promo_world.copy()
+    late = changed["season"] >= 2015
+    changed.loc[late, ["home_goals", "away_goals"]] = changed.loc[late, ["away_goals", "home_goals"]].to_numpy()
+    assert model.promoted_prior_for(2015, model.first_season_ratings(changed)) == pytest.approx(
+        (attack, defence)
+    )
+
+
+def test_club_with_no_games_starts_exactly_at_the_prior(promo_world):
+    train = promo_world[promo_world["season"] < 2014]
+    fitted = model.fit(train, promoted=["Not Yet Seen"], promoted_prior=(-0.3, -0.25))
+    assert (fitted.default_attack, fitted.default_defence) == (-0.3, -0.25)
+    old = model.fit(train)
+    assert old.default_attack != -0.3  # legacy rule is untouched when no prior is given
+
+
+def test_promoted_club_is_pulled_toward_the_prior_not_toward_zero(promo_world):
+    season = 2014
+    promoted = model.promoted_clubs(promo_world, season)
+    team = min(promoted)
+    early = promo_world[(promo_world["season"] < season) | (
+        (promo_world["season"] == season) & (pd.to_datetime(promo_world["date"]) < pd.Timestamp(f"{season}-09-20"))
+    )]
+    prior = (-0.5, -0.5)
+    with_prior = model.fit(early, promoted=promoted, promoted_prior=prior, ridge=5.0)
+    without = model.fit(early, ridge=5.0)
+    # a few games in, the prior has dragged the club's overall rating down
+    assert with_prior.attack[team] + with_prior.defence[team] < without.attack[team] + without.defence[team]
+
+
+def test_promoted_prior_forecasts_do_not_use_future_matches(promo_world):
+    clean = backtest.walk_forward(promo_world, 2015, refit_days=120, promoted_prior=True)
+    corrupted = promo_world.copy()
+    future = (corrupted["season"] == 2015) & (pd.to_datetime(corrupted["date"]) >= pd.Timestamp("2015-12-01"))
+    corrupted.loc[future, ["home_goals", "away_goals"]] = [9, 0]
+    corrupted.loc[future, "result"] = "H"
+    same = backtest.walk_forward(corrupted, 2015, refit_days=120, promoted_prior=True)
+    before = clean[pd.to_datetime(clean["date"]) < pd.Timestamp("2015-12-01")]
+    pd.testing.assert_frame_equal(
+        before.reset_index(drop=True),
+        same[pd.to_datetime(same["date"]) < pd.Timestamp("2015-12-01")].reset_index(drop=True),
+    )
+
+
+def test_compare_priors_reports_paired_slices_and_helps_where_it_should(promo_world):
+    table, priors = backtest.compare_priors(promo_world, [2015], refit_days=56, n_boot=200)
+    assert {"all matches", "involving a promoted club", "no promoted club"} <= set(table["slice"])
+    assert set(table["metric"]) == {"rps", "log_loss"}
+    assert (table["ci_low"] <= table["diff"]).all() and (table["diff"] <= table["ci_high"]).all()
+    assert priors.loc[0, "season"] == 2015 and priors.loc[0, "prior_attack"] < 0
+    # mechanism check on a world built so that promoted clubs are weak: the prior must not hurt
+    promoted_rps = table[(table["slice"] == "involving a promoted club") & (table["metric"] == "rps")]
+    assert promoted_rps["diff"].iloc[0] > -0.002

@@ -216,6 +216,33 @@ def cmd_tune(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_compare_priors(args: argparse.Namespace) -> int:
+    import pandas as pd
+
+    from . import backtest
+
+    con = storage.connect(args.db)
+    matches = storage.load_matches(con)
+    table, priors = backtest.compare_priors(
+        matches,
+        parse_seasons(args.seasons),
+        refit_days=args.refit_days,
+        half_life_days=args.half_life,
+        ridge=args.ridge,
+        early_matches=args.early_matches,
+        n_boot=args.bootstrap,
+        progress=None if args.quiet else lambda msg: print(msg, file=sys.stderr, flush=True),
+    )
+    with pd.option_context("display.float_format", "{:.4f}".format, "display.width", 140):
+        print("\nOld rule vs promoted-club prior, same matches (lower scores are better).")
+        print("diff = old minus new, so positive means the promoted prior is better.")
+        print("The interval resamples whole season-weeks; if it includes 0 the gap may be noise.\n")
+        print(table.to_string(index=False))
+        print("\nPrior learned for each season (attack, defence; negative = weaker than average):")
+        print(priors.to_string(index=False))
+    return 0
+
+
 def cmd_dashboard(args: argparse.Namespace) -> int:
     from . import dashboard
 
@@ -331,6 +358,18 @@ def main(argv: list[str] | None = None) -> int:
                         help="size of the 'early season' subset per season")
     p_tune.add_argument("--quiet", action="store_true", help="do not print progress lines")
     p_tune.set_defaults(func=cmd_tune)
+
+    p_cmp = sub.add_parser(
+        "compare-priors", help="old promoted-club rule vs the promoted-club prior, with intervals"
+    )
+    p_cmp.add_argument("--seasons", default="2018-2025", help="e.g. 2018-2025 or 2020,2022")
+    p_cmp.add_argument("--half-life", type=float, default=365.0)
+    p_cmp.add_argument("--ridge", type=float, default=1.0)
+    p_cmp.add_argument("--refit-days", type=int, default=28)
+    p_cmp.add_argument("--early-matches", type=int, default=120)
+    p_cmp.add_argument("--bootstrap", type=int, default=2000, help="bootstrap resamples")
+    p_cmp.add_argument("--quiet", action="store_true", help="do not print progress lines")
+    p_cmp.set_defaults(func=cmd_compare_priors)
 
     p_dash = sub.add_parser("dashboard", help="generate the static HTML/CSS/JS dashboard")
     p_dash.add_argument("--season", type=int, default=current_season_start())
