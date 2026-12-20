@@ -725,6 +725,11 @@ h3 {
   margin: 4px 0;
 }
 
+.footer-generated {
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
 .footer-inner a {
   color: var(--accent-blue);
   font-weight: 700;
@@ -906,10 +911,39 @@ h3 {
     font-size: 14px;
   }
 
+  /* Theme toggle: a small icon-only button tucked into the top-right corner */
+  .masthead-inner {
+    padding-top: 14px;
+  }
+
+  .header-controls {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+  }
+
   .theme-btn {
-    min-height: 44px;
-    padding-left: 16px;
-    padding-right: 16px;
+    width: 40px;
+    height: 40px;
+    min-height: 40px;
+    padding: 0;
+    justify-content: center;
+    border-color: var(--border);
+    background: transparent;
+  }
+
+  #theme-icon {
+    font-size: 20px;
+    line-height: 1;
+  }
+
+  #theme-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
 
   .stat-label {

@@ -47,6 +47,7 @@ export function renderSummary() {
   const m = state.data.meta;
   document.getElementById("subtitle-season").textContent = `${m.season_label} Season`;
   document.getElementById("subtitle-date").textContent = `Data through ${m.last_match_date}`;
+  document.getElementById("footer-generated").textContent = m.generated_at;
 
   const leader = [...state.data.standings].sort((a, b) => b.p_title - a.p_title)[0];
   const homeBoostPct = Math.round((Math.exp(m.home_adv) - 1) * 100);

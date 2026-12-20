@@ -126,6 +126,8 @@ def test_page_loads_without_errors_and_shows_every_club(page, site):
     open_site(page, site)
     assert page.locator("#forecast-tbody tr").count() == 20
     assert "Data through" in page.inner_text("#subtitle")
+    assert page.inner_text("#footer-generated") == site["data"]["meta"]["generated_at"]
+    assert "UTC" in page.inner_text(".site-footer")
     assert page.errors == []
 
 
