@@ -3,9 +3,9 @@
 
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Premier League Forecast</title>
-  <link rel="stylesheet" href="styles.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Premier League Predictions — plpredict</title>
+  <link rel="stylesheet" href="styles.css?v=19c9088278" />
 </head>
 
 <body>
@@ -13,7 +13,7 @@
     <div class="container masthead-inner">
       <div class="brand">
         <span class="brand-tag">PLPREDICT</span>
-        <h1>The Premier League Forecast</h1>
+        <h1>Premier League Predictions</h1>
       </div>
       <div class="header-controls">
         <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle dark mode">
@@ -30,10 +30,22 @@
     </div>
     <nav class="tabs-bar">
       <div class="container tabs-inner" role="tablist">
-        <button class="tab active" data-tab="forecast" role="tab" aria-selected="true">Season Forecast</button>
-        <button class="tab" data-tab="fixtures" role="tab" aria-selected="false">Remaining Matches</button>
-        <button class="tab" data-tab="track" role="tab" aria-selected="false">Track Record</button>
-        <button class="tab" data-tab="backtest" role="tab" aria-selected="false">Backtest &amp; Ratings</button>
+        <button class="tab active" data-tab="forecast" role="tab" aria-selected="true">
+          <svg class="tab-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>
+          <span class="tab-label-long">Season Forecast</span><span class="tab-label-short">Forecast</span>
+        </button>
+        <button class="tab" data-tab="fixtures" role="tab" aria-selected="false">
+          <svg class="tab-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="1"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+          <span class="tab-label-long">Remaining Matches</span><span class="tab-label-short">Matches</span>
+        </button>
+        <button class="tab" data-tab="track" role="tab" aria-selected="false">
+          <svg class="tab-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg>
+          <span class="tab-label-long">Track Record</span><span class="tab-label-short">Record</span>
+        </button>
+        <button class="tab" data-tab="backtest" role="tab" aria-selected="false">
+          <svg class="tab-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 17l5-6 4 3 6-8 3 3"/></svg>
+          <span class="tab-label-long">Backtest &amp; Ratings</span><span class="tab-label-short">Backtest</span>
+        </button>
       </div>
     </nav>
   </header>
@@ -125,7 +137,22 @@
         </div>
       </div>
       <div class="summary-strip" id="track-summary"></div>
-      <div class="table-wrap">
+
+      <div class="card skill-card" id="skill-card" hidden>
+        <div class="skill-head">
+          <h3>Edge over the baseline</h3>
+          <strong class="skill-now" id="skill-now"></strong>
+        </div>
+        <p class="panel-note">
+          Running ranked-probability score, as % better than always predicting the league's average
+          odds. Above 0% means the model is adding value.
+        </p>
+        <div id="skill-chart" class="svg-wrap chart-portrait"></div>
+      </div>
+
+      <div id="track-cards" class="track-cards"></div>
+
+      <div class="table-wrap" id="track-table-wrap">
         <table class="forecast-table" id="track-table">
           <thead>
             <tr>
@@ -165,36 +192,43 @@
 
       <div class="charts-grid">
         <div class="card">
-          <h3>Seasonal Accuracy Comparison</h3>
+          <h3>Season by Season</h3>
+          <p class="panel-note">The gap between the dots is the model's edge over the baseline.</p>
           <div class="legend" id="bt-legend">
-            <span><i class="dot dot-model"></i>plpredict (Dixon-Coles)</span>
+            <span><i class="dot dot-model dot-circle"></i>plpredict (Dixon-Coles)</span>
             <span><i class="dot dot-clim"></i>Climatology Baseline</span>
-            <span><i class="dot dot-spi"></i>538 SPI (Archived, 2017–22)</span>
+            <span><i class="dot dot-spi dot-diamond"></i>538 SPI (Archived, 2017–22)</span>
           </div>
-          <div id="bt-chart" class="svg-wrap"></div>
+          <div id="bt-chart" class="svg-wrap chart-portrait"></div>
         </div>
 
         <div class="card">
           <h3>Probability Calibration (Reliability Diagram)</h3>
           <p class="panel-note" id="cal-note">
-            Predicted H/D/A probabilities vs. observed outcome frequencies across all out-of-sample matches.
-            Closer to the diagonal means better calibration.
+            When the model says 30%, it should happen about 30% of the time. Dots on the diagonal are
+            honest; bigger dots mean more predictions.
           </p>
           <div class="legend">
             <span><i class="dot dot-model"></i>plpredict</span>
             <span><i class="dot dot-spi"></i>538 SPI (matched)</span>
           </div>
-          <div id="cal-chart" class="svg-wrap"></div>
+          <div id="cal-chart" class="svg-wrap chart-portrait"></div>
         </div>
       </div>
 
       <div class="card table-card">
         <h3>Current Team Strengths (Attack vs. Defence)</h3>
-        <p class="panel-note">Top-right = strong attack &amp; strong defence.</p>
-        <div id="ratings-chart" class="svg-wrap"></div>
+        <p class="panel-note">Top-right = strong attack &amp; strong defence. Tap a dot to name the club.</p>
+        <div id="ratings-chart" class="svg-wrap chart-portrait chart-square"></div>
       </div>
 
-      <div class="card table-card">
+      <div class="card table-card season-list-card">
+        <h3>The Numbers</h3>
+        <p class="panel-note">One row per season. Edge is how much better than the baseline.</p>
+        <div id="backtest-list" class="season-list"></div>
+      </div>
+
+      <div class="card table-card backtest-table-card">
         <h3>Backtest Summary Table</h3>
         <div class="table-wrap">
           <table class="forecast-table" id="backtest-table">
@@ -232,13 +266,10 @@
     </div>
   </footer>
 
-  <script type="module" src="app.js"></script>
+  <script type="module" src="app.js?v=19c9088278"></script>
 </body>
 <!-- Cloudflare Web Analytics -->
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js'
   data-cf-beacon='{"token": "c990243e30a142c38811313334264bd8"}'></script><!-- End Cloudflare Web Analytics -->
-<!-- Cloudflare Web Analytics -->
-<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js'
-  data-cf-beacon='{"token": "3d25c605e6e84a489a012352a89c0dce"}'></script><!-- End Cloudflare Web Analytics -->
 
 </html>

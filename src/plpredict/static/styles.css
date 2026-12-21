@@ -782,25 +782,6 @@ h3 {
     font-size: 19px;
   }
 
-  .tabs-inner {
-    justify-content: center;
-    flex-wrap: wrap;
-    overflow-x: visible;
-  }
-
-  .tab {
-    flex: 1 1 auto;
-    text-align: center;
-    padding: 9px 10px 8px;
-    font-size: 10.5px;
-    letter-spacing: 0.03em;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .tab.active {
-    border-bottom-color: var(--border-strong);
-  }
-
   .summary-strip {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -854,24 +835,73 @@ h3 {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  /* Tabs: tidy 2x2 grid instead of a ragged wrapped row */
+  /* Tabs become a bottom bar under the thumb. The page gets matching bottom padding. */
+  body {
+    padding-bottom: calc(64px + env(safe-area-inset-bottom));
+  }
+
+  .tabs-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    border-top: 2px solid var(--border-strong);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
   .tabs-inner {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 0;
+    overflow: visible;
   }
 
   .tab {
-    min-height: 44px;
-    font-size: 11px;
-    padding: 8px 6px;
-    border-right: 1px solid var(--border);
-    border-bottom: 1px solid var(--border);
-    white-space: normal;
-    line-height: 1.2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 56px;
+    padding: 6px 2px;
+    font-size: 10px;
+    letter-spacing: 0.02em;
+    border: none;
+    border-top: 3px solid transparent;
+    margin-top: -2px;
+    line-height: 1.1;
   }
 
-  .tab:nth-child(2n) {
-    border-right: none;
+  .tab.active {
+    background: transparent;
+    color: var(--accent-blue);
+    border-top-color: var(--accent-blue);
+  }
+
+  .tab-icon {
+    display: block;
+  }
+
+  .tab-label-long {
+    display: none;
+  }
+
+  .tab-label-short {
+    display: inline;
+  }
+
+  .track-cards {
+    display: block;
+  }
+
+  #track-table-wrap,
+  .backtest-table-card {
+    display: none;
+  }
+
+  .season-list-card {
+    display: block;
   }
 
   /* Pill groups: equal-width segments that never overflow */
@@ -959,19 +989,6 @@ h3 {
     flex-wrap: wrap;
   }
 
-  /* Charts: keep text legible by scrolling sideways instead of shrinking */
-  .svg-wrap {
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  .svg-wrap svg {
-    min-width: 520px;
-  }
-
-  #ratings-chart svg {
-    min-width: 680px;
-  }
 }
 .show-more {
   display: block;
@@ -991,4 +1008,160 @@ h3 {
 
 .charts-grid > * {
   min-width: 0;
+}
+
+/* Bottom-bar parts that only exist on phones (the phone rules above turn them back on) */
+@media (min-width: 641px) {
+  .tab-icon,
+  .tab-label-short,
+  .track-cards,
+  .season-list-card {
+    display: none;
+  }
+}
+
+/* Portrait charts: drawn about 340 units wide, so cap them on large screens */
+.chart-portrait svg {
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+.dot-circle {
+  border-radius: 50%;
+}
+
+.dot-diamond {
+  transform: rotate(45deg) scale(0.9);
+}
+
+/* Track record: edge-over-baseline chart */
+.skill-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.skill-now {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--accent-blue);
+}
+
+.skill-card {
+  margin-bottom: 16px;
+}
+
+/* Track record: one card per match on phones */
+.match-card {
+  padding: 10px 14px 11px;
+  border: 1px solid var(--border);
+  border-top: none;
+  background: var(--surface);
+}
+
+.track-cards .match-card:first-child {
+  border-top: 1px solid var(--border-strong);
+}
+
+.match-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.match-card-teams {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 8px;
+  margin: 4px 0 8px;
+  font-family: var(--font-serif);
+  font-size: 15px;
+}
+
+.match-card-away {
+  text-align: right;
+}
+
+.match-card-score {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 700;
+  background: var(--ink);
+  color: var(--bg);
+  padding: 1px 8px;
+}
+
+.track-cards .prob-bar {
+  height: 22px;
+  font-size: 10.5px;
+}
+
+.prob-bar .is-actual {
+  box-shadow: inset 0 0 0 2px var(--surface);
+}
+
+.prob-labels {
+  display: flex;
+  margin-top: 3px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.prob-labels span {
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.prob-labels span:nth-child(2) {
+  text-align: center;
+}
+
+.prob-labels span:nth-child(3) {
+  text-align: right;
+}
+
+/* Backtest: one row per season instead of a five-column table (phones) */
+.season-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+  border-top: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.season-row-label {
+  width: 60px;
+  font-family: var(--font-serif);
+  font-size: 14px;
+}
+
+.season-row-score {
+  width: 46px;
+  color: var(--accent-blue);
+  font-weight: 700;
+}
+
+.season-row-track {
+  flex: 1;
+  height: 8px;
+  background: var(--surface-alt);
+}
+
+.season-row-fill {
+  height: 8px;
+  background: var(--accent-blue);
+}
+
+.season-row-edge {
+  width: 52px;
+  text-align: right;
 }

@@ -192,6 +192,25 @@ def score(
     return {"n": len(preds), "brier": brier, "rps": rps, "log_loss": log_loss}
 
 
+def cumulative_skill(preds: pd.DataFrame, matches: pd.DataFrame) -> np.ndarray:
+    """After each match, how much better the model's total RPS is than the climatology baseline.
+
+    1 - model_total / baseline_total, so 0.07 means 7% better. Matches are taken in date order.
+    """
+    ordered = preds.assign(date=pd.to_datetime(preds["date"]))
+    ordered = ordered.sort_values(["date", "home_team"], kind="stable")
+    outcomes = _outcome_matrix(ordered)
+
+    model_rps = _rps_per_match(
+        _normalised_probabilities(ordered, MODEL_PROBABILITY_COLUMNS), outcomes
+    )
+    baseline = baseline_probs(matches, ordered["date"].min())
+    baseline_probabilities = np.tile(np.array(baseline), (len(ordered), 1))
+    baseline_rps = _rps_per_match(baseline_probabilities, outcomes)
+
+    return 1 - np.cumsum(model_rps) / np.cumsum(baseline_rps)
+
+
 def _attach_spi_forecasts(
     scored: pd.DataFrame, spi: pd.DataFrame
 ) -> tuple[pd.DataFrame, tuple[int, int]]:

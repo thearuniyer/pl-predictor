@@ -45,8 +45,8 @@ MATCH_COLUMNS = ["date", "season", "home_team", "away_team", "home_goals", "away
 
 
 def canonical_team(name: str) -> str:
-    name = str(name).strip()
-    return CANONICAL_ALIASES.get(name, name)
+    stripped_name = str(name).strip()
+    return CANONICAL_ALIASES.get(stripped_name, stripped_name)
 
 
 def _name_mapper(known_teams: set[str] | None = None):
@@ -55,14 +55,35 @@ def _name_mapper(known_teams: set[str] | None = None):
     Explicit aliases win; otherwise a case-insensitive match against `known_teams` (names already
     in the matches table); otherwise the name is kept as it is.
     """
-    alias_ci = {k.lower(): v for k, v in CANONICAL_ALIASES.items()}
-    known_ci = {t.lower(): t for t in (known_teams or set())}
+    alias_by_lowercase_name = {
+        name.lower(): canonical for name, canonical in CANONICAL_ALIASES.items()
+    }
+    known_team_by_lowercase_name = {team.lower(): team for team in (known_teams or set())}
 
     def to_canonical(name: str) -> str:
-        key = str(name).strip().lower()
-        return alias_ci.get(key) or known_ci.get(key) or str(name).strip()
+        stripped_name = str(name).strip()
+        lowercase_name = stripped_name.lower()
+        return (
+            alias_by_lowercase_name.get(lowercase_name)
+            or known_team_by_lowercase_name.get(lowercase_name)
+            or stripped_name
+        )
 
     return to_canonical
+
+
+def _require_columns(frame: pd.DataFrame, required: set[str], description: str) -> None:
+    missing_columns = required - set(frame.columns)
+    if missing_columns:
+        raise ValueError(f"{description} frame missing columns: {sorted(missing_columns)}")
+
+
+def _unmapped_teams(matches: pd.DataFrame, known_teams: set[str] | None) -> list[str]:
+    """Clubs in `matches` that are not in `known_teams`, so a join gap is visible, not silent."""
+    if not known_teams or matches.empty:
+        return []
+    clubs_used = set(matches["home_team"]) | set(matches["away_team"])
+    return sorted(clubs_used - set(known_teams))
 
 
 def parse_footballdata_dates(dates: pd.Series) -> pd.Series:
@@ -72,9 +93,11 @@ def parse_footballdata_dates(dates: pd.Series) -> pd.Series:
     """
     text = dates.astype(str).str.strip()
     parsed = pd.to_datetime(text, format="%d/%m/%Y", errors="coerce")
-    missing = parsed.isna()
-    if missing.any():
-        parsed.loc[missing] = pd.to_datetime(text[missing], format="%d/%m/%y", errors="coerce")
+    failed_four_digit_year = parsed.isna()
+    if failed_four_digit_year.any():
+        parsed.loc[failed_four_digit_year] = pd.to_datetime(
+            text[failed_four_digit_year], format="%d/%m/%y", errors="coerce"
+        )
     return parsed
 
 
@@ -83,34 +106,57 @@ def clean_footballdata(raw: pd.DataFrame, season: int) -> pd.DataFrame:
 
     Unplayed fixtures (no full-time score) are dropped; they are not results.
     """
-    required = {"Date", "HomeTeam", "AwayTeam", "FTHG", "FTAG", "FTR"}
-    missing = required - set(raw.columns)
-    if missing:
-        raise ValueError(f"football-data frame missing columns: {sorted(missing)}")
+    _require_columns(raw, {"Date", "HomeTeam", "AwayTeam", "FTHG", "FTAG", "FTR"}, "football-data")
 
-    df = raw.dropna(subset=["Date", "HomeTeam", "AwayTeam"]).copy()
-    df["date"] = parse_footballdata_dates(df["Date"])
-    df = df.dropna(subset=["date", "FTHG", "FTAG", "FTR"])
+    rows = raw.dropna(subset=["Date", "HomeTeam", "AwayTeam"]).copy()
+    rows["date"] = parse_footballdata_dates(rows["Date"])
+    played_rows = rows.dropna(subset=["date", "FTHG", "FTAG", "FTR"])
 
-    out = pd.DataFrame(
+    matches = pd.DataFrame(
         {
-            "date": df["date"].dt.date,
+            "date": played_rows["date"].dt.date,
             "season": season,
-            "home_team": df["HomeTeam"].map(canonical_team),
-            "away_team": df["AwayTeam"].map(canonical_team),
-            "home_goals": df["FTHG"].astype(int),
-            "away_goals": df["FTAG"].astype(int),
-            "result": df["FTR"].astype(str),
+            "home_team": played_rows["HomeTeam"].map(canonical_team),
+            "away_team": played_rows["AwayTeam"].map(canonical_team),
+            "home_goals": played_rows["FTHG"].astype(int),
+            "away_goals": played_rows["FTAG"].astype(int),
+            "result": played_rows["FTR"].astype(str),
         }
     )
-    return out[MATCH_COLUMNS].sort_values(["date", "home_team"]).reset_index(drop=True)
+    return matches[MATCH_COLUMNS].sort_values(["date", "home_team"]).reset_index(drop=True)
 
 
 PREMIER_LEAGUE_NAME = "Barclays Premier League"
 # Used to find the Premier League by its teams when the file only has numeric league ids.
 PL_SENTINEL_CLUBS = {
-    "arsenal", "chelsea", "liverpool", "manchester city", "manchester united", "tottenham hotspur",
+    "arsenal",
+    "chelsea",
+    "liverpool",
+    "manchester city",
+    "manchester united",
+    "tottenham hotspur",
 }
+MIN_SENTINEL_CLUBS = 4
+MAX_TEAMS_IN_A_LEAGUE_SEASON = 24
+SPI_COLUMNS_TO_KEEP = [
+    "date",
+    "season",
+    "home_team",
+    "away_team",
+    "spi1",
+    "spi2",
+    "prob1",
+    "prob2",
+    "probtie",
+    "proj_score1",
+    "proj_score2",
+    "score1",
+    "score2",
+    "xg1",
+    "xg2",
+    "nsxg1",
+    "nsxg2",
+]
 
 
 def _find_premier_league_id(df: pd.DataFrame) -> int:
@@ -120,22 +166,49 @@ def _find_premier_league_id(df: pd.DataFrame) -> int:
     than 24 distinct teams in one season. The size rule matters: European competitions such as
     the Champions League also contain several English clubs, but they have 32+ teams a season.
     """
-    sides = [
-        df[["league_id", "season", col]].rename(columns={col: "team"})
-        for col in ("team1", "team2")
+    home_and_away_sides = [
+        df[["league_id", "season", column]].rename(columns={column: "team"})
+        for column in ("team1", "team2")
     ]
-    teams = pd.concat(sides)
-    teams["team"] = teams["team"].astype(str).str.strip().str.lower()
-    max_teams = teams.groupby(["league_id", "season"])["team"].nunique().groupby("league_id").max()
-    sentinel = teams[teams["team"].isin(PL_SENTINEL_CLUBS)].groupby("league_id")["team"].nunique()
-    candidates = sentinel[(sentinel >= 4) & (max_teams.reindex(sentinel.index) <= 24)]
+    appearances = pd.concat(home_and_away_sides)
+    appearances["team"] = appearances["team"].astype(str).str.strip().str.lower()
+
+    teams_per_season = appearances.groupby(["league_id", "season"])["team"].nunique()
+    biggest_season_per_league = teams_per_season.groupby("league_id").max()
+    sentinel_appearances = appearances[appearances["team"].isin(PL_SENTINEL_CLUBS)]
+    sentinel_clubs_per_league = sentinel_appearances.groupby("league_id")["team"].nunique()
+
+    has_enough_sentinels = sentinel_clubs_per_league >= MIN_SENTINEL_CLUBS
+    biggest_season = biggest_season_per_league.reindex(sentinel_clubs_per_league.index)
+    is_small_enough = biggest_season <= MAX_TEAMS_IN_A_LEAGUE_SEASON
+    candidates = sentinel_clubs_per_league[has_enough_sentinels & is_small_enough]
     if candidates.empty:
+        league_ids_present = sorted(df["league_id"].unique().tolist())[:20]
         raise ValueError(
             "no Premier League found in the SPI file: no league with about 20 teams per season "
             "that includes the big English clubs "
-            f"(league_ids present: {sorted(df['league_id'].unique().tolist())[:20]})"
+            f"(league_ids present: {league_ids_present})"
         )
     return candidates.idxmax()
+
+
+def _add_spi_season(spi: pd.DataFrame) -> pd.DataFrame:
+    """Season column as an int. If the file has none, derive it from the match date."""
+    spi = spi.copy()
+    if "season" not in spi.columns:
+        year = spi["_ts"].dt.year
+        starts_in_autumn = spi["_ts"].dt.month >= 8
+        spi["season"] = year.where(starts_in_autumn, year - 1)
+    spi["season"] = spi["season"].astype(int)
+    return spi
+
+
+def _only_premier_league(spi: pd.DataFrame) -> pd.DataFrame:
+    if "league" in spi.columns:
+        return spi[spi["league"] == PREMIER_LEAGUE_NAME]
+    if "league_id" in spi.columns:
+        return spi[spi["league_id"] == _find_premier_league_id(spi)]
+    raise ValueError("SPI frame has neither a 'league' nor a 'league_id' column")
 
 
 def clean_spi(raw: pd.DataFrame, known_teams: set[str] | None = None) -> pd.DataFrame:
@@ -149,46 +222,82 @@ def clean_spi(raw: pd.DataFrame, known_teams: set[str] | None = None) -> pd.Data
     matches table). Names that cannot be matched are listed in `result.attrs["unmapped_teams"]`
     so a join gap is visible instead of silently dropping rows.
     """
-    required = {"date", "team1", "team2", "prob1", "prob2", "probtie"}
-    missing = required - set(raw.columns)
-    if missing:
-        raise ValueError(f"SPI frame missing columns: {sorted(missing)}")
+    _require_columns(raw, {"date", "team1", "team2", "prob1", "prob2", "probtie"}, "SPI")
 
-    df = raw.copy()
-    df["_ts"] = pd.to_datetime(df["date"], errors="coerce")
-    df = df.dropna(subset=["_ts"])
-    if "season" not in df.columns:
-        df["season"] = df["_ts"].dt.year.where(df["_ts"].dt.month >= 8, df["_ts"].dt.year - 1)
-    df["season"] = df["season"].astype(int)
-
-    if "league" in df.columns:
-        df = df[df["league"] == PREMIER_LEAGUE_NAME]
-    elif "league_id" in df.columns:
-        df = df[df["league_id"] == _find_premier_league_id(df)]
-    else:
-        raise ValueError("SPI frame has neither a 'league' nor a 'league_id' column")
-    df["date"] = df["_ts"].dt.date
+    spi = raw.copy()
+    spi["_ts"] = pd.to_datetime(spi["date"], errors="coerce")
+    spi = spi.dropna(subset=["_ts"])
+    spi = _add_spi_season(spi)
+    spi = _only_premier_league(spi)
+    spi["date"] = spi["_ts"].dt.date
 
     to_canonical = _name_mapper(known_teams)
+    spi["home_team"] = spi["team1"].map(to_canonical)
+    spi["away_team"] = spi["team2"].map(to_canonical)
 
-    df["home_team"] = df["team1"].map(to_canonical)
-    df["away_team"] = df["team2"].map(to_canonical)
-
-    keep = [
-        "date", "season", "home_team", "away_team", "spi1", "spi2",
-        "prob1", "prob2", "probtie", "proj_score1", "proj_score2", "score1", "score2",
-        "xg1", "xg2", "nsxg1", "nsxg2",
-    ]
-    out = df[[c for c in keep if c in df.columns]].drop_duplicates(
+    columns_present = [column for column in SPI_COLUMNS_TO_KEEP if column in spi.columns]
+    cleaned = spi[columns_present].drop_duplicates(
         subset=["season", "home_team", "away_team"], keep="last"
     )
-    out = out.reset_index(drop=True)
-    if known_teams:
-        used = set(out["home_team"]) | set(out["away_team"])
-        out.attrs["unmapped_teams"] = sorted(used - set(known_teams))
-    else:
-        out.attrs["unmapped_teams"] = []
-    return out
+    cleaned = cleaned.reset_index(drop=True)
+    cleaned.attrs["unmapped_teams"] = _unmapped_teams(cleaned, known_teams)
+    return cleaned
+
+
+FPL_TIMEZONE = "Europe/London"
+
+
+def _team_names_by_fpl_id(teams_raw: list[dict], known_teams: set[str] | None) -> dict[int, str]:
+    to_canonical = _name_mapper(known_teams)
+    return {int(team["id"]): to_canonical(team["name"]) for team in teams_raw if "id" in team}
+
+
+def _parse_kickoff(kickoff_raw: str | None) -> pd.Timestamp:
+    """UTC kickoff time, or NaT if the feed has none (or it cannot be parsed)."""
+    if not kickoff_raw:
+        return pd.NaT
+    return pd.to_datetime(kickoff_raw, utc=True, errors="coerce")
+
+
+def _format_utc(kickoff: pd.Timestamp) -> str | None:
+    if pd.isna(kickoff):
+        return None
+    return kickoff.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _is_full_time(fixture: dict) -> bool:
+    return bool(fixture.get("finished") or fixture.get("finished_provisional"))
+
+
+def _result_letter(home_goals: int, away_goals: int) -> str:
+    if home_goals > away_goals:
+        return "H"
+    if home_goals < away_goals:
+        return "A"
+    return "D"
+
+
+FIXTURE_COLUMNS = ["season", "matchweek", "kickoff_utc", "date", "home_team", "away_team"]
+
+
+def _upcoming_fixture_row(fixture: dict, team_names: dict[int, str], season: int) -> dict | None:
+    """One schedule row for a fixture that has not finished, or None if it should be skipped."""
+    if _is_full_time(fixture):
+        return None
+    home_id, away_id = fixture.get("team_h"), fixture.get("team_a")
+    if home_id not in team_names or away_id not in team_names:
+        return None
+
+    kickoff = _parse_kickoff(fixture.get("kickoff_time"))
+    gameweek = fixture.get("event")
+    return {
+        "season": season,
+        "matchweek": int(gameweek) if gameweek is not None else pd.NA,
+        "kickoff_utc": _format_utc(kickoff),
+        "date": kickoff.date() if pd.notna(kickoff) else None,
+        "home_team": team_names[home_id],
+        "away_team": team_names[away_id],
+    }
 
 
 def clean_fpl_fixtures(
@@ -198,46 +307,53 @@ def clean_fpl_fixtures(
     known_teams: set[str] | None = None,
 ) -> pd.DataFrame:
     """Raw FPL fixtures + teams JSON -> canonical upcoming fixture schedule."""
-    to_canonical = _name_mapper(known_teams)
+    team_names = _team_names_by_fpl_id(teams_raw, known_teams)
+    rows = [_upcoming_fixture_row(fixture, team_names, season) for fixture in fixtures_raw]
+    schedule = pd.DataFrame([row for row in rows if row is not None], columns=FIXTURE_COLUMNS)
 
-    id_to_team = {int(t["id"]): to_canonical(t["name"]) for t in teams_raw if "id" in t}
-
-    rows = []
-    for item in fixtures_raw:
-        if item.get("finished") or item.get("finished_provisional"):
-            continue
-        home_id, away_id = item.get("team_h"), item.get("team_a")
-        if home_id not in id_to_team or away_id not in id_to_team:
-            continue
-        kickoff_raw = item.get("kickoff_time")
-        kickoff_ts = pd.to_datetime(kickoff_raw, utc=True, errors="coerce") if kickoff_raw else pd.NaT
-        event = item.get("event")
-        rows.append(
-            {
-                "season": season,
-                "matchweek": int(event) if event is not None else pd.NA,
-                "kickoff_utc": kickoff_ts.strftime("%Y-%m-%dT%H:%M:%SZ")
-                if pd.notna(kickoff_ts)
-                else None,
-                "date": kickoff_ts.date() if pd.notna(kickoff_ts) else None,
-                "home_team": id_to_team[home_id],
-                "away_team": id_to_team[away_id],
-            }
-        )
-
-    columns = ["season", "matchweek", "kickoff_utc", "date", "home_team", "away_team"]
-    out = pd.DataFrame(rows, columns=columns)
-    if not out.empty:
-        out["matchweek"] = out["matchweek"].astype("Int64")
-        out = out.sort_values(
+    if not schedule.empty:
+        schedule["matchweek"] = schedule["matchweek"].astype("Int64")
+        schedule = schedule.sort_values(
             ["date", "kickoff_utc", "home_team"], na_position="last"
         ).reset_index(drop=True)
-    if known_teams and not out.empty:
-        used = set(out["home_team"]) | set(out["away_team"])
-        out.attrs["unmapped_teams"] = sorted(used - set(known_teams))
-    else:
-        out.attrs["unmapped_teams"] = []
-    return out
+    schedule.attrs["unmapped_teams"] = _unmapped_teams(schedule, known_teams)
+    return schedule
+
+
+def _finished_match_row(
+    fixture: dict,
+    team_names: dict[int, str],
+    season: int,
+    season_window: tuple[dt.date, dt.date],
+) -> dict | None:
+    """One result row for a finished fixture, or None if it is unusable or outside the season."""
+    if not _is_full_time(fixture):
+        return None
+    home_goals, away_goals = fixture.get("team_h_score"), fixture.get("team_a_score")
+    if home_goals is None or away_goals is None:
+        return None
+    home_id, away_id = fixture.get("team_h"), fixture.get("team_a")
+    if home_id not in team_names or away_id not in team_names:
+        return None
+
+    kickoff = _parse_kickoff(fixture.get("kickoff_time"))
+    if pd.isna(kickoff):
+        return None
+    match_day = kickoff.tz_convert(FPL_TIMEZONE).date()
+    window_start, window_end = season_window
+    if not window_start <= match_day <= window_end:
+        return None
+
+    home_goals, away_goals = int(home_goals), int(away_goals)
+    return {
+        "date": match_day,
+        "season": season,
+        "home_team": team_names[home_id],
+        "away_team": team_names[away_id],
+        "home_goals": home_goals,
+        "away_goals": away_goals,
+        "result": _result_letter(home_goals, away_goals),
+    }
 
 
 def clean_fpl_results(
@@ -251,51 +367,19 @@ def clean_fpl_results(
     This is the fast lane for results: the FPL feed reports a score soon after full time, long
     before football-data.co.uk updates. A fixture counts once FPL sets `finished_provisional`
     (full time) or `finished`; `finished` alone is too slow, because FPL only sets it after
-    checking bonus points, which can be a day later. Both scores must be present. The match date is the kickoff converted to UK time, which is how football-data dates
-    its rows. Fixtures outside the season's August-to-July window are dropped, so a feed that
-    has not yet rolled over to the new season cannot tag old results with the wrong season.
+    checking bonus points, which can be a day later. Both scores must be present. The match date
+    is the kickoff converted to UK time, which is how football-data dates its rows. Fixtures
+    outside the season's August-to-July window are dropped, so a feed that has not yet rolled
+    over to the new season cannot tag old results with the wrong season.
     """
-    to_canonical = _name_mapper(known_teams)
-    id_to_team = {int(t["id"]): to_canonical(t["name"]) for t in teams_raw if "id" in t}
-    window_start, window_end = dt.date(season, 8, 1), dt.date(season + 1, 7, 31)
+    team_names = _team_names_by_fpl_id(teams_raw, known_teams)
+    season_window = (dt.date(season, 8, 1), dt.date(season + 1, 7, 31))
+    rows = [
+        _finished_match_row(fixture, team_names, season, season_window) for fixture in fixtures_raw
+    ]
 
-    rows = []
-    for item in fixtures_raw:
-        if not (item.get("finished") or item.get("finished_provisional")):
-            continue
-        home_goals, away_goals = item.get("team_h_score"), item.get("team_a_score")
-        home_id, away_id = item.get("team_h"), item.get("team_a")
-        if home_goals is None or away_goals is None:
-            continue
-        if home_id not in id_to_team or away_id not in id_to_team:
-            continue
-        kickoff_raw = item.get("kickoff_time")
-        kickoff = pd.to_datetime(kickoff_raw, utc=True, errors="coerce") if kickoff_raw else pd.NaT
-        if pd.isna(kickoff):
-            continue
-        day = kickoff.tz_convert("Europe/London").date()
-        if not window_start <= day <= window_end:
-            continue
-        home_goals, away_goals = int(home_goals), int(away_goals)
-        rows.append(
-            {
-                "date": day,
-                "season": season,
-                "home_team": id_to_team[home_id],
-                "away_team": id_to_team[away_id],
-                "home_goals": home_goals,
-                "away_goals": away_goals,
-                "result": "H" if home_goals > away_goals else "A" if home_goals < away_goals else "D",
-            }
-        )
-
-    out = pd.DataFrame(rows, columns=MATCH_COLUMNS).astype(
-        {"season": "int64", "home_goals": "int64", "away_goals": "int64"}
-    )
-    out = out.sort_values(["date", "home_team"]).reset_index(drop=True)
-    if known_teams and not out.empty:
-        used = set(out["home_team"]) | set(out["away_team"])
-        out.attrs["unmapped_teams"] = sorted(used - set(known_teams))
-    else:
-        out.attrs["unmapped_teams"] = []
-    return out
+    results = pd.DataFrame([row for row in rows if row is not None], columns=MATCH_COLUMNS)
+    results = results.astype({"season": "int64", "home_goals": "int64", "away_goals": "int64"})
+    results = results.sort_values(["date", "home_team"]).reset_index(drop=True)
+    results.attrs["unmapped_teams"] = _unmapped_teams(results, known_teams)
+    return results

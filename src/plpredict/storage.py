@@ -56,7 +56,7 @@ def _column_names(con: duckdb.DuckDBPyConnection, table: str) -> set[str]:
     return {row[0] for row in rows}
 
 
-def _table_exists(con: duckdb.DuckDBPyConnection, table: str) -> bool:
+def table_exists(con: duckdb.DuckDBPyConnection, table: str) -> bool:
     # fetchall (not fetchone) so no half-read result is left open on the connection.
     rows = con.execute(
         "SELECT COUNT(*) FROM information_schema.tables WHERE table_name = ?", [table]
@@ -182,7 +182,7 @@ def merge_fpl_results(con: duckdb.DuckDBPyConnection) -> int:
     source='fpl'. Rebuilding from scratch each time makes this idempotent and means an FPL
     correction is picked up. Returns the number of FPL-sourced rows now in `matches`.
     """
-    if not _table_exists(con, "fpl_results"):
+    if not table_exists(con, "fpl_results"):
         return 0
 
     _rebuild_fpl_rows(con)
@@ -196,7 +196,7 @@ def load_matches(con: duckdb.DuckDBPyConnection) -> pd.DataFrame:
 
 
 def load_table_if_exists(con: duckdb.DuckDBPyConnection, name: str) -> pd.DataFrame | None:
-    if not _table_exists(con, name):
+    if not table_exists(con, name):
         return None
     return con.execute(f"SELECT * FROM {name}").df()
 

@@ -37,14 +37,34 @@ export function fillClubSelect(select, clubs) {
 }
 
 // The stacked Home / Draw / Away probability bar used on fixtures and track-record rows.
-export function probBarHtml(pHome, pDraw) {
+// `actual` ("H", "D" or "A") outlines the slice of what really happened.
+export function probBarHtml(pHome, pDraw, actual = "") {
   const ph = Math.round(pHome * 100);
   const pd = Math.round(pDraw * 100);
   const pa = Math.max(0, 100 - ph - pd);
+  const outline = (code) => (actual === code ? " is-actual" : "");
   return `
       <div class="prob-bar">
-        <div class="prob-h" style="width:${ph}%">${ph >= 12 ? ph + "%" : ""}</div>
-        <div class="prob-d" style="width:${pd}%">${pd >= 12 ? pd + "%" : ""}</div>
-        <div class="prob-a" style="width:${pa}%">${pa >= 12 ? pa + "%" : ""}</div>
+        <div class="prob-h${outline("H")}" style="width:${ph}%">${ph >= 12 ? ph + "%" : ""}</div>
+        <div class="prob-d${outline("D")}" style="width:${pd}%">${pd >= 12 ? pd + "%" : ""}</div>
+        <div class="prob-a${outline("A")}" style="width:${pa}%">${pa >= 12 ? pa + "%" : ""}</div>
       </div>`;
+}
+
+// Three-letter club codes for charts too small for full names.
+const CLUB_CODES = {
+  Arsenal: "ARS", "Aston Villa": "AVL", "AFC Bournemouth": "BOU", Brentford: "BRE",
+  "Brighton and Hove Albion": "BHA", Burnley: "BUR", "Cardiff City": "CAR", Chelsea: "CHE",
+  "Coventry City": "COV", "Crystal Palace": "CRY", Everton: "EVE", Fulham: "FUL",
+  "Huddersfield Town": "HUD", "Hull City": "HUL", "Ipswich Town": "IPS", "Leeds United": "LEE",
+  "Leicester City": "LEI", Liverpool: "LIV", "Luton Town": "LUT", "Manchester City": "MCI",
+  "Manchester United": "MUN", Middlesbrough: "MID", "Newcastle United": "NEW",
+  "Norwich City": "NOR", "Nottingham Forest": "NFO", "Sheffield United": "SHU",
+  Southampton: "SOU", "Stoke City": "STK", Sunderland: "SUN", "Swansea City": "SWA",
+  "Tottenham Hotspur": "TOT", Watford: "WAT", "West Bromwich Albion": "WBA",
+  "West Ham United": "WHU", "Wolverhampton Wanderers": "WOL",
+};
+
+export function clubCode(name) {
+  return CLUB_CODES[name] || name.slice(0, 3).toUpperCase();
 }

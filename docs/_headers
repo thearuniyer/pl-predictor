@@ -1,0 +1,5 @@
+# Ask browsers to re-check every file with the server before reusing a cached copy.
+# Unchanged files still answer "304 Not Modified", so this is cheap, and a deploy can never
+# leave a phone running a mix of old and new files.
+/*
+  Cache-Control: no-cache

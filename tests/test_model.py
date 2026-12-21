@@ -5,47 +5,31 @@ import pandas as pd
 import pytest
 
 from plpredict import backtest, model, simulate
+from tests.synthetic_data import promotion_league, synthetic_league
 
-N_TEAMS = 20
-HOME_ADV = 0.3
+NO_DECAY_HALF_LIFE = (
+    10_000  # data from a synthetic league is stationary, so older matches count fully
+)
+MATCH_KEY = ["date", "home_team", "away_team"]
 
 
-def synthetic_league(n_seasons=3, seed=7, first_season=2020, truncate_last=None):
-    """Double round-robin seasons drawn from known attack/defence strengths."""
-    rng = np.random.default_rng(seed)
-    teams = [f"Team {i:02d}" for i in range(N_TEAMS)]
-    attack = rng.normal(0, 0.3, N_TEAMS)
-    defence = rng.normal(0, 0.3, N_TEAMS)
-    attack -= attack.mean()
-    defence -= defence.mean()
-    pairs = [(i, j) for i in range(N_TEAMS) for j in range(N_TEAMS) if i != j]
+def predictions_for_2022(matches, refit_days=120):
+    return backtest.walk_forward(
+        matches, season=2022, refit_days=refit_days, half_life_days=NO_DECAY_HALF_LIFE
+    )
 
-    rows = []
-    for s in range(n_seasons):
-        season = first_season + s
-        start = pd.Timestamp(f"{season}-08-15")
-        order = rng.permutation(len(pairs))
-        for k, idx in enumerate(order):
-            i, j = pairs[idx]
-            lam = np.exp(0.1 + attack[i] - defence[j] + HOME_ADV)
-            mu = np.exp(0.1 + attack[j] - defence[i])
-            hg, ag = int(rng.poisson(lam)), int(rng.poisson(mu))
-            rows.append(
-                {
-                    "date": (start + pd.Timedelta(days=7 * (k // 10))).date(),
-                    "season": season,
-                    "home_team": teams[i],
-                    "away_team": teams[j],
-                    "home_goals": hg,
-                    "away_goals": ag,
-                    "result": "H" if hg > ag else "A" if hg < ag else "D",
-                }
-            )
-    df = pd.DataFrame(rows)
-    if truncate_last is not None:
-        last = df[df["season"] == first_season + n_seasons - 1].head(truncate_last)
-        df = pd.concat([df[df["season"] < first_season + n_seasons - 1], last])
-    return df.reset_index(drop=True), teams, attack, defence
+
+def overall_strength(attack, defence):
+    return attack + defence
+
+
+def with_538_columns(predictions):
+    """The model's own probabilities in the column layout of the archived 538 file."""
+    forecasts = predictions[["season", "home_team", "away_team"]].copy()
+    forecasts["prob1"] = predictions["p_home"]
+    forecasts["probtie"] = predictions["p_draw"]
+    forecasts["prob2"] = predictions["p_away"]
+    return forecasts
 
 
 @pytest.fixture(scope="module")
@@ -55,16 +39,19 @@ def league():
 
 @pytest.fixture(scope="module")
 def fitted(league):
-    df, *_ = league
-    return model.fit(df, half_life_days=10_000)  # effectively no decay: data is stationary
+    matches, *_ = league
+    return model.fit(matches, half_life_days=NO_DECAY_HALF_LIFE)
+
+
+# --- fitting ---------------------------------------------------------------------------------
 
 
 def test_fit_recovers_true_strengths(league, fitted):
-    _, teams, attack, defence = league
-    fit_att = np.array([fitted.attack[t] for t in teams])
-    fit_def = np.array([fitted.defence[t] for t in teams])
-    assert np.corrcoef(fit_att, attack)[0, 1] > 0.75
-    assert np.corrcoef(fit_def, defence)[0, 1] > 0.75
+    _, teams, true_attack, true_defence = league
+    fitted_attack = np.array([fitted.attack[team] for team in teams])
+    fitted_defence = np.array([fitted.defence[team] for team in teams])
+    assert np.corrcoef(fitted_attack, true_attack)[0, 1] > 0.75
+    assert np.corrcoef(fitted_defence, true_defence)[0, 1] > 0.75
 
 
 def test_fit_recovers_home_advantage(fitted):
@@ -77,42 +64,59 @@ def test_ratings_are_centred(fitted):
 
 
 def test_score_matrix_is_a_distribution(fitted):
-    m = fitted.score_matrix("Team 00", "Team 01")
-    assert m.min() >= 0
-    assert m.sum() == pytest.approx(1.0)
+    score_matrix = fitted.score_matrix("Team 00", "Team 01")
+    assert score_matrix.min() >= 0
+    assert score_matrix.sum() == pytest.approx(1.0)
 
 
 def test_outcome_probs_sum_to_one_and_favour_the_stronger_side(league, fitted):
-    _, teams, attack, defence = league
-    strength = attack + defence
-    best, worst = teams[int(strength.argmax())], teams[int(strength.argmin())]
-    ph, pdraw, pa = fitted.outcome_probs(best, worst)
-    assert ph + pdraw + pa == pytest.approx(1.0)
-    assert ph > pa
-    ph2, _, pa2 = fitted.outcome_probs(worst, best)
-    assert pa2 > ph2 - 0.2  # home advantage helps, but not enough to flip a big gap
+    _, teams, true_attack, true_defence = league
+    strength = overall_strength(true_attack, true_defence)
+    strongest, weakest = teams[int(strength.argmax())], teams[int(strength.argmin())]
+
+    p_home, p_draw, p_away = fitted.outcome_probs(strongest, weakest)
+    assert p_home + p_draw + p_away == pytest.approx(1.0)
+    assert p_home > p_away
+
+    reverse_p_home, _, reverse_p_away = fitted.outcome_probs(weakest, strongest)
+    # Home advantage helps the weak side, but not enough to flip a big gap in strength.
+    assert reverse_p_away > reverse_p_home - 0.2
 
 
 def test_unknown_team_gets_default_rating(fitted):
-    ph, pdraw, pa = fitted.outcome_probs("Promoted FC", "Team 00")
-    assert ph + pdraw + pa == pytest.approx(1.0)
+    p_home, p_draw, p_away = fitted.outcome_probs("Promoted FC", "Team 00")
+    assert p_home + p_draw + p_away == pytest.approx(1.0)
 
 
 def test_fit_ignores_matches_on_or_after_as_of(league):
-    df, *_ = league
+    matches, *_ = league
     cutoff = pd.Timestamp("2021-08-15")
-    fitted = model.fit(df, as_of=cutoff)
-    assert fitted.n_matches == (pd.to_datetime(df["date"]) < cutoff).sum()
+    fitted = model.fit(matches, as_of=cutoff)
+    assert fitted.n_matches == (pd.to_datetime(matches["date"]) < cutoff).sum()
 
 
 def test_fit_needs_enough_data():
+    no_matches = pd.DataFrame(
+        columns=["date", "home_team", "away_team", "home_goals", "away_goals"]
+    )
     with pytest.raises(ValueError):
-        model.fit(pd.DataFrame(columns=["date", "home_team", "away_team", "home_goals", "away_goals"]))
+        model.fit(no_matches)
+
+
+def test_larger_ridge_shrinks_ratings_towards_average(league):
+    matches, *_ = league
+    loose = model.fit(matches, half_life_days=NO_DECAY_HALF_LIFE, ridge=1e-3)
+    tight = model.fit(matches, half_life_days=NO_DECAY_HALF_LIFE, ridge=50.0)
+    assert np.std(list(tight.attack.values())) < np.std(list(loose.attack.values()))
+    assert np.std(list(tight.defence.values())) < np.std(list(loose.defence.values()))
+
+
+# --- season simulation -------------------------------------------------------------------------
 
 
 def test_simulation_probabilities_are_consistent(league, fitted):
-    df, teams, *_ = league
-    played = df[df["season"] == 2022].head(190)
+    matches, teams, *_ = league
+    played = matches[matches["season"] == 2022].head(190)
     table = simulate.simulate_season(fitted, played, teams, n_sims=2000, seed=1)
     assert table["p_title"].sum() == pytest.approx(1.0)
     assert table["p_top4"].sum() == pytest.approx(4.0)
@@ -121,149 +125,168 @@ def test_simulation_probabilities_are_consistent(league, fitted):
 
 
 def test_stronger_teams_win_the_title_more_often(league, fitted):
-    df, teams, attack, defence = league
-    table = simulate.simulate_season(fitted, df.iloc[0:0], teams, n_sims=3000, seed=2)
-    strongest = teams[int((attack + defence).argmax())]
-    weakest = teams[int((attack + defence).argmin())]
-    p = table.set_index("team")
-    assert p.loc[strongest, "p_title"] > p.loc[weakest, "p_title"]
-    assert p.loc[weakest, "p_relegation"] > p.loc[strongest, "p_relegation"]
+    matches, teams, true_attack, true_defence = league
+    no_matches_played = matches.iloc[0:0]
+    table = simulate.simulate_season(fitted, no_matches_played, teams, n_sims=3000, seed=2)
+
+    strength = overall_strength(true_attack, true_defence)
+    strongest, weakest = teams[int(strength.argmax())], teams[int(strength.argmin())]
+    odds = table.set_index("team")
+    assert odds.loc[strongest, "p_title"] > odds.loc[weakest, "p_title"]
+    assert odds.loc[weakest, "p_relegation"] > odds.loc[strongest, "p_relegation"]
 
 
 def test_completed_season_is_deterministic(league, fitted):
-    df, teams, *_ = league
-    full = df[df["season"] == 2022]
-    table = simulate.simulate_season(fitted, full, teams, n_sims=200, seed=3)
+    matches, teams, *_ = league
+    finished_season = matches[matches["season"] == 2022]
+    table = simulate.simulate_season(fitted, finished_season, teams, n_sims=200, seed=3)
     assert table.attrs["fixtures_remaining"] == 0
     assert set(table["p_title"].round(6)) <= {0.0, 1.0}
 
 
+# --- backtesting -------------------------------------------------------------------------------
+
+
 def test_walk_forward_beats_climatology_on_synthetic_data(league):
-    df, *_ = league
-    preds = backtest.walk_forward(df, season=2022, refit_days=84, half_life_days=10_000)
-    assert len(preds) == 380
-    table = backtest.compare(preds, df)
-    assert table.loc["plpredict model", "rps"] < table.loc["climatology baseline", "rps"]
-    assert table.loc["plpredict model", "log_loss"] < table.loc["climatology baseline", "log_loss"]
+    matches, *_ = league
+    predictions = predictions_for_2022(matches, refit_days=84)
+    assert len(predictions) == 380
+
+    scores = backtest.compare(predictions, matches)
+    model_scores = scores.loc["plpredict model"]
+    climatology_scores = scores.loc["climatology baseline"]
+    assert model_scores["rps"] < climatology_scores["rps"]
+    assert model_scores["log_loss"] < climatology_scores["log_loss"]
 
 
 def test_walk_forward_never_uses_future_matches(league):
-    df, *_ = league
-    # Corrupt every 2022 result. If the backtest leaked any of them into training, the
-    # predictions would change; they must be identical because training stops before each block.
-    clean = backtest.walk_forward(df, season=2022, refit_days=120, half_life_days=10_000)
-    corrupted = df.copy()
-    mask = corrupted["season"] == 2022
-    corrupted.loc[mask, ["home_goals", "away_goals"]] = [9, 0]
-    corrupted.loc[mask, "result"] = "H"
-    first_block = corrupted[mask].sort_values("date").head(1)
-    leaky = backtest.walk_forward(corrupted, season=2022, refit_days=120, half_life_days=10_000)
-    key = ["date", "home_team", "away_team"]
-    merged = clean.merge(leaky, on=key, suffixes=("_c", "_x"))
-    first_date = pd.to_datetime(first_block["date"].iloc[0])
-    # First block is trained purely on 2020-21, so it must match exactly.
-    early = merged[pd.to_datetime(merged["date"]) < first_date + pd.Timedelta(days=120)]
-    np.testing.assert_allclose(early["p_home_c"], early["p_home_x"])
+    matches, *_ = league
+    honest = predictions_for_2022(matches)
+
+    # Make every 2022 result a 9-0 home win. If any leaked into training, predictions for the
+    # first block would change. They must not: that block is trained on 2020-21 alone.
+    in_2022 = matches["season"] == 2022
+    corrupted = matches.copy()
+    corrupted.loc[in_2022, ["home_goals", "away_goals"]] = [9, 0]
+    corrupted.loc[in_2022, "result"] = "H"
+    from_corrupted_data = predictions_for_2022(corrupted)
+
+    both = honest.merge(from_corrupted_data, on=MATCH_KEY, suffixes=("_honest", "_corrupted"))
+    first_match_date = pd.to_datetime(matches[in_2022]["date"]).min()
+    first_block_end = first_match_date + pd.Timedelta(days=120)
+    first_block = both[pd.to_datetime(both["date"]) < first_block_end]
+    np.testing.assert_allclose(first_block["p_home_honest"], first_block["p_home_corrupted"])
 
 
 def test_compare_scores_538_on_the_same_matches(league):
-    df, *_ = league
-    preds = backtest.walk_forward(df, season=2022, refit_days=120, half_life_days=10_000)
-    spi = preds[["season", "home_team", "away_team"]].copy()
-    spi["prob1"], spi["probtie"], spi["prob2"] = preds["p_home"], preds["p_draw"], preds["p_away"]
+    matches, *_ = league
+    predictions = predictions_for_2022(matches)
+    forecasts_538 = with_538_columns(predictions)
     # A different date on the 538 side must not matter: the join uses season + teams.
-    spi["date"] = pd.to_datetime(preds["date"]) + pd.Timedelta(days=1)
-    table = backtest.compare(preds, df, spi)
+    forecasts_538["date"] = pd.to_datetime(predictions["date"]) + pd.Timedelta(days=1)
+
+    table = backtest.compare(predictions, matches, forecasts_538)
     assert "538 SPI (archived)" in table.index
-    assert table.loc["538 SPI (archived)", "rps"] == pytest.approx(table.loc["plpredict model", "rps"])
-    assert table.attrs["matched_to_538"] == (len(preds), len(preds))
+    assert table.loc["538 SPI (archived)", "rps"] == pytest.approx(
+        table.loc["plpredict model", "rps"]
+    )
+    assert table.attrs["matched_to_538"] == (len(predictions), len(predictions))
 
 
 def test_compare_reports_partial_overlap(league):
-    df, *_ = league
-    preds = backtest.walk_forward(df, season=2022, refit_days=120, half_life_days=10_000)
-    half = preds.head(100)
-    spi = half[["season", "home_team", "away_team"]].copy()
-    spi["prob1"], spi["probtie"], spi["prob2"] = half["p_home"], half["p_draw"], half["p_away"]
-    table = backtest.compare(preds, df, spi)
-    assert table.attrs["matched_to_538"] == (100, len(preds))
+    matches, *_ = league
+    predictions = predictions_for_2022(matches)
+    forecasts_for_first_100 = with_538_columns(predictions.head(100))
+
+    table = backtest.compare(predictions, matches, forecasts_for_first_100)
+    assert table.attrs["matched_to_538"] == (100, len(predictions))
     assert table.loc["plpredict model", "n"] == 100
 
 
 def test_score_metrics_perfect_and_worst_case():
     perfect = pd.DataFrame({"p_home": [1.0], "p_draw": [0.0], "p_away": [0.0], "result": ["H"]})
-    wrong = pd.DataFrame({"p_home": [0.0], "p_draw": [0.0], "p_away": [1.0], "result": ["H"]})
+    worst = pd.DataFrame({"p_home": [0.0], "p_draw": [0.0], "p_away": [1.0], "result": ["H"]})
     assert backtest.score(perfect)["brier"] == pytest.approx(0.0)
     assert backtest.score(perfect)["rps"] == pytest.approx(0.0)
-    assert backtest.score(wrong)["brier"] == pytest.approx(2.0)
-    assert backtest.score(wrong)["rps"] == pytest.approx(1.0)
-
-
-def test_larger_ridge_shrinks_ratings_towards_average(league):
-    df, *_ = league
-    loose = model.fit(df, half_life_days=10_000, ridge=1e-3)
-    tight = model.fit(df, half_life_days=10_000, ridge=50.0)
-    assert np.std(list(tight.attack.values())) < np.std(list(loose.attack.values()))
-    assert np.std(list(tight.defence.values())) < np.std(list(loose.defence.values()))
+    assert backtest.score(worst)["brier"] == pytest.approx(2.0)
+    assert backtest.score(worst)["rps"] == pytest.approx(1.0)
 
 
 def test_early_season_mask_takes_first_n_matches_of_each_season(league):
-    df, *_ = league
-    preds = pd.concat(
+    matches, *_ = league
+    predictions = pd.concat(
         [
-            backtest.walk_forward(df, season=s, refit_days=120, half_life_days=10_000)
-            for s in (2021, 2022)
+            backtest.walk_forward(
+                matches, season=season, refit_days=120, half_life_days=NO_DECAY_HALF_LIFE
+            )
+            for season in (2021, 2022)
         ],
         ignore_index=True,
     )
-    mask = backtest.early_season_mask(preds, n_matches=50)
-    assert mask.groupby(preds["season"]).sum().to_dict() == {2021: 50, 2022: 50}
-    for season, group in preds.groupby("season"):
-        early_dates = pd.to_datetime(group.loc[mask[group.index], "date"])
-        late_dates = pd.to_datetime(group.loc[~mask[group.index], "date"])
+    is_early = backtest.early_season_mask(predictions, n_matches=50)
+    assert is_early.groupby(predictions["season"]).sum().to_dict() == {2021: 50, 2022: 50}
+
+    for _, season_predictions in predictions.groupby("season"):
+        early_dates = pd.to_datetime(
+            season_predictions.loc[is_early[season_predictions.index], "date"]
+        )
+        late_dates = pd.to_datetime(
+            season_predictions.loc[~is_early[season_predictions.index], "date"]
+        )
         assert early_dates.max() <= late_dates.min()
 
 
+# --- tuning ----------------------------------------------------------------------------------
+
+TUNE_SETTINGS = {"refit_days": 120, "early_matches": 60}
+
+
 def test_tune_ranks_on_tune_seasons_and_reports_holdout():
-    df, *_ = synthetic_league(n_seasons=4)
+    matches, *_ = synthetic_league(n_seasons=4)
     table = backtest.tune(
-        df,
+        matches,
         tune_seasons=[2021],
         holdout_seasons=[2022, 2023],
         ridges=[1e-3, 5.0],
         half_lives=[10_000.0],
-        refit_days=120,
-        early_matches=60,
+        **TUNE_SETTINGS,
     )
     assert len(table) == 2
-    assert {"tune_rps", "holdout_rps", "tune_early_rps", "holdout_early_log_loss"} <= set(
-        table.columns
-    )
+    expected_columns = {"tune_rps", "holdout_rps", "tune_early_rps", "holdout_early_log_loss"}
+    assert expected_columns <= set(table.columns)
     assert table["tune_rps"].is_monotonic_increasing  # ranked best first
-    baseline = table.attrs["climatology"]
-    assert baseline["tune_rps"] > table["tune_rps"].min()  # a real model beats climatology
+
+    climatology = table.attrs["climatology"]
+    assert climatology["tune_rps"] > table["tune_rps"].min()  # a real model beats climatology
 
 
 def test_tune_with_no_holdout_still_works():
-    df, *_ = synthetic_league(n_seasons=3)
+    matches, *_ = synthetic_league(n_seasons=3)
     table = backtest.tune(
-        df, [2021], [], ridges=[1e-3], half_lives=[10_000.0], refit_days=120, early_matches=60
+        matches, [2021], [], ridges=[1e-3], half_lives=[10_000.0], **TUNE_SETTINGS
     )
     assert "holdout_rps" not in table.columns
     assert "tune_rps" in table.columns
 
 
 def test_tune_reports_progress_for_every_setting():
-    df, *_ = synthetic_league(n_seasons=3)
+    matches, *_ = synthetic_league(n_seasons=3)
     messages: list[str] = []
     backtest.tune(
-        df, [2021], [2022], ridges=[1e-3, 5.0], half_lives=[10_000.0, 365.0],
-        refit_days=120, early_matches=60, progress=messages.append,
+        matches,
+        [2021],
+        [2022],
+        ridges=[1e-3, 5.0],
+        half_lives=[10_000.0, 365.0],
+        progress=messages.append,
+        **TUNE_SETTINGS,
     )
-    setting_lines = [m for m in messages if m.startswith("[")]
-    assert [m.split("]")[0] for m in setting_lines] == ["[1/4", "[2/4", "[3/4", "[4/4"]
-    assert "ridge=5" in setting_lines[2] and "half-life=365d" in setting_lines[3]
-    assert all("left" in m for m in setting_lines)
+    setting_lines = [message for message in messages if message.startswith("[")]
+    counters = [line.split("]")[0] for line in setting_lines]
+    assert counters == ["[1/4", "[2/4", "[3/4", "[4/4"]
+    assert "ridge=5" in setting_lines[2]
+    assert "half-life=365d" in setting_lines[3]
+    assert all("left" in line for line in setting_lines)
     assert messages[-1].startswith("scoring the climatology")
 
 
@@ -275,48 +298,6 @@ def test_format_duration():
 # --- promoted-club prior ---------------------------------------------------------------------
 
 
-def promotion_league(n_seasons=7, seed=3, first_season=2010, gap=-0.35):
-    """20 clubs, 3 relegated and 3 promoted each year. Promoted clubs are weaker on average."""
-    rng = np.random.default_rng(seed)
-    strengths = {}
-
-    def new_club(number, weak):
-        mean = gap if weak else 0.0
-        strengths[f"Club {number:02d}"] = (rng.normal(mean, 0.2), rng.normal(mean, 0.2))
-        return f"Club {number:02d}"
-
-    league = [new_club(i, weak=False) for i in range(20)]
-    next_number = 20
-    rows = []
-    for offset in range(n_seasons):
-        season = first_season + offset
-        start = pd.Timestamp(f"{season}-08-15")
-        pairs = [(a, b) for a in league for b in league if a != b]
-        for k, idx in enumerate(rng.permutation(len(pairs))):
-            home, away = pairs[idx]
-            home_att, home_def = strengths[home]
-            away_att, away_def = strengths[away]
-            hg = int(rng.poisson(np.exp(0.1 + home_att - away_def + 0.25)))
-            ag = int(rng.poisson(np.exp(0.1 + away_att - home_def)))
-            rows.append(
-                {
-                    "date": (start + pd.Timedelta(days=7 * (k // 10))).date(),
-                    "season": season,
-                    "home_team": home,
-                    "away_team": away,
-                    "home_goals": hg,
-                    "away_goals": ag,
-                    "result": "H" if hg > ag else "A" if hg < ag else "D",
-                }
-            )
-        total = {c: sum(strengths[c]) for c in league}
-        relegated = sorted(league, key=total.get)[:3]
-        league = [c for c in league if c not in relegated]
-        league += [new_club(next_number + j, weak=True) for j in range(3)]
-        next_number += 3
-    return pd.DataFrame(rows)
-
-
 @pytest.fixture(scope="module")
 def promo_world():
     return promotion_league()
@@ -325,70 +306,110 @@ def promo_world():
 def test_promoted_clubs_are_those_absent_the_season_before(promo_world):
     promoted = model.promoted_clubs(promo_world, 2012)
     assert len(promoted) == 3
-    last_year = promo_world[promo_world["season"] == 2011]
-    assert promoted.isdisjoint(set(last_year["home_team"]))
-    # first season in the data has no previous season, so nobody can be called promoted
+    previous_season = promo_world[promo_world["season"] == 2011]
+    assert promoted.isdisjoint(set(previous_season["home_team"]))
+
+
+def test_nobody_is_promoted_in_the_first_season_of_the_data(promo_world):
     assert model.promoted_clubs(promo_world, 2010) == set()
-    # fixture list can name promoted clubs before they have played
-    assert "Newbie FC" in model.promoted_clubs(promo_world, 2012, extra_teams=["Newbie FC"])
+
+
+def test_fixture_list_can_name_promoted_clubs_before_they_have_played(promo_world):
+    promoted = model.promoted_clubs(promo_world, 2012, extra_teams=["Newbie FC"])
+    assert "Newbie FC" in promoted
+
+
+def test_prior_needs_several_promoted_clubs_seen_before_it_is_used(promo_world):
+    history = model.first_season_ratings(promo_world)
+    assert model.promoted_prior_for(2011, history) is None
+
+
+def test_prior_reflects_that_promoted_clubs_are_weaker(promo_world):
+    history = model.first_season_ratings(promo_world)
+    attack, defence = model.promoted_prior_for(2015, history)
+    assert attack < 0
+    assert defence < 0
 
 
 def test_prior_is_learned_from_earlier_seasons_only(promo_world):
-    history = model.first_season_ratings(promo_world)
-    assert model.promoted_prior_for(2011, history) is None  # too few promoted clubs seen yet
-    attack, defence = model.promoted_prior_for(2015, history)
-    assert attack < 0 and defence < 0  # promoted clubs in this world really are weaker
-    # changing what happens in 2015 or later cannot change the prior used for 2015
+    prior_for_2015 = model.promoted_prior_for(2015, model.first_season_ratings(promo_world))
+
+    # Swap home and away goals from 2015 onward. The 2015 prior must not notice.
     changed = promo_world.copy()
-    late = changed["season"] >= 2015
-    changed.loc[late, ["home_goals", "away_goals"]] = changed.loc[late, ["away_goals", "home_goals"]].to_numpy()
-    assert model.promoted_prior_for(2015, model.first_season_ratings(changed)) == pytest.approx(
-        (attack, defence)
-    )
+    from_2015 = changed["season"] >= 2015
+    swapped_goals = changed.loc[from_2015, ["away_goals", "home_goals"]].to_numpy()
+    changed.loc[from_2015, ["home_goals", "away_goals"]] = swapped_goals
+
+    prior_after_change = model.promoted_prior_for(2015, model.first_season_ratings(changed))
+    assert prior_after_change == pytest.approx(prior_for_2015)
 
 
 def test_club_with_no_games_starts_exactly_at_the_prior(promo_world):
-    train = promo_world[promo_world["season"] < 2014]
-    fitted = model.fit(train, promoted=["Not Yet Seen"], promoted_prior=(-0.3, -0.25))
+    training = promo_world[promo_world["season"] < 2014]
+    fitted = model.fit(training, promoted=["Not Yet Seen"], promoted_prior=(-0.3, -0.25))
     assert (fitted.default_attack, fitted.default_defence) == (-0.3, -0.25)
-    old = model.fit(train)
-    assert old.default_attack != -0.3  # legacy rule is untouched when no prior is given
+
+
+def test_legacy_rule_is_untouched_when_no_prior_is_given(promo_world):
+    training = promo_world[promo_world["season"] < 2014]
+    legacy = model.fit(training)
+    assert legacy.default_attack != -0.3
 
 
 def test_promoted_club_is_pulled_toward_the_prior_not_toward_zero(promo_world):
     season = 2014
     promoted = model.promoted_clubs(promo_world, season)
-    team = min(promoted)
-    early = promo_world[(promo_world["season"] < season) | (
-        (promo_world["season"] == season) & (pd.to_datetime(promo_world["date"]) < pd.Timestamp(f"{season}-09-20"))
-    )]
-    prior = (-0.5, -0.5)
-    with_prior = model.fit(early, promoted=promoted, promoted_prior=prior, ridge=5.0)
-    without = model.fit(early, ridge=5.0)
-    # a few games in, the prior has dragged the club's overall rating down
-    assert with_prior.attack[team] + with_prior.defence[team] < without.attack[team] + without.defence[team]
+    club = min(promoted)
+
+    dates = pd.to_datetime(promo_world["date"])
+    is_earlier_season = promo_world["season"] < season
+    is_first_weeks_of_season = (promo_world["season"] == season) & (
+        dates < pd.Timestamp(f"{season}-09-20")
+    )
+    early_in_season = promo_world[is_earlier_season | is_first_weeks_of_season]
+
+    weak_prior = (-0.5, -0.5)
+    with_prior = model.fit(early_in_season, promoted=promoted, promoted_prior=weak_prior, ridge=5.0)
+    without_prior = model.fit(early_in_season, ridge=5.0)
+
+    rating_with_prior = with_prior.attack[club] + with_prior.defence[club]
+    rating_without_prior = without_prior.attack[club] + without_prior.defence[club]
+    assert rating_with_prior < rating_without_prior
 
 
 def test_promoted_prior_forecasts_do_not_use_future_matches(promo_world):
-    clean = backtest.walk_forward(promo_world, 2015, refit_days=120, promoted_prior=True)
+    cutoff = pd.Timestamp("2015-12-01")
+    honest = backtest.walk_forward(promo_world, 2015, refit_days=120, promoted_prior=True)
+
+    dates = pd.to_datetime(promo_world["date"])
+    is_after_cutoff = (promo_world["season"] == 2015) & (dates >= cutoff)
     corrupted = promo_world.copy()
-    future = (corrupted["season"] == 2015) & (pd.to_datetime(corrupted["date"]) >= pd.Timestamp("2015-12-01"))
-    corrupted.loc[future, ["home_goals", "away_goals"]] = [9, 0]
-    corrupted.loc[future, "result"] = "H"
-    same = backtest.walk_forward(corrupted, 2015, refit_days=120, promoted_prior=True)
-    before = clean[pd.to_datetime(clean["date"]) < pd.Timestamp("2015-12-01")]
-    pd.testing.assert_frame_equal(
-        before.reset_index(drop=True),
-        same[pd.to_datetime(same["date"]) < pd.Timestamp("2015-12-01")].reset_index(drop=True),
+    corrupted.loc[is_after_cutoff, ["home_goals", "away_goals"]] = [9, 0]
+    corrupted.loc[is_after_cutoff, "result"] = "H"
+    from_corrupted_data = backtest.walk_forward(
+        corrupted, 2015, refit_days=120, promoted_prior=True
     )
 
+    def before_cutoff(predictions):
+        is_before_cutoff = pd.to_datetime(predictions["date"]) < cutoff
+        return predictions[is_before_cutoff].reset_index(drop=True)
 
-def test_compare_priors_reports_paired_slices_and_helps_where_it_should(promo_world):
+    pd.testing.assert_frame_equal(before_cutoff(honest), before_cutoff(from_corrupted_data))
+
+
+def test_compare_priors_reports_paired_slices_with_consistent_intervals(promo_world):
     table, priors = backtest.compare_priors(promo_world, [2015], refit_days=56, n_boot=200)
-    assert {"all matches", "involving a promoted club", "no promoted club"} <= set(table["slice"])
+    expected_slices = {"all matches", "involving a promoted club", "no promoted club"}
+    assert expected_slices <= set(table["slice"])
     assert set(table["metric"]) == {"rps", "log_loss"}
-    assert (table["ci_low"] <= table["diff"]).all() and (table["diff"] <= table["ci_high"]).all()
-    assert priors.loc[0, "season"] == 2015 and priors.loc[0, "prior_attack"] < 0
-    # mechanism check on a world built so that promoted clubs are weak: the prior must not hurt
-    promoted_rps = table[(table["slice"] == "involving a promoted club") & (table["metric"] == "rps")]
-    assert promoted_rps["diff"].iloc[0] > -0.002
+    assert (table["ci_low"] <= table["diff"]).all()
+    assert (table["diff"] <= table["ci_high"]).all()
+    assert priors.loc[0, "season"] == 2015
+    assert priors.loc[0, "prior_attack"] < 0
+
+
+def test_prior_does_not_hurt_where_promoted_clubs_really_are_weak(promo_world):
+    table, _ = backtest.compare_priors(promo_world, [2015], refit_days=56, n_boot=200)
+    is_promoted_rps = (table["slice"] == "involving a promoted club") & (table["metric"] == "rps")
+    # diff = old rule minus new rule, so a large negative number would mean the prior hurts.
+    assert table[is_promoted_rps]["diff"].iloc[0] > -0.002

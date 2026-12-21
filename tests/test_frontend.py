@@ -5,19 +5,21 @@ These need the optional `browser` extra (`pip install -e ".[browser]"` then
 still works everywhere.
 """
 
+import contextlib
 import copy
 import functools
 import http.server
 import threading
 from typing import ClassVar
 
-import pandas as pd
 import pytest
 
-from plpredict import dashboard, storage
-from tests.test_model import synthetic_league
+from plpredict import dashboard
+from tests.synthetic_data import season_in_progress_database
 
-sync_api = pytest.importorskip("playwright.sync_api", reason="optional: pip install -e '.[browser]'")
+sync_api = pytest.importorskip(
+    "playwright.sync_api", reason="optional: pip install -e '.[browser]'"
+)
 
 TABS = ["forecast", "fixtures", "track", "backtest"]
 
@@ -36,33 +38,18 @@ class QuietHandler(http.server.SimpleHTTPRequestHandler):
 @pytest.fixture(scope="module")
 def site(tmp_path_factory):
     """Build the real site from a synthetic league and serve it on a free local port."""
-    df, teams, _, _ = synthetic_league(n_seasons=2, seed=42, first_season=2023, truncate_last=100)
-    con = storage.connect(":memory:")
-    storage.upsert_matches(con, df)
-    storage.replace_table(
-        con,
-        "fixtures",
-        pd.DataFrame(
-            [
-                {
-                    "season": 2024,
-                    "matchweek": 15,
-                    "kickoff_utc": "2024-12-07T15:00:00Z",
-                    "date": pd.Timestamp("2024-12-07").date(),
-                    "home_team": teams[0],
-                    "away_team": teams[1],
-                }
-            ]
-        ),
+    connection, _ = season_in_progress_database()
+    data = dashboard.build_dashboard_data(
+        connection, season=2024, n_sims=200, include_backtest=True
     )
-    data = dashboard.build_dashboard_data(con, season=2024, n_sims=200, include_backtest=True)
-    out = tmp_path_factory.mktemp("site") / "docs"
-    dashboard.render_dashboard(data, out)
+    site_dir = tmp_path_factory.mktemp("site") / "docs"
+    dashboard.render_dashboard(data, site_dir)
 
-    handler = functools.partial(QuietHandler, directory=str(out))
+    handler = functools.partial(QuietHandler, directory=str(site_dir))
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    yield {"url": f"http://127.0.0.1:{server.server_address[1]}/index.html", "data": data, "dir": out}
+    port = server.server_address[1]
+    yield {"url": f"http://127.0.0.1:{port}/index.html", "data": data, "dir": site_dir}
     server.shutdown()
 
 
@@ -95,16 +82,32 @@ def page(browser):
     page.set_default_timeout(5000)  # fail fast: the page is local and small
     block_third_parties(page)
     page.errors = []
+
+    def record_console_error(message):
+        # Requests we blocked on purpose show up as "Failed to load resource"; ignore only those.
+        is_error = message.type == "error"
+        is_blocked_request = "Failed to load resource" in message.text
+        if is_error and not is_blocked_request:
+            page.errors.append(message.text)
+
     page.on("pageerror", lambda exc: page.errors.append(str(exc)))
-    # Requests we blocked on purpose show up as "Failed to load resource"; ignore only those.
-    page.on(
-        "console",
-        lambda msg: page.errors.append(msg.text)
-        if msg.type == "error" and "Failed to load resource" not in msg.text
-        else None,
-    )
+    page.on("console", record_console_error)
     yield page
     page.close()
+
+
+@contextlib.contextmanager
+def phone_page(browser, width):
+    """A touch-screen phone browser tab of the given width."""
+    page = browser.new_page(
+        viewport={"width": width, "height": 780}, has_touch=True, is_mobile=True
+    )
+    page.set_default_timeout(5000)
+    block_third_parties(page)
+    try:
+        yield page
+    finally:
+        page.close()
 
 
 def open_site(page, site):
@@ -118,8 +121,9 @@ def open_tab(page, name):
 
 
 def test_site_files_include_the_javascript_modules(site):
-    modules = sorted(p.name for p in (site["dir"] / "js").glob("*.js"))
-    assert {"state.js", "util.js", "forecast.js", "fixtures.js", "track.js", "charts.js"} <= set(modules)
+    published = {path.name for path in (site["dir"] / "js").glob("*.js")}
+    expected = {"state.js", "util.js", "forecast.js", "fixtures.js", "track.js", "charts.js"}
+    assert expected <= published
 
 
 def test_page_loads_without_errors_and_shows_every_club(page, site):
@@ -143,11 +147,11 @@ def test_forecast_table_sorts_by_club_name_and_reverses(page, site):
 
 def test_tabs_switch_panels(page, site):
     open_site(page, site)
-    for name in TABS:
-        open_tab(page, name)
-        for other in TABS:
-            expected = other == name
-            assert ("active" in page.get_attribute(f"#tab-{other}", "class")) is expected
+    for selected_tab in TABS:
+        open_tab(page, selected_tab)
+        for tab in TABS:
+            is_active = "active" in page.get_attribute(f"#tab-{tab}", "class")
+            assert is_active == (tab == selected_tab)
 
 
 def test_fixtures_tab_filters_by_club_and_switches_view(page, site):
@@ -157,11 +161,16 @@ def test_fixtures_tab_filters_by_club_and_switches_view(page, site):
     page.select_option("#club-filter", club)
     # The feed has a dated fixture, so the page opens on the schedule view.
     assert "Remaining Schedule" in page.inner_text("#fixtures-container")
-    expected = [f for f in site["data"]["fixtures"] if club in (f["home"], f["away"])]
-    assert f"{len(expected)} matches" in page.inner_text("#fixtures-container")
+    club_fixtures = [
+        fixture
+        for fixture in site["data"]["fixtures"]
+        if club in (fixture["home"], fixture["away"])
+    ]
+    assert f"{len(club_fixtures)} matches" in page.inner_text("#fixtures-container")
+
     page.click("#fixtures-view-pills .pill[data-view=club]")
     assert page.locator("#fixtures-container .club-card").count() == 1
-    assert f"{len(expected)} remaining" in page.inner_text("#fixtures-container")
+    assert f"{len(club_fixtures)} remaining" in page.inner_text("#fixtures-container")
 
 
 def test_track_record_lists_scored_matches_and_filters(page, site):
@@ -171,8 +180,8 @@ def test_track_record_lists_scored_matches_and_filters(page, site):
     assert page.locator("#track-tbody tr").count() == len(matches)
     club = matches[0]["home"]
     page.select_option("#track-filter", club)
-    expected = [m for m in matches if club in (m["home"], m["away"])]
-    assert page.locator("#track-tbody tr").count() == len(expected)
+    club_matches = [match for match in matches if club in (match["home"], match["away"])]
+    assert page.locator("#track-tbody tr").count() == len(club_matches)
 
 
 def test_backtest_tab_draws_charts_and_switches_metric(page, site):
@@ -182,10 +191,11 @@ def test_backtest_tab_draws_charts_and_switches_metric(page, site):
     assert page.locator("#cal-chart svg").count() == 1
     assert page.locator("#ratings-chart circle").count() == 20
     assert page.locator("#backtest-tbody tr").count() == len(site["data"]["backtest"])
-    before = page.inner_html("#backtest-tbody")
-    page.click("#metric-pills .pill[data-metric=log_loss]")
-    assert "active" in page.get_attribute("#metric-pills .pill[data-metric=log_loss]", "class")
-    assert page.inner_html("#backtest-tbody") != before
+    table_before = page.inner_html("#backtest-tbody")
+    log_loss_pill = "#metric-pills .pill[data-metric=log_loss]"
+    page.click(log_loss_pill)
+    assert "active" in page.get_attribute(log_loss_pill, "class")
+    assert page.inner_html("#backtest-tbody") != table_before
     assert page.errors == []
 
 
@@ -198,25 +208,27 @@ def test_theme_toggle_switches_and_labels(page, site):
 
 
 def test_club_names_from_the_data_are_shown_as_text_never_run_as_html(page, site):
-    evil = '<img src=x onerror="window.pwned=1">'
+    malicious_name = '<img src=x onerror="window.pwned=1">'
     data = copy.deepcopy(site["data"])
-    original = data["standings"][0]["team"]
+    original_name = data["standings"][0]["team"]
 
-    def rename(node):
+    def replace_club_name(node):
         if isinstance(node, dict):
-            return {k: rename(v) for k, v in node.items()}
+            return {key: replace_club_name(value) for key, value in node.items()}
         if isinstance(node, list):
-            return [rename(v) for v in node]
-        return evil if node == original else node
+            return [replace_club_name(item) for item in node]
+        if node == original_name:
+            return malicious_name
+        return node
 
-    page.route("**/data.json", lambda route: route.fulfill(json=rename(data)))
+    page.route("**/data.json", lambda route: route.fulfill(json=replace_club_name(data)))
     open_site(page, site)
-    assert evil in page.inner_text("#forecast-tbody")  # shown literally
-    for name in TABS:
-        open_tab(page, name)
+    assert malicious_name in page.inner_text("#forecast-tbody")  # shown literally
+    for tab in TABS:
+        open_tab(page, tab)
     circles = page.locator("#ratings-chart circle")
-    for i in range(circles.count()):
-        circles.nth(i).hover()
+    for index in range(circles.count()):
+        circles.nth(index).hover()
     assert page.locator("img").count() == 0
     assert page.evaluate("window.pwned") is None
     assert page.errors == []
@@ -226,30 +238,69 @@ def test_club_names_from_the_data_are_shown_as_text_never_run_as_html(page, site
 @pytest.mark.parametrize("tab", TABS)
 def test_no_horizontal_scroll_on_phones(browser, site, width, tab):
     """Regression: the page must never be wider than the phone screen on any tab."""
-    page = browser.new_page(viewport={"width": width, "height": 780}, has_touch=True, is_mobile=True)
-    page.set_default_timeout(5000)
-    block_third_parties(page)
-    try:
+    with phone_page(browser, width) as page:
         open_site(page, site)
         open_tab(page, tab)
-        widths = page.evaluate("[document.documentElement.scrollWidth, window.innerWidth]")
-        assert widths[0] <= widths[1], f"{tab} tab is {widths[0]}px wide on a {widths[1]}px screen"
-    finally:
-        page.close()
+        page_width, screen_width = page.evaluate(
+            "[document.documentElement.scrollWidth, window.innerWidth]"
+        )
+        assert page_width <= screen_width, (
+            f"{tab} tab is {page_width}px wide on a {screen_width}px screen"
+        )
+
+
+MIN_TAP_TARGET_HEIGHT_PX = 40
+LIST_TAP_TARGETS_THAT_ARE_TOO_SHORT = """(minHeight) =>
+    [...document.querySelectorAll('.tab, .pill, #theme-toggle, #club-filter')]
+        .filter(element => element.offsetParent !== null)
+        .map(element => [element.className || element.id, element.getBoundingClientRect().height])
+        .filter(([, height]) => height < minHeight)"""
 
 
 def test_phone_tap_targets_are_big_enough(browser, site):
-    page = browser.new_page(viewport={"width": 360, "height": 780}, has_touch=True, is_mobile=True)
-    page.set_default_timeout(5000)
-    block_third_parties(page)
-    try:
+    with phone_page(browser, width=360) as page:
         open_site(page, site)
-        small = page.evaluate(
-            """() => [...document.querySelectorAll('.tab, .pill, #theme-toggle, #club-filter')]
-                 .filter(e => e.offsetParent !== null)
-                 .map(e => [e.className || e.id, e.getBoundingClientRect().height])
-                 .filter(([, h]) => h < 40)"""
+        too_short = page.evaluate(LIST_TAP_TARGETS_THAT_ARE_TOO_SHORT, MIN_TAP_TARGET_HEIGHT_PX)
+        assert too_short == []
+
+
+def test_phone_bottom_bar_is_pinned_and_switches_tabs(browser, site):
+    with phone_page(browser, width=360) as page:
+        open_site(page, site)
+        bar = page.evaluate(
+            """() => {
+                const rect = document.querySelector('.tabs-bar').getBoundingClientRect();
+                return {bottom: rect.bottom, height: window.innerHeight,
+                        position: getComputedStyle(document.querySelector('.tabs-bar')).position};
+            }"""
         )
-        assert small == []
-    finally:
-        page.close()
+        assert bar["position"] == "fixed"
+        assert abs(bar["bottom"] - bar["height"]) < 1
+        open_tab(page, "track")
+        assert page.locator(".tab.active .tab-label-short").is_visible()
+
+
+def test_phone_track_record_shows_match_cards_and_edge_chart(browser, site):
+    matches = site["data"]["track_record"]["matches"]
+    with phone_page(browser, width=360) as page:
+        open_site(page, site)
+        open_tab(page, "track")
+        assert page.locator("#track-cards .match-card").count() == min(len(matches), 30)
+        assert page.locator("#skill-card").is_visible()
+        assert page.locator("#skill-chart svg").count() == 1
+        assert page.locator("#track-table-wrap").is_hidden()
+
+
+def test_phone_backtest_shows_season_list_and_fitted_charts(browser, site):
+    with phone_page(browser, width=360) as page:
+        open_site(page, site)
+        open_tab(page, "backtest")
+        seasons = site["data"]["backtest"]
+        assert page.locator("#backtest-list .season-row").count() == len(seasons)
+        for chart in ("#bt-chart", "#cal-chart", "#ratings-chart"):
+            fits = page.evaluate(
+                "selector => { const svg = document.querySelector(selector + ' svg');"
+                " return svg.getBoundingClientRect().width <= document.documentElement.clientWidth; }",
+                chart,
+            )
+            assert fits
