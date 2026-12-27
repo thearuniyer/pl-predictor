@@ -10,8 +10,8 @@ Steps are written one at a time and approved before the next.
 | 3 | [Data model and incremental loading](03-data-model.md) | approved |
 | 4 | [Prediction layer](04-prediction-layer.md) | approved; promoted prior tested, no measurable gain (left off) |
 | 5 | [Data quality](05-data-quality.md) | approved |
-| 6 | [Repo structure and README outline](06-repo-and-readme.md) | draft |
-| 7 | Six-week build plan | not started |
+| 6 | [Repo structure and README outline](06-repo-and-readme.md) | approved |
+| 7 | [Six-week build plan](07-build-plan.md) | draft |
 
 ## Unverified items collected so far
 - football-data.co.uk terms of use; StatsBomb LICENSE; StatsBomb Premier League coverage.

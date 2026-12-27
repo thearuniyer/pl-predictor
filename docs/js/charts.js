@@ -1,9 +1,9 @@
 // Backtest & Ratings tab: season-by-season dumbbell chart, calibration plot, ratings map and tables.
 // The charts are hand-built SVG strings, so every value from data.json goes through esc().
 // All three are drawn in a portrait box (about 340 wide) so they fit a phone without scrolling.
-import { state } from "./state.js?v=19c9088278";
-import { esc, fmtPct, clubCode } from "./util.js?v=19c9088278";
-import { bindChartTips } from "./tooltips.js?v=19c9088278";
+import { state } from "./state.js?v=338158a452";
+import { esc, fmtPct, clubCode } from "./util.js?v=338158a452";
+import { bindChartTips } from "./tooltips.js?v=338158a452";
 
 const MODEL = "plpredict model";
 const CLIMATOLOGY = "climatology baseline";

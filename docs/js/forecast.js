@@ -1,6 +1,6 @@
 // Season Forecast tab: summary strip and the sortable forecast table.
-import { state } from "./state.js?v=19c9088278";
-import { esc, fmtPct, heatStyle } from "./util.js?v=19c9088278";
+import { state } from "./state.js?v=338158a452";
+import { esc, fmtPct, heatStyle } from "./util.js?v=338158a452";
 
 function buildRankMaps(standings) {
   const byCurrent = [...standings].sort(

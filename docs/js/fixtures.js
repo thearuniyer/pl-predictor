@@ -1,6 +1,6 @@
 // Remaining Matches tab: per-club cards or a dated schedule.
-import { state } from "./state.js?v=19c9088278";
-import { esc, fillClubSelect, probBarHtml } from "./util.js?v=19c9088278";
+import { state } from "./state.js?v=338158a452";
+import { esc, fillClubSelect, probBarHtml } from "./util.js?v=338158a452";
 
 function fixtureRowHtml(f) {
   const meta = f.date
