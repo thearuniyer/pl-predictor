@@ -467,6 +467,7 @@ def render_dashboard(data: dict, out_dir: Path | str = "docs") -> Path:
     version = _site_version()
     shutil.copy2(STATIC_DIR / "styles.css", out / "styles.css")
     shutil.copy2(STATIC_DIR / "_headers", out / "_headers")
+    shutil.copy2(STATIC_DIR / "og-image.png", out / "og-image.png")  # link-preview image
     html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
     html = html.replace('href="styles.css"', f'href="styles.css?v={version}"')
     html = html.replace('src="app.js"', f'src="app.js?v={version}"')

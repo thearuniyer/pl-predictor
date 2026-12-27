@@ -103,6 +103,14 @@ def test_rendered_site_versions_its_assets_and_asks_browsers_to_revalidate(
     assert "no-cache" in (tmp_path / "_headers").read_text(encoding="utf-8")
 
 
+def test_rendered_site_ships_the_link_preview_image_its_meta_tags_point_to(
+    dashboard_data, tmp_path
+):
+    index = dashboard.render_dashboard(dashboard_data, tmp_path)
+    assert "og-image.png" in index.read_text(encoding="utf-8")
+    assert (tmp_path / "og-image.png").is_file()
+
+
 def test_rendered_modules_import_each_other_with_the_site_version(dashboard_data, tmp_path):
     dashboard.render_dashboard(dashboard_data, tmp_path)
     version = dashboard._site_version()
