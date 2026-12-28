@@ -1,8 +1,8 @@
 // Track Record tab: how the model's pre-kickoff predictions did this season.
-import { state } from "./state.js?v=338158a452";
-import { esc, fillClubSelect, probBarHtml } from "./util.js?v=338158a452";
-import { statBoxesHtml } from "./forecast.js?v=338158a452";
-import { skillChartSvg, formatPercent } from "./skill-chart.js?v=338158a452";
+import { state } from "./state.js?v=aa37421b2a";
+import { esc, fillClubSelect, probBarHtml } from "./util.js?v=aa37421b2a";
+import { statBoxesHtml } from "./forecast.js?v=aa37421b2a";
+import { skillChartSvg, formatPercent } from "./skill-chart.js?v=aa37421b2a";
 
 const CARDS_PER_PAGE = 30;
 const PICK_LABEL = { H: "Home", D: "Draw", A: "Away" };
