@@ -18,9 +18,8 @@ FOOTBALL_DATA_URL = "https://www.football-data.co.uk/mmz4281/{code}/E0.csv"
 # loader tries each in order. Fallback: download the CSV yourself and save it as
 # data/raw/spi_matches.csv; the loader uses that file when present.
 SPI_ARCHIVE_URLS = [
-    "https://projects.fivethirtyeight.com/soccer-api/club/spi_matches.csv",
-    "https://datahub.io/fivethirtyeight/soccer-spi/_r/-/data/spi_matches.csv",
     "https://web.archive.org/web/2023id_/https://projects.fivethirtyeight.com/soccer-api/club/spi_matches.csv",
+    "https://projects.fivethirtyeight.com/soccer-api/club/spi_matches.csv",
 ]
 
 SPI_PREMIER_LEAGUE = "Barclays Premier League"

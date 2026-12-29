@@ -2,7 +2,7 @@
   "meta": {
     "season": 2026,
     "season_label": "2026/27",
-    "generated_at": "2026-12-29 17:42 UTC",
+    "generated_at": "2026-12-29 18:51 UTC",
     "last_match_date": "2026-12-27",
     "matches_played": 170,
     "fixtures_remaining": 210,
@@ -3042,9 +3042,9 @@
           "log_loss": 1.0508
         },
         "538 SPI (archived)": {
-          "brier": 0.5815,
-          "rps": 0.2032,
-          "log_loss": 0.978
+          "brier": 0.5758,
+          "rps": 0.2003,
+          "log_loss": 0.9682
         }
       }
     },
@@ -3195,71 +3195,71 @@
       ]
     },
     "spi": {
-      "ece": 0.0099,
+      "ece": 0.0105,
       "n_outcomes": 6840,
       "bins": [
         {
           "bin_low": 0.0,
           "bin_high": 0.1,
-          "count": 359,
-          "mean_pred": 0.0629,
-          "obs_freq": 0.0864
+          "count": 364,
+          "mean_pred": 0.0628,
+          "obs_freq": 0.0852
         },
         {
           "bin_low": 0.1,
           "bin_high": 0.2,
-          "count": 946,
-          "mean_pred": 0.1565,
-          "obs_freq": 0.1448
+          "count": 943,
+          "mean_pred": 0.1566,
+          "obs_freq": 0.1421
         },
         {
           "bin_low": 0.2,
           "bin_high": 0.3,
-          "count": 2592,
-          "mean_pred": 0.2525,
-          "obs_freq": 0.2554
+          "count": 2595,
+          "mean_pred": 0.2527,
+          "obs_freq": 0.2559
         },
         {
           "bin_low": 0.3,
           "bin_high": 0.4,
-          "count": 990,
+          "count": 985,
           "mean_pred": 0.3473,
-          "obs_freq": 0.3253
+          "obs_freq": 0.3269
         },
         {
           "bin_low": 0.4,
           "bin_high": 0.5,
-          "count": 766,
-          "mean_pred": 0.4473,
-          "obs_freq": 0.4491
+          "count": 773,
+          "mean_pred": 0.448,
+          "obs_freq": 0.4502
         },
         {
           "bin_low": 0.5,
           "bin_high": 0.6,
-          "count": 516,
+          "count": 508,
           "mean_pred": 0.5445,
-          "obs_freq": 0.5659
+          "obs_freq": 0.5689
         },
         {
           "bin_low": 0.6,
           "bin_high": 0.7,
           "count": 305,
-          "mean_pred": 0.6503,
-          "obs_freq": 0.659
+          "mean_pred": 0.6504,
+          "obs_freq": 0.6459
         },
         {
           "bin_low": 0.7,
           "bin_high": 0.8,
-          "count": 217,
-          "mean_pred": 0.7472,
-          "obs_freq": 0.7465
+          "count": 216,
+          "mean_pred": 0.7482,
+          "obs_freq": 0.7593
         },
         {
           "bin_low": 0.8,
           "bin_high": 0.9,
-          "count": 135,
-          "mean_pred": 0.8463,
-          "obs_freq": 0.8667
+          "count": 137,
+          "mean_pred": 0.8466,
+          "obs_freq": 0.8686
         },
         {
           "bin_low": 0.9,
