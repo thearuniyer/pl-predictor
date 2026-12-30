@@ -2,13 +2,13 @@
   "meta": {
     "season": 2026,
     "season_label": "2026/27",
-    "generated_at": "2026-12-29 18:51 UTC",
-    "last_match_date": "2026-12-27",
-    "matches_played": 170,
-    "fixtures_remaining": 210,
+    "generated_at": "2026-12-30 13:34 UTC",
+    "last_match_date": "2026-12-29",
+    "matches_played": 173,
+    "fixtures_remaining": 207,
     "n_sims": 10000,
-    "home_adv": 0.218,
-    "rho": -0.096,
+    "home_adv": 0.214,
+    "rho": -0.105,
     "half_life_days": 365.0
   },
   "standings": [
@@ -22,51 +22,51 @@
       "ga": 15,
       "gd": 14,
       "pts": 38,
-      "attack": 0.467,
-      "defence": 0.49,
-      "rating": 0.957,
-      "exp_points": 80.8,
-      "exp_position": 1.36,
-      "p_title": 0.7185,
-      "p_top4": 0.9976,
+      "attack": 0.47,
+      "defence": 0.494,
+      "rating": 0.964,
+      "exp_points": 80.9,
+      "exp_position": 1.3,
+      "p_title": 0.7628,
+      "p_top4": 0.9972,
       "p_relegation": 0.0
     },
     {
       "team": "Manchester City",
-      "mp": 17,
+      "mp": 18,
       "w": 10,
-      "d": 4,
+      "d": 5,
       "l": 3,
       "gf": 34,
       "ga": 22,
       "gd": 12,
-      "pts": 34,
-      "attack": 0.568,
-      "defence": 0.266,
-      "rating": 0.835,
-      "exp_points": 75.1,
-      "exp_position": 2.19,
-      "p_title": 0.2307,
-      "p_top4": 0.9674,
+      "pts": 35,
+      "attack": 0.557,
+      "defence": 0.283,
+      "rating": 0.841,
+      "exp_points": 74.3,
+      "exp_position": 2.3,
+      "p_title": 0.1883,
+      "p_top4": 0.9573,
       "p_relegation": 0.0
     },
     {
       "team": "Brighton and Hove Albion",
-      "mp": 17,
+      "mp": 18,
       "w": 10,
-      "d": 3,
+      "d": 4,
       "l": 4,
-      "gf": 36,
-      "ga": 11,
+      "gf": 37,
+      "ga": 12,
       "gd": 25,
-      "pts": 33,
-      "attack": 0.347,
-      "defence": 0.173,
-      "rating": 0.52,
-      "exp_points": 67.7,
-      "exp_position": 3.78,
-      "p_title": 0.0314,
-      "p_top4": 0.7491,
+      "pts": 34,
+      "attack": 0.346,
+      "defence": 0.178,
+      "rating": 0.524,
+      "exp_points": 67.3,
+      "exp_position": 3.88,
+      "p_title": 0.0265,
+      "p_top4": 0.7223,
       "p_relegation": 0.0
     },
     {
@@ -79,13 +79,32 @@
       "ga": 17,
       "gd": 7,
       "pts": 30,
-      "attack": 0.441,
-      "defence": 0.148,
-      "rating": 0.589,
-      "exp_points": 66.3,
-      "exp_position": 4.36,
-      "p_title": 0.0173,
-      "p_top4": 0.6264,
+      "attack": 0.445,
+      "defence": 0.15,
+      "rating": 0.595,
+      "exp_points": 66.7,
+      "exp_position": 4.24,
+      "p_title": 0.0186,
+      "p_top4": 0.642,
+      "p_relegation": 0.0
+    },
+    {
+      "team": "Leeds United",
+      "mp": 18,
+      "w": 8,
+      "d": 6,
+      "l": 4,
+      "gf": 27,
+      "ga": 14,
+      "gd": 13,
+      "pts": 30,
+      "attack": 0.195,
+      "defence": 0.142,
+      "rating": 0.337,
+      "exp_points": 59.7,
+      "exp_position": 6.65,
+      "p_title": 0.0012,
+      "p_top4": 0.1838,
       "p_relegation": 0.0
     },
     {
@@ -98,14 +117,14 @@
       "ga": 23,
       "gd": 8,
       "pts": 28,
-      "attack": 0.349,
-      "defence": 0.024,
-      "rating": 0.372,
-      "exp_points": 59.2,
-      "exp_position": 6.97,
-      "p_title": 0.0012,
-      "p_top4": 0.1696,
-      "p_relegation": 0.0001
+      "attack": 0.353,
+      "defence": 0.026,
+      "rating": 0.379,
+      "exp_points": 59.4,
+      "exp_position": 6.86,
+      "p_title": 0.0017,
+      "p_top4": 0.1707,
+      "p_relegation": 0.0
     },
     {
       "team": "Brentford",
@@ -117,32 +136,13 @@
       "ga": 17,
       "gd": 12,
       "pts": 26,
-      "attack": 0.319,
-      "defence": 0.06,
-      "rating": 0.378,
-      "exp_points": 58.5,
-      "exp_position": 7.12,
-      "p_title": 0.0003,
-      "p_top4": 0.1488,
-      "p_relegation": 0.0003
-    },
-    {
-      "team": "Hull City",
-      "mp": 17,
-      "w": 6,
-      "d": 7,
-      "l": 4,
-      "gf": 23,
-      "ga": 17,
-      "gd": 6,
-      "pts": 25,
-      "attack": 0.122,
-      "defence": 0.352,
-      "rating": 0.474,
-      "exp_points": 57.6,
-      "exp_position": 7.62,
-      "p_title": 0.0,
-      "p_top4": 0.1075,
+      "attack": 0.323,
+      "defence": 0.061,
+      "rating": 0.384,
+      "exp_points": 58.7,
+      "exp_position": 7.01,
+      "p_title": 0.0005,
+      "p_top4": 0.1508,
       "p_relegation": 0.0001
     },
     {
@@ -155,32 +155,13 @@
       "ga": 30,
       "gd": 3,
       "pts": 26,
-      "attack": 0.379,
-      "defence": -0.048,
-      "rating": 0.331,
-      "exp_points": 57.3,
-      "exp_position": 7.87,
-      "p_title": 0.0003,
-      "p_top4": 0.0981,
-      "p_relegation": 0.0001
-    },
-    {
-      "team": "Leeds United",
-      "mp": 17,
-      "w": 7,
-      "d": 6,
-      "l": 4,
-      "gf": 22,
-      "ga": 14,
-      "gd": 8,
-      "pts": 27,
-      "attack": 0.115,
-      "defence": 0.121,
-      "rating": 0.236,
-      "exp_points": 55.8,
-      "exp_position": 8.45,
+      "attack": 0.383,
+      "defence": -0.046,
+      "rating": 0.337,
+      "exp_points": 57.4,
+      "exp_position": 7.73,
       "p_title": 0.0002,
-      "p_top4": 0.0614,
+      "p_top4": 0.0965,
       "p_relegation": 0.0001
     },
     {
@@ -193,14 +174,33 @@
       "ga": 23,
       "gd": 3,
       "pts": 25,
-      "attack": 0.322,
-      "defence": 0.001,
-      "rating": 0.323,
+      "attack": 0.325,
+      "defence": 0.003,
+      "rating": 0.329,
       "exp_points": 55.7,
-      "exp_position": 8.58,
+      "exp_position": 8.48,
       "p_title": 0.0001,
-      "p_top4": 0.0575,
-      "p_relegation": 0.0005
+      "p_top4": 0.0549,
+      "p_relegation": 0.0003
+    },
+    {
+      "team": "Hull City",
+      "mp": 18,
+      "w": 6,
+      "d": 7,
+      "l": 5,
+      "gf": 23,
+      "ga": 22,
+      "gd": 1,
+      "pts": 25,
+      "attack": 0.072,
+      "defence": 0.144,
+      "rating": 0.216,
+      "exp_points": 51.7,
+      "exp_position": 10.35,
+      "p_title": 0.0,
+      "p_top4": 0.0108,
+      "p_relegation": 0.0018
     },
     {
       "team": "AFC Bournemouth",
@@ -212,33 +212,33 @@
       "ga": 23,
       "gd": -1,
       "pts": 23,
-      "attack": 0.204,
-      "defence": -0.001,
-      "rating": 0.202,
-      "exp_points": 51.1,
-      "exp_position": 10.7,
-      "p_title": 0.0,
-      "p_top4": 0.0105,
-      "p_relegation": 0.0024
+      "attack": 0.207,
+      "defence": -0.0,
+      "rating": 0.207,
+      "exp_points": 51.2,
+      "exp_position": 10.59,
+      "p_title": 0.0001,
+      "p_top4": 0.0094,
+      "p_relegation": 0.0031
     },
     {
       "team": "Tottenham Hotspur",
-      "mp": 17,
+      "mp": 18,
       "w": 6,
-      "d": 5,
+      "d": 6,
       "l": 6,
-      "gf": 18,
-      "ga": 17,
+      "gf": 19,
+      "ga": 18,
       "gd": 1,
-      "pts": 23,
+      "pts": 24,
       "attack": 0.161,
-      "defence": -0.022,
-      "rating": 0.139,
-      "exp_points": 49.1,
-      "exp_position": 11.61,
+      "defence": -0.013,
+      "rating": 0.148,
+      "exp_points": 49.0,
+      "exp_position": 11.57,
       "p_title": 0.0,
-      "p_top4": 0.0056,
-      "p_relegation": 0.0073
+      "p_top4": 0.0033,
+      "p_relegation": 0.0075
     },
     {
       "team": "Nottingham Forest",
@@ -250,33 +250,33 @@
       "ga": 23,
       "gd": -6,
       "pts": 18,
-      "attack": 0.088,
-      "defence": 0.024,
-      "rating": 0.112,
-      "exp_points": 44.7,
-      "exp_position": 13.54,
+      "attack": 0.091,
+      "defence": 0.025,
+      "rating": 0.117,
+      "exp_points": 44.9,
+      "exp_position": 13.44,
       "p_title": 0.0,
-      "p_top4": 0.0003,
-      "p_relegation": 0.0427
+      "p_top4": 0.0004,
+      "p_relegation": 0.0442
     },
     {
       "team": "Everton",
-      "mp": 17,
+      "mp": 18,
       "w": 4,
-      "d": 6,
+      "d": 7,
       "l": 7,
       "gf": 18,
       "ga": 25,
       "gd": -7,
-      "pts": 18,
-      "attack": -0.019,
-      "defence": 0.035,
-      "rating": 0.016,
-      "exp_points": 42.2,
-      "exp_position": 14.61,
+      "pts": 19,
+      "attack": -0.029,
+      "defence": 0.057,
+      "rating": 0.029,
+      "exp_points": 42.5,
+      "exp_position": 14.48,
       "p_title": 0.0,
-      "p_top4": 0.0001,
-      "p_relegation": 0.1012
+      "p_top4": 0.0,
+      "p_relegation": 0.0904
     },
     {
       "team": "Manchester United",
@@ -288,14 +288,14 @@
       "ga": 35,
       "gd": -12,
       "pts": 14,
-      "attack": 0.279,
-      "defence": -0.098,
-      "rating": 0.181,
-      "exp_points": 41.9,
-      "exp_position": 14.69,
+      "attack": 0.283,
+      "defence": -0.095,
+      "rating": 0.188,
+      "exp_points": 42.2,
+      "exp_position": 14.59,
       "p_title": 0.0,
-      "p_top4": 0.0001,
-      "p_relegation": 0.116
+      "p_top4": 0.0003,
+      "p_relegation": 0.1095
     },
     {
       "team": "Sunderland",
@@ -307,14 +307,14 @@
       "ga": 25,
       "gd": -9,
       "pts": 17,
-      "attack": -0.076,
-      "defence": 0.055,
-      "rating": -0.021,
-      "exp_points": 41.1,
-      "exp_position": 15.08,
+      "attack": -0.069,
+      "defence": 0.059,
+      "rating": -0.01,
+      "exp_points": 41.4,
+      "exp_position": 14.95,
       "p_title": 0.0,
-      "p_top4": 0.0,
-      "p_relegation": 0.1371
+      "p_top4": 0.0002,
+      "p_relegation": 0.126
     },
     {
       "team": "Fulham",
@@ -326,14 +326,14 @@
       "ga": 27,
       "gd": -12,
       "pts": 13,
-      "attack": 0.02,
-      "defence": -0.031,
-      "rating": -0.011,
+      "attack": 0.023,
+      "defence": -0.028,
+      "rating": -0.005,
       "exp_points": 36.9,
-      "exp_position": 16.59,
+      "exp_position": 16.64,
       "p_title": 0.0,
-      "p_top4": 0.0,
-      "p_relegation": 0.3713
+      "p_top4": 0.0001,
+      "p_relegation": 0.3804
     },
     {
       "team": "Crystal Palace",
@@ -345,14 +345,14 @@
       "ga": 39,
       "gd": -16,
       "pts": 13,
-      "attack": 0.113,
-      "defence": -0.16,
-      "rating": -0.046,
-      "exp_points": 36.6,
-      "exp_position": 16.76,
+      "attack": 0.118,
+      "defence": -0.158,
+      "rating": -0.041,
+      "exp_points": 36.7,
+      "exp_position": 16.79,
       "p_title": 0.0,
       "p_top4": 0.0,
-      "p_relegation": 0.4095
+      "p_relegation": 0.4162
     },
     {
       "team": "Coventry City",
@@ -364,14 +364,14 @@
       "ga": 37,
       "gd": -19,
       "pts": 16,
-      "attack": -0.086,
-      "defence": -0.414,
-      "rating": -0.5,
-      "exp_points": 30.5,
-      "exp_position": 18.75,
+      "attack": -0.092,
+      "defence": -0.41,
+      "rating": -0.502,
+      "exp_points": 30.4,
+      "exp_position": 18.78,
       "p_title": 0.0,
       "p_top4": 0.0,
-      "p_relegation": 0.861
+      "p_relegation": 0.8686
     },
     {
       "team": "Ipswich Town",
@@ -384,63 +384,27 @@
       "gd": -17,
       "pts": 13,
       "attack": -0.139,
-      "defence": -0.393,
+      "defence": -0.392,
       "rating": -0.532,
       "exp_points": 27.5,
-      "exp_position": 19.37,
+      "exp_position": 19.38,
       "p_title": 0.0,
       "p_top4": 0.0,
-      "p_relegation": 0.9503
+      "p_relegation": 0.9518
     }
   ],
   "fixtures": [
-    {
-      "home": "Hull City",
-      "away": "Leeds United",
-      "date": "2026-12-29",
-      "kickoff_utc": "2026-12-29T19:30:00Z",
-      "matchweek": 18,
-      "xg_home": 1.25,
-      "xg_away": 0.79,
-      "p_home": 0.4578,
-      "p_draw": 0.3191,
-      "p_away": 0.2231
-    },
-    {
-      "home": "Tottenham Hotspur",
-      "away": "Brighton and Hove Albion",
-      "date": "2026-12-29",
-      "kickoff_utc": "2026-12-29T19:30:00Z",
-      "matchweek": 18,
-      "xg_home": 1.23,
-      "xg_away": 1.45,
-      "p_home": 0.3092,
-      "p_draw": 0.2813,
-      "p_away": 0.4095
-    },
-    {
-      "home": "Everton",
-      "away": "Manchester City",
-      "date": "2026-12-29",
-      "kickoff_utc": "2026-12-29T20:15:00Z",
-      "matchweek": 18,
-      "xg_home": 0.94,
-      "xg_away": 1.7,
-      "p_home": 0.1947,
-      "p_draw": 0.2611,
-      "p_away": 0.5442
-    },
     {
       "home": "Coventry City",
       "away": "Brentford",
       "date": "2026-12-30",
       "kickoff_utc": "2026-12-30T19:30:00Z",
       "matchweek": 18,
-      "xg_home": 1.07,
+      "xg_home": 1.06,
       "xg_away": 2.08,
-      "p_home": 0.1795,
-      "p_draw": 0.2248,
-      "p_away": 0.5956
+      "p_home": 0.1759,
+      "p_draw": 0.2261,
+      "p_away": 0.598
     },
     {
       "home": "Crystal Palace",
@@ -450,9 +414,9 @@
       "matchweek": 18,
       "xg_home": 1.39,
       "xg_away": 1.44,
-      "p_home": 0.3533,
-      "p_draw": 0.2736,
-      "p_away": 0.3731
+      "p_home": 0.3512,
+      "p_draw": 0.2759,
+      "p_away": 0.373
     },
     {
       "home": "Fulham",
@@ -460,11 +424,11 @@
       "date": "2026-12-30",
       "kickoff_utc": "2026-12-30T19:30:00Z",
       "matchweek": 18,
-      "xg_home": 0.78,
-      "xg_away": 1.64,
-      "p_home": 0.1643,
-      "p_draw": 0.2658,
-      "p_away": 0.5699
+      "xg_home": 0.77,
+      "xg_away": 1.65,
+      "p_home": 0.1621,
+      "p_draw": 0.2677,
+      "p_away": 0.5702
     },
     {
       "home": "Manchester United",
@@ -472,11 +436,11 @@
       "date": "2026-12-30",
       "kickoff_utc": "2026-12-30T19:30:00Z",
       "matchweek": 18,
-      "xg_home": 1.56,
-      "xg_away": 1.02,
-      "p_home": 0.4855,
-      "p_draw": 0.2772,
-      "p_away": 0.2374
+      "xg_home": 1.55,
+      "xg_away": 1.03,
+      "p_home": 0.4815,
+      "p_draw": 0.2801,
+      "p_away": 0.2384
     },
     {
       "home": "Newcastle United",
@@ -484,11 +448,11 @@
       "date": "2026-12-30",
       "kickoff_utc": "2026-12-30T19:30:00Z",
       "matchweek": 18,
-      "xg_home": 1.68,
+      "xg_home": 1.67,
       "xg_away": 1.09,
-      "p_home": 0.4993,
-      "p_draw": 0.2644,
-      "p_away": 0.2364
+      "p_home": 0.4969,
+      "p_draw": 0.267,
+      "p_away": 0.2361
     },
     {
       "home": "Aston Villa",
@@ -498,9 +462,9 @@
       "matchweek": 18,
       "xg_home": 1.52,
       "xg_away": 1.52,
-      "p_home": 0.3693,
-      "p_draw": 0.2625,
-      "p_away": 0.3682
+      "p_home": 0.367,
+      "p_draw": 0.2646,
+      "p_away": 0.3684
     },
     {
       "home": "Ipswich Town",
@@ -509,10 +473,10 @@
       "kickoff_utc": "2026-12-30T20:15:00Z",
       "matchweek": 18,
       "xg_home": 1.13,
-      "xg_away": 2.16,
-      "p_home": 0.1822,
-      "p_draw": 0.2185,
-      "p_away": 0.5993
+      "xg_away": 2.17,
+      "p_home": 0.1792,
+      "p_draw": 0.2194,
+      "p_away": 0.6014
     },
     {
       "home": "Leeds United",
@@ -520,11 +484,11 @@
       "date": "2027-01-01",
       "kickoff_utc": "2027-01-01T20:00:00Z",
       "matchweek": 19,
-      "xg_home": 1.35,
-      "xg_away": 0.87,
-      "p_home": 0.4666,
-      "p_draw": 0.3037,
-      "p_away": 0.2297
+      "xg_home": 1.42,
+      "xg_away": 0.84,
+      "p_home": 0.4928,
+      "p_draw": 0.2974,
+      "p_away": 0.2098
     },
     {
       "home": "Brighton and Hove Albion",
@@ -532,11 +496,11 @@
       "date": "2027-01-02",
       "kickoff_utc": "2027-01-02T12:30:00Z",
       "matchweek": 19,
-      "xg_home": 1.94,
+      "xg_home": 1.93,
       "xg_away": 1.11,
-      "p_home": 0.5566,
-      "p_draw": 0.2388,
-      "p_away": 0.2046
+      "p_home": 0.5525,
+      "p_draw": 0.2423,
+      "p_away": 0.2052
     },
     {
       "home": "Arsenal",
@@ -544,11 +508,11 @@
       "date": "2027-01-02",
       "kickoff_utc": "2027-01-02T15:00:00Z",
       "matchweek": 19,
-      "xg_home": 2.94,
+      "xg_home": 2.93,
       "xg_away": 0.53,
-      "p_home": 0.8507,
-      "p_draw": 0.112,
-      "p_away": 0.0373
+      "p_home": 0.8503,
+      "p_draw": 0.1129,
+      "p_away": 0.0367
     },
     {
       "home": "Brentford",
@@ -556,11 +520,11 @@
       "date": "2027-01-02",
       "kickoff_utc": "2027-01-02T15:00:00Z",
       "matchweek": 19,
-      "xg_home": 2.01,
+      "xg_home": 2.0,
       "xg_away": 1.06,
-      "p_home": 0.5844,
-      "p_draw": 0.2315,
-      "p_away": 0.1841
+      "p_home": 0.5824,
+      "p_draw": 0.2337,
+      "p_away": 0.1839
     },
     {
       "home": "Liverpool",
@@ -568,11 +532,11 @@
       "date": "2027-01-02",
       "kickoff_utc": "2027-01-02T15:00:00Z",
       "matchweek": 19,
-      "xg_home": 2.92,
+      "xg_home": 2.91,
       "xg_away": 0.79,
-      "p_home": 0.7995,
-      "p_draw": 0.134,
-      "p_away": 0.0665
+      "p_home": 0.7989,
+      "p_draw": 0.1354,
+      "p_away": 0.0657
     },
     {
       "home": "Nottingham Forest",
@@ -582,9 +546,9 @@
       "matchweek": 19,
       "xg_home": 1.4,
       "xg_away": 1.0,
-      "p_home": 0.4502,
-      "p_draw": 0.2942,
-      "p_away": 0.2556
+      "p_home": 0.4475,
+      "p_draw": 0.2971,
+      "p_away": 0.2554
     },
     {
       "home": "Sunderland",
@@ -592,11 +556,11 @@
       "date": "2027-01-02",
       "kickoff_utc": "2027-01-02T15:00:00Z",
       "matchweek": 19,
-      "xg_home": 0.81,
-      "xg_away": 1.07,
-      "p_home": 0.2598,
-      "p_draw": 0.3417,
-      "p_away": 0.3985
+      "xg_home": 1.0,
+      "xg_away": 1.01,
+      "p_home": 0.3289,
+      "p_draw": 0.3357,
+      "p_away": 0.3354
     },
     {
       "home": "AFC Bournemouth",
@@ -604,11 +568,11 @@
       "date": "2027-01-02",
       "kickoff_utc": "2027-01-02T17:30:00Z",
       "matchweek": 19,
-      "xg_home": 1.49,
+      "xg_home": 1.48,
       "xg_away": 1.42,
-      "p_home": 0.3808,
-      "p_draw": 0.2693,
-      "p_away": 0.3499
+      "p_home": 0.3778,
+      "p_draw": 0.2715,
+      "p_away": 0.3506
     },
     {
       "home": "Chelsea",
@@ -618,9 +582,9 @@
       "matchweek": 19,
       "xg_home": 1.81,
       "xg_away": 1.45,
-      "p_home": 0.4536,
-      "p_draw": 0.2471,
-      "p_away": 0.2993
+      "p_home": 0.4512,
+      "p_draw": 0.2493,
+      "p_away": 0.2995
     },
     {
       "home": "Manchester City",
@@ -628,11 +592,11 @@
       "date": "2027-01-03",
       "kickoff_utc": "2027-01-03T16:30:00Z",
       "matchweek": 19,
-      "xg_home": 2.24,
-      "xg_away": 0.9,
-      "p_home": 0.6693,
-      "p_draw": 0.2021,
-      "p_away": 0.1286
+      "xg_home": 2.19,
+      "xg_away": 0.88,
+      "p_home": 0.662,
+      "p_draw": 0.2085,
+      "p_away": 0.1296
     },
     {
       "home": "Arsenal",
@@ -640,11 +604,11 @@
       "date": "2027-01-05",
       "kickoff_utc": "2027-01-05T19:30:00Z",
       "matchweek": 20,
-      "xg_home": 1.87,
+      "xg_home": 1.86,
       "xg_away": 0.84,
-      "p_home": 0.6057,
-      "p_draw": 0.2404,
-      "p_away": 0.1539
+      "p_home": 0.6037,
+      "p_draw": 0.2428,
+      "p_away": 0.1535
     },
     {
       "home": "Brighton and Hove Albion",
@@ -652,10 +616,10 @@
       "date": "2027-01-05",
       "kickoff_utc": "2027-01-05T19:30:00Z",
       "matchweek": 20,
-      "xg_home": 1.76,
+      "xg_home": 1.75,
       "xg_away": 1.03,
-      "p_home": 0.5343,
-      "p_draw": 0.2558,
+      "p_home": 0.5309,
+      "p_draw": 0.2592,
       "p_away": 0.2099
     },
     {
@@ -664,11 +628,11 @@
       "date": "2027-01-05",
       "kickoff_utc": "2027-01-05T19:30:00Z",
       "matchweek": 20,
-      "xg_home": 1.19,
-      "xg_away": 1.37,
-      "p_home": 0.3137,
-      "p_draw": 0.2892,
-      "p_away": 0.3971
+      "xg_home": 1.17,
+      "xg_away": 1.34,
+      "p_home": 0.3119,
+      "p_draw": 0.2946,
+      "p_away": 0.3934
     },
     {
       "home": "Nottingham Forest",
@@ -676,11 +640,11 @@
       "date": "2027-01-05",
       "kickoff_utc": "2027-01-05T19:30:00Z",
       "matchweek": 20,
-      "xg_home": 0.96,
-      "xg_away": 1.1,
-      "p_home": 0.2978,
-      "p_draw": 0.3278,
-      "p_away": 0.3744
+      "xg_home": 1.18,
+      "xg_away": 1.05,
+      "p_home": 0.3734,
+      "p_draw": 0.3169,
+      "p_away": 0.3098
     },
     {
       "home": "Sunderland",
@@ -690,9 +654,9 @@
       "matchweek": 20,
       "xg_home": 0.99,
       "xg_away": 1.47,
-      "p_home": 0.2434,
-      "p_draw": 0.2867,
-      "p_away": 0.47
+      "p_home": 0.2424,
+      "p_draw": 0.2891,
+      "p_away": 0.4685
     },
     {
       "home": "Crystal Palace",
@@ -701,10 +665,10 @@
       "kickoff_utc": "2027-01-06T19:30:00Z",
       "matchweek": 20,
       "xg_home": 1.46,
-      "xg_away": 1.71,
-      "p_home": 0.3193,
-      "p_draw": 0.2534,
-      "p_away": 0.4273
+      "xg_away": 1.72,
+      "p_home": 0.317,
+      "p_draw": 0.2553,
+      "p_away": 0.4277
     },
     {
       "home": "Fulham",
@@ -712,11 +676,11 @@
       "date": "2027-01-06",
       "kickoff_utc": "2027-01-06T19:30:00Z",
       "matchweek": 20,
-      "xg_home": 1.3,
+      "xg_home": 1.28,
       "xg_away": 1.21,
-      "p_home": 0.3733,
-      "p_draw": 0.2938,
-      "p_away": 0.3329
+      "p_home": 0.3692,
+      "p_draw": 0.2974,
+      "p_away": 0.3334
     },
     {
       "home": "Ipswich Town",
@@ -724,11 +688,11 @@
       "date": "2027-01-06",
       "kickoff_utc": "2027-01-06T19:30:00Z",
       "matchweek": 20,
-      "xg_home": 1.64,
-      "xg_away": 1.36,
-      "p_home": 0.4297,
-      "p_draw": 0.2621,
-      "p_away": 0.3083
+      "xg_home": 1.62,
+      "xg_away": 1.35,
+      "p_home": 0.4273,
+      "p_draw": 0.2654,
+      "p_away": 0.3072
     },
     {
       "home": "Leeds United",
@@ -736,11 +700,11 @@
       "date": "2027-01-06",
       "kickoff_utc": "2027-01-06T20:15:00Z",
       "matchweek": 20,
-      "xg_home": 1.07,
-      "xg_away": 1.57,
-      "p_home": 0.2479,
-      "p_draw": 0.2755,
-      "p_away": 0.4766
+      "xg_home": 1.13,
+      "xg_away": 1.51,
+      "p_home": 0.2713,
+      "p_draw": 0.2812,
+      "p_away": 0.4474
     },
     {
       "home": "Manchester United",
@@ -750,9 +714,9 @@
       "matchweek": 20,
       "xg_home": 1.64,
       "xg_away": 1.52,
-      "p_home": 0.3979,
-      "p_draw": 0.2555,
-      "p_away": 0.3465
+      "p_home": 0.3958,
+      "p_draw": 0.2578,
+      "p_away": 0.3464
     },
     {
       "home": "Coventry City",
@@ -760,11 +724,11 @@
       "date": "2027-01-16",
       "kickoff_utc": "2027-01-16T12:30:00Z",
       "matchweek": 21,
-      "xg_home": 1.1,
-      "xg_away": 1.48,
-      "p_home": 0.2694,
-      "p_draw": 0.2826,
-      "p_away": 0.448
+      "xg_home": 1.07,
+      "xg_away": 1.46,
+      "p_home": 0.2625,
+      "p_draw": 0.2879,
+      "p_away": 0.4496
     },
     {
       "home": "Chelsea",
@@ -772,11 +736,11 @@
       "date": "2027-01-16",
       "kickoff_utc": "2027-01-16T15:00:00Z",
       "matchweek": 21,
-      "xg_home": 1.72,
-      "xg_away": 0.97,
-      "p_home": 0.5385,
-      "p_draw": 0.2599,
-      "p_away": 0.2016
+      "xg_home": 1.71,
+      "xg_away": 0.98,
+      "p_home": 0.5343,
+      "p_draw": 0.263,
+      "p_away": 0.2027
     },
     {
       "home": "Hull City",
@@ -784,11 +748,11 @@
       "date": "2027-01-16",
       "kickoff_utc": "2027-01-16T15:00:00Z",
       "matchweek": 21,
-      "xg_home": 0.86,
-      "xg_away": 1.12,
-      "p_home": 0.2655,
-      "p_draw": 0.3319,
-      "p_away": 0.4026
+      "xg_home": 0.81,
+      "xg_away": 1.39,
+      "p_home": 0.2067,
+      "p_draw": 0.3022,
+      "p_away": 0.4912
     },
     {
       "home": "Liverpool",
@@ -796,11 +760,11 @@
       "date": "2027-01-16",
       "kickoff_utc": "2027-01-16T15:00:00Z",
       "matchweek": 21,
-      "xg_home": 2.27,
+      "xg_home": 2.26,
       "xg_away": 0.97,
-      "p_home": 0.6584,
-      "p_draw": 0.2029,
-      "p_away": 0.1387
+      "p_home": 0.6565,
+      "p_draw": 0.205,
+      "p_away": 0.1385
     },
     {
       "home": "Manchester City",
@@ -808,11 +772,11 @@
       "date": "2027-01-16",
       "kickoff_utc": "2027-01-16T15:00:00Z",
       "matchweek": 21,
-      "xg_home": 2.14,
-      "xg_away": 0.84,
-      "p_home": 0.6651,
-      "p_draw": 0.2093,
-      "p_away": 0.1256
+      "xg_home": 2.11,
+      "xg_away": 0.83,
+      "p_home": 0.66,
+      "p_draw": 0.2143,
+      "p_away": 0.1257
     },
     {
       "home": "Newcastle United",
@@ -820,11 +784,11 @@
       "date": "2027-01-16",
       "kickoff_utc": "2027-01-16T15:00:00Z",
       "matchweek": 21,
-      "xg_home": 1.77,
+      "xg_home": 1.76,
       "xg_away": 1.02,
-      "p_home": 0.5392,
-      "p_draw": 0.2549,
-      "p_away": 0.2059
+      "p_home": 0.5366,
+      "p_draw": 0.2577,
+      "p_away": 0.2058
     },
     {
       "home": "Aston Villa",
@@ -834,9 +798,9 @@
       "matchweek": 21,
       "xg_home": 1.94,
       "xg_away": 1.29,
-      "p_home": 0.5169,
-      "p_draw": 0.2394,
-      "p_away": 0.2438
+      "p_home": 0.5145,
+      "p_draw": 0.2416,
+      "p_away": 0.2439
     },
     {
       "home": "AFC Bournemouth",
@@ -846,9 +810,9 @@
       "matchweek": 21,
       "xg_home": 2.26,
       "xg_away": 0.87,
-      "p_home": 0.6789,
-      "p_draw": 0.1991,
-      "p_away": 0.122
+      "p_home": 0.6778,
+      "p_draw": 0.201,
+      "p_away": 0.1212
     },
     {
       "home": "Tottenham Hotspur",
@@ -856,11 +820,11 @@
       "date": "2027-01-17",
       "kickoff_utc": "2027-01-17T16:30:00Z",
       "matchweek": 21,
-      "xg_home": 1.29,
-      "xg_away": 1.15,
-      "p_home": 0.3868,
-      "p_draw": 0.2977,
-      "p_away": 0.3156
+      "xg_home": 1.26,
+      "xg_away": 1.23,
+      "p_home": 0.3585,
+      "p_draw": 0.2976,
+      "p_away": 0.3439
     },
     {
       "home": "Brentford",
@@ -868,11 +832,11 @@
       "date": "2027-01-18",
       "kickoff_utc": "2027-01-18T20:00:00Z",
       "matchweek": 21,
-      "xg_home": 1.44,
+      "xg_home": 1.43,
       "xg_away": 1.33,
-      "p_home": 0.3856,
-      "p_draw": 0.2769,
-      "p_away": 0.3375
+      "p_home": 0.3834,
+      "p_draw": 0.2799,
+      "p_away": 0.3367
     },
     {
       "home": "Fulham",
@@ -880,11 +844,11 @@
       "date": "2027-01-23",
       "kickoff_utc": "2027-01-23T15:00:00Z",
       "matchweek": 22,
-      "xg_home": 1.24,
+      "xg_home": 1.23,
       "xg_away": 1.46,
-      "p_home": 0.3089,
-      "p_draw": 0.2796,
-      "p_away": 0.4115
+      "p_home": 0.3062,
+      "p_draw": 0.2819,
+      "p_away": 0.4119
     },
     {
       "home": "Ipswich Town",
@@ -892,11 +856,11 @@
       "date": "2027-01-23",
       "kickoff_utc": "2027-01-23T15:00:00Z",
       "matchweek": 22,
-      "xg_home": 0.76,
-      "xg_away": 1.67,
-      "p_home": 0.1571,
-      "p_draw": 0.2616,
-      "p_away": 0.5812
+      "xg_home": 0.93,
+      "xg_away": 1.59,
+      "p_home": 0.2085,
+      "p_draw": 0.2763,
+      "p_away": 0.5152
     },
     {
       "home": "Arsenal",
@@ -906,9 +870,9 @@
       "matchweek": 22,
       "xg_home": 1.98,
       "xg_away": 0.85,
-      "p_home": 0.6297,
-      "p_draw": 0.2276,
-      "p_away": 0.1427
+      "p_home": 0.6277,
+      "p_draw": 0.2301,
+      "p_away": 0.1422
     },
     {
       "home": "Brighton and Hove Albion",
@@ -916,11 +880,11 @@
       "date": "2027-01-23",
       "kickoff_utc": "2027-01-23T20:00:00Z",
       "matchweek": 22,
-      "xg_home": 1.35,
-      "xg_away": 1.49,
-      "p_home": 0.3326,
-      "p_draw": 0.273,
-      "p_away": 0.3944
+      "xg_home": 1.32,
+      "xg_away": 1.46,
+      "p_home": 0.3283,
+      "p_draw": 0.2784,
+      "p_away": 0.3933
     },
     {
       "home": "Crystal Palace",
@@ -928,11 +892,11 @@
       "date": "2027-01-24",
       "kickoff_utc": "2027-01-24T14:00:00Z",
       "matchweek": 22,
-      "xg_home": 1.42,
+      "xg_home": 1.41,
       "xg_away": 1.38,
-      "p_home": 0.3725,
-      "p_draw": 0.2755,
-      "p_away": 0.3521
+      "p_home": 0.3686,
+      "p_draw": 0.2787,
+      "p_away": 0.3527
     },
     {
       "home": "Everton",
@@ -940,11 +904,11 @@
       "date": "2027-01-24",
       "kickoff_utc": "2027-01-24T14:00:00Z",
       "matchweek": 22,
-      "xg_home": 1.15,
-      "xg_away": 1.33,
-      "p_home": 0.31,
-      "p_draw": 0.2947,
-      "p_away": 0.3953
+      "xg_home": 1.13,
+      "xg_away": 1.3,
+      "p_home": 0.3084,
+      "p_draw": 0.3001,
+      "p_away": 0.3915
     },
     {
       "home": "Nottingham Forest",
@@ -954,9 +918,9 @@
       "matchweek": 22,
       "xg_home": 1.36,
       "xg_away": 1.2,
-      "p_home": 0.3934,
-      "p_draw": 0.2896,
-      "p_away": 0.3169
+      "p_home": 0.391,
+      "p_draw": 0.2922,
+      "p_away": 0.3168
     },
     {
       "home": "Sunderland",
@@ -965,10 +929,10 @@
       "kickoff_utc": "2027-01-24T14:00:00Z",
       "matchweek": 22,
       "xg_home": 1.74,
-      "xg_away": 0.87,
-      "p_home": 0.5699,
-      "p_draw": 0.2558,
-      "p_away": 0.1743
+      "xg_away": 0.86,
+      "p_home": 0.5708,
+      "p_draw": 0.2579,
+      "p_away": 0.1713
     },
     {
       "home": "Manchester United",
@@ -977,10 +941,10 @@
       "kickoff_utc": "2027-01-24T16:30:00Z",
       "matchweek": 22,
       "xg_home": 1.42,
-      "xg_away": 1.71,
-      "p_home": 0.309,
-      "p_draw": 0.2548,
-      "p_away": 0.4363
+      "xg_away": 1.72,
+      "p_home": 0.3068,
+      "p_draw": 0.2567,
+      "p_away": 0.4365
     },
     {
       "home": "Leeds United",
@@ -988,11 +952,11 @@
       "date": "2027-01-25",
       "kickoff_utc": "2027-01-25T20:00:00Z",
       "matchweek": 22,
-      "xg_home": 1.46,
-      "xg_away": 1.29,
-      "p_home": 0.4,
-      "p_draw": 0.2769,
-      "p_away": 0.323
+      "xg_home": 1.58,
+      "xg_away": 1.27,
+      "p_home": 0.4323,
+      "p_draw": 0.2717,
+      "p_away": 0.296
     },
     {
       "home": "Liverpool",
@@ -1000,11 +964,11 @@
       "date": "2027-01-30",
       "kickoff_utc": "2027-01-30T12:30:00Z",
       "matchweek": 23,
-      "xg_home": 1.87,
-      "xg_away": 0.85,
-      "p_home": 0.6041,
-      "p_draw": 0.2408,
-      "p_away": 0.1551
+      "xg_home": 1.82,
+      "xg_away": 0.84,
+      "p_home": 0.5964,
+      "p_draw": 0.2473,
+      "p_away": 0.1563
     },
     {
       "home": "Aston Villa",
@@ -1014,9 +978,9 @@
       "matchweek": 23,
       "xg_home": 2.61,
       "xg_away": 0.85,
-      "p_home": 0.7438,
-      "p_draw": 0.1642,
-      "p_away": 0.092
+      "p_home": 0.7435,
+      "p_draw": 0.1654,
+      "p_away": 0.0911
     },
     {
       "home": "Newcastle United",
@@ -1024,11 +988,11 @@
       "date": "2027-01-30",
       "kickoff_utc": "2027-01-30T15:00:00Z",
       "matchweek": 23,
-      "xg_home": 1.44,
+      "xg_home": 1.43,
       "xg_away": 1.41,
-      "p_home": 0.3706,
-      "p_draw": 0.2723,
-      "p_away": 0.3571
+      "p_home": 0.3682,
+      "p_draw": 0.2754,
+      "p_away": 0.3564
     },
     {
       "home": "Chelsea",
@@ -1038,9 +1002,9 @@
       "matchweek": 23,
       "xg_home": 1.77,
       "xg_away": 1.15,
-      "p_home": 0.5102,
-      "p_draw": 0.2547,
-      "p_away": 0.2351
+      "p_home": 0.508,
+      "p_draw": 0.2571,
+      "p_away": 0.2348
     },
     {
       "home": "AFC Bournemouth",
@@ -1050,9 +1014,9 @@
       "matchweek": 23,
       "xg_home": 1.57,
       "xg_away": 1.02,
-      "p_home": 0.4897,
-      "p_draw": 0.2755,
-      "p_away": 0.2348
+      "p_home": 0.4869,
+      "p_draw": 0.2783,
+      "p_away": 0.2347
     },
     {
       "home": "Coventry City",
@@ -1060,11 +1024,11 @@
       "date": "2027-01-31",
       "kickoff_utc": "2027-01-31T14:00:00Z",
       "matchweek": 23,
-      "xg_home": 1.01,
-      "xg_away": 1.7,
-      "p_home": 0.2141,
-      "p_draw": 0.2625,
-      "p_away": 0.5235
+      "xg_home": 0.98,
+      "xg_away": 1.83,
+      "p_home": 0.1879,
+      "p_draw": 0.2501,
+      "p_away": 0.562
     },
     {
       "home": "Hull City",
@@ -1072,11 +1036,11 @@
       "date": "2027-01-31",
       "kickoff_utc": "2027-01-31T14:00:00Z",
       "matchweek": 23,
-      "xg_home": 1.65,
-      "xg_away": 0.79,
-      "p_home": 0.5679,
-      "p_draw": 0.2655,
-      "p_away": 0.1666
+      "xg_home": 1.56,
+      "xg_away": 0.97,
+      "p_home": 0.4968,
+      "p_draw": 0.2797,
+      "p_away": 0.2235
     },
     {
       "home": "Tottenham Hotspur",
@@ -1084,11 +1048,11 @@
       "date": "2027-01-31",
       "kickoff_utc": "2027-01-31T14:00:00Z",
       "matchweek": 23,
-      "xg_home": 1.38,
+      "xg_home": 1.37,
       "xg_away": 0.95,
-      "p_home": 0.4573,
-      "p_draw": 0.2975,
-      "p_away": 0.2451
+      "p_home": 0.4533,
+      "p_draw": 0.3013,
+      "p_away": 0.2453
     },
     {
       "home": "Manchester City",
@@ -1096,11 +1060,11 @@
       "date": "2027-01-31",
       "kickoff_utc": "2027-01-31T16:30:00Z",
       "matchweek": 23,
-      "xg_home": 1.34,
-      "xg_away": 1.22,
-      "p_home": 0.384,
-      "p_draw": 0.2895,
-      "p_away": 0.3265
+      "xg_home": 1.32,
+      "xg_away": 1.21,
+      "p_home": 0.3797,
+      "p_draw": 0.2948,
+      "p_away": 0.3255
     },
     {
       "home": "Brentford",
@@ -1108,11 +1072,11 @@
       "date": "2027-02-01",
       "kickoff_utc": "2027-02-01T20:00:00Z",
       "matchweek": 23,
-      "xg_home": 1.89,
+      "xg_home": 1.88,
       "xg_away": 1.25,
-      "p_home": 0.5139,
-      "p_draw": 0.2443,
-      "p_away": 0.2418
+      "p_home": 0.5114,
+      "p_draw": 0.2466,
+      "p_away": 0.242
     },
     {
       "home": "Leeds United",
@@ -1120,11 +1084,11 @@
       "date": "2027-02-05",
       "kickoff_utc": "2027-02-05T20:00:00Z",
       "matchweek": 24,
-      "xg_home": 1.4,
-      "xg_away": 1.09,
-      "p_home": 0.4281,
-      "p_draw": 0.2913,
-      "p_away": 0.2806
+      "xg_home": 1.5,
+      "xg_away": 1.07,
+      "p_home": 0.4602,
+      "p_draw": 0.2839,
+      "p_away": 0.2559
     },
     {
       "home": "Ipswich Town",
@@ -1132,11 +1096,11 @@
       "date": "2027-02-06",
       "kickoff_utc": "2027-02-06T12:30:00Z",
       "matchweek": 24,
-      "xg_home": 1.11,
+      "xg_home": 1.09,
       "xg_away": 1.74,
-      "p_home": 0.2304,
-      "p_draw": 0.2581,
-      "p_away": 0.5115
+      "p_home": 0.2262,
+      "p_draw": 0.2604,
+      "p_away": 0.5135
     },
     {
       "home": "Brighton and Hove Albion",
@@ -1144,11 +1108,11 @@
       "date": "2027-02-06",
       "kickoff_utc": "2027-02-06T15:00:00Z",
       "matchweek": 24,
-      "xg_home": 1.24,
-      "xg_away": 0.95,
-      "p_home": 0.4154,
-      "p_draw": 0.3135,
-      "p_away": 0.2711
+      "xg_home": 1.52,
+      "xg_away": 0.9,
+      "p_home": 0.5039,
+      "p_draw": 0.2852,
+      "p_away": 0.2108
     },
     {
       "home": "Crystal Palace",
@@ -1156,11 +1120,11 @@
       "date": "2027-02-06",
       "kickoff_utc": "2027-02-06T15:00:00Z",
       "matchweek": 24,
-      "xg_home": 2.11,
-      "xg_away": 1.08,
-      "p_home": 0.6007,
-      "p_draw": 0.2224,
-      "p_away": 0.1769
+      "xg_home": 2.1,
+      "xg_away": 1.07,
+      "p_home": 0.6001,
+      "p_draw": 0.2247,
+      "p_away": 0.1752
     },
     {
       "home": "Nottingham Forest",
@@ -1169,10 +1133,10 @@
       "kickoff_utc": "2027-02-06T15:00:00Z",
       "matchweek": 24,
       "xg_home": 1.28,
-      "xg_away": 1.34,
-      "p_home": 0.3419,
-      "p_draw": 0.2864,
-      "p_away": 0.3717
+      "xg_away": 1.35,
+      "p_home": 0.3391,
+      "p_draw": 0.2887,
+      "p_away": 0.3722
     },
     {
       "home": "Sunderland",
@@ -1180,11 +1144,11 @@
       "date": "2027-02-06",
       "kickoff_utc": "2027-02-06T15:00:00Z",
       "matchweek": 24,
-      "xg_home": 1.12,
+      "xg_home": 1.13,
       "xg_away": 1.34,
-      "p_home": 0.3008,
-      "p_draw": 0.2948,
-      "p_away": 0.4044
+      "p_home": 0.2998,
+      "p_draw": 0.2972,
+      "p_away": 0.4031
     },
     {
       "home": "Manchester United",
@@ -1194,9 +1158,9 @@
       "matchweek": 24,
       "xg_home": 1.72,
       "xg_away": 1.61,
-      "p_home": 0.4001,
-      "p_draw": 0.2474,
-      "p_away": 0.3525
+      "p_home": 0.398,
+      "p_draw": 0.2494,
+      "p_away": 0.3526
     },
     {
       "home": "Everton",
@@ -1204,11 +1168,11 @@
       "date": "2027-02-07",
       "kickoff_utc": "2027-02-07T14:00:00Z",
       "matchweek": 24,
-      "xg_home": 1.22,
-      "xg_away": 1.33,
-      "p_home": 0.3279,
-      "p_draw": 0.2905,
-      "p_away": 0.3816
+      "xg_home": 1.2,
+      "xg_away": 1.31,
+      "p_home": 0.3262,
+      "p_draw": 0.2961,
+      "p_away": 0.3777
     },
     {
       "home": "Fulham",
@@ -1216,11 +1180,11 @@
       "date": "2027-02-07",
       "kickoff_utc": "2027-02-07T14:00:00Z",
       "matchweek": 24,
-      "xg_home": 0.97,
-      "xg_away": 1.82,
-      "p_home": 0.1884,
-      "p_draw": 0.2489,
-      "p_away": 0.5627
+      "xg_home": 0.95,
+      "xg_away": 1.8,
+      "p_home": 0.1864,
+      "p_draw": 0.2534,
+      "p_away": 0.5602
     },
     {
       "home": "Arsenal",
@@ -1230,9 +1194,9 @@
       "matchweek": 24,
       "xg_home": 1.71,
       "xg_away": 0.95,
-      "p_home": 0.5413,
-      "p_draw": 0.2607,
-      "p_away": 0.1979
+      "p_home": 0.5391,
+      "p_draw": 0.2634,
+      "p_away": 0.1975
     },
     {
       "home": "Aston Villa",
@@ -1242,9 +1206,9 @@
       "matchweek": 25,
       "xg_home": 1.76,
       "xg_away": 1.2,
-      "p_home": 0.4963,
-      "p_draw": 0.2551,
-      "p_away": 0.2486
+      "p_home": 0.4945,
+      "p_draw": 0.2574,
+      "p_away": 0.2481
     },
     {
       "home": "Crystal Palace",
@@ -1253,10 +1217,10 @@
       "kickoff_utc": "2027-02-09T19:30:00Z",
       "matchweek": 25,
       "xg_home": 1.31,
-      "xg_away": 1.61,
-      "p_home": 0.3006,
-      "p_draw": 0.2652,
-      "p_away": 0.4343
+      "xg_away": 1.62,
+      "p_home": 0.2982,
+      "p_draw": 0.2671,
+      "p_away": 0.4348
     },
     {
       "home": "Hull City",
@@ -1264,11 +1228,11 @@
       "date": "2027-02-09",
       "kickoff_utc": "2027-02-09T19:30:00Z",
       "matchweek": 25,
-      "xg_home": 1.33,
-      "xg_away": 0.65,
-      "p_home": 0.5199,
-      "p_draw": 0.3087,
-      "p_away": 0.1714
+      "xg_home": 1.25,
+      "xg_away": 0.81,
+      "p_home": 0.4545,
+      "p_draw": 0.3197,
+      "p_away": 0.2258
     },
     {
       "home": "Manchester United",
@@ -1277,10 +1241,10 @@
       "kickoff_utc": "2027-02-09T20:15:00Z",
       "matchweek": 25,
       "xg_home": 1.38,
-      "xg_away": 1.56,
-      "p_home": 0.3274,
-      "p_draw": 0.2664,
-      "p_away": 0.4062
+      "xg_away": 1.55,
+      "p_home": 0.3256,
+      "p_draw": 0.2693,
+      "p_away": 0.4051
     },
     {
       "home": "Coventry City",
@@ -1288,11 +1252,11 @@
       "date": "2027-02-10",
       "kickoff_utc": "2027-02-10T19:30:00Z",
       "matchweek": 25,
-      "xg_home": 0.98,
+      "xg_home": 0.97,
       "xg_away": 2.35,
-      "p_home": 0.1343,
-      "p_draw": 0.1958,
-      "p_away": 0.6699
+      "p_home": 0.1313,
+      "p_draw": 0.1967,
+      "p_away": 0.672
     },
     {
       "home": "Everton",
@@ -1300,11 +1264,11 @@
       "date": "2027-02-10",
       "kickoff_utc": "2027-02-10T19:30:00Z",
       "matchweek": 25,
-      "xg_home": 1.08,
-      "xg_away": 1.08,
-      "p_home": 0.3396,
-      "p_draw": 0.3199,
-      "p_away": 0.3405
+      "xg_home": 1.04,
+      "xg_away": 1.15,
+      "p_home": 0.314,
+      "p_draw": 0.3198,
+      "p_away": 0.3662
     },
     {
       "home": "Fulham",
@@ -1314,9 +1278,9 @@
       "matchweek": 25,
       "xg_home": 1.24,
       "xg_away": 1.13,
-      "p_home": 0.3756,
-      "p_draw": 0.3036,
-      "p_away": 0.3208
+      "p_home": 0.3732,
+      "p_draw": 0.3064,
+      "p_away": 0.3204
     },
     {
       "home": "Newcastle United",
@@ -1326,9 +1290,9 @@
       "matchweek": 25,
       "xg_home": 1.8,
       "xg_away": 1.46,
-      "p_home": 0.4481,
-      "p_draw": 0.2477,
-      "p_away": 0.3042
+      "p_home": 0.4455,
+      "p_draw": 0.25,
+      "p_away": 0.3045
     },
     {
       "home": "Tottenham Hotspur",
@@ -1336,11 +1300,11 @@
       "date": "2027-02-10",
       "kickoff_utc": "2027-02-10T20:15:00Z",
       "matchweek": 25,
-      "xg_home": 1.12,
-      "xg_away": 1.8,
-      "p_home": 0.2245,
-      "p_draw": 0.2518,
-      "p_away": 0.5237
+      "xg_home": 1.1,
+      "xg_away": 1.77,
+      "p_home": 0.2229,
+      "p_draw": 0.2574,
+      "p_away": 0.5197
     },
     {
       "home": "Ipswich Town",
@@ -1349,10 +1313,10 @@
       "kickoff_utc": "2027-02-11T20:00:00Z",
       "matchweek": 25,
       "xg_home": 0.66,
-      "xg_away": 2.36,
-      "p_home": 0.0791,
-      "p_draw": 0.1747,
-      "p_away": 0.7463
+      "xg_away": 2.37,
+      "p_home": 0.0771,
+      "p_draw": 0.175,
+      "p_away": 0.7479
     },
     {
       "home": "Arsenal",
@@ -1362,9 +1326,9 @@
       "matchweek": 26,
       "xg_home": 2.04,
       "xg_away": 0.62,
-      "p_home": 0.6988,
-      "p_draw": 0.2074,
-      "p_away": 0.0938
+      "p_home": 0.6969,
+      "p_draw": 0.2098,
+      "p_away": 0.0933
     },
     {
       "home": "AFC Bournemouth",
@@ -1372,11 +1336,11 @@
       "date": "2027-02-20",
       "kickoff_utc": "2027-02-20T15:00:00Z",
       "matchweek": 26,
-      "xg_home": 1.79,
+      "xg_home": 1.78,
       "xg_away": 1.12,
-      "p_home": 0.5194,
-      "p_draw": 0.2533,
-      "p_away": 0.2273
+      "p_home": 0.5167,
+      "p_draw": 0.2558,
+      "p_away": 0.2275
     },
     {
       "home": "Brentford",
@@ -1384,11 +1348,11 @@
       "date": "2027-02-20",
       "kickoff_utc": "2027-02-20T15:00:00Z",
       "matchweek": 26,
-      "xg_home": 2.59,
+      "xg_home": 2.58,
       "xg_away": 0.86,
-      "p_home": 0.7369,
-      "p_draw": 0.1673,
-      "p_away": 0.0959
+      "p_home": 0.7364,
+      "p_draw": 0.1689,
+      "p_away": 0.0947
     },
     {
       "home": "Chelsea",
@@ -1398,9 +1362,9 @@
       "matchweek": 26,
       "xg_home": 2.69,
       "xg_away": 0.91,
-      "p_home": 0.7427,
-      "p_draw": 0.1612,
-      "p_away": 0.0961
+      "p_home": 0.7421,
+      "p_draw": 0.1625,
+      "p_away": 0.0953
     },
     {
       "home": "Leeds United",
@@ -1408,11 +1372,11 @@
       "date": "2027-02-20",
       "kickoff_utc": "2027-02-20T15:00:00Z",
       "matchweek": 26,
-      "xg_home": 1.36,
-      "xg_away": 1.26,
-      "p_home": 0.3816,
-      "p_draw": 0.2863,
-      "p_away": 0.3321
+      "xg_home": 1.47,
+      "xg_away": 1.23,
+      "p_home": 0.4123,
+      "p_draw": 0.2818,
+      "p_away": 0.3059
     },
     {
       "home": "Sunderland",
@@ -1420,11 +1384,11 @@
       "date": "2027-02-20",
       "kickoff_utc": "2027-02-20T15:00:00Z",
       "matchweek": 26,
-      "xg_home": 1.11,
-      "xg_away": 0.93,
-      "p_home": 0.3832,
-      "p_draw": 0.3286,
-      "p_away": 0.2882
+      "xg_home": 1.09,
+      "xg_away": 0.92,
+      "p_home": 0.3785,
+      "p_draw": 0.3345,
+      "p_away": 0.287
     },
     {
       "home": "Manchester City",
@@ -1432,11 +1396,11 @@
       "date": "2027-02-20",
       "kickoff_utc": "2027-02-20T17:30:00Z",
       "matchweek": 26,
-      "xg_home": 2.19,
-      "xg_away": 1.06,
-      "p_home": 0.6229,
-      "p_draw": 0.2135,
-      "p_away": 0.1636
+      "xg_home": 2.15,
+      "xg_away": 1.04,
+      "p_home": 0.6178,
+      "p_draw": 0.2185,
+      "p_away": 0.1638
     },
     {
       "home": "Liverpool",
@@ -1444,11 +1408,11 @@
       "date": "2027-02-21",
       "kickoff_utc": "2027-02-21T14:00:00Z",
       "matchweek": 26,
-      "xg_home": 1.36,
-      "xg_away": 0.97,
-      "p_home": 0.4442,
-      "p_draw": 0.2992,
-      "p_away": 0.2566
+      "xg_home": 1.67,
+      "xg_away": 0.93,
+      "p_home": 0.5378,
+      "p_draw": 0.2668,
+      "p_away": 0.1954
     },
     {
       "home": "Nottingham Forest",
@@ -1456,11 +1420,11 @@
       "date": "2027-02-21",
       "kickoff_utc": "2027-02-21T16:30:00Z",
       "matchweek": 26,
-      "xg_home": 1.5,
+      "xg_home": 1.49,
       "xg_away": 1.29,
-      "p_home": 0.4095,
-      "p_draw": 0.2747,
-      "p_away": 0.3158
+      "p_home": 0.4064,
+      "p_draw": 0.2772,
+      "p_away": 0.3164
     },
     {
       "home": "Brighton and Hove Albion",
@@ -1468,11 +1432,11 @@
       "date": "2027-02-22",
       "kickoff_utc": "2027-02-22T20:00:00Z",
       "matchweek": 26,
-      "xg_home": 1.8,
-      "xg_away": 0.99,
-      "p_home": 0.5533,
-      "p_draw": 0.2517,
-      "p_away": 0.195
+      "xg_home": 1.77,
+      "xg_away": 0.98,
+      "p_home": 0.5477,
+      "p_draw": 0.2564,
+      "p_away": 0.196
     },
     {
       "home": "Fulham",
@@ -1480,11 +1444,11 @@
       "date": "2027-02-26",
       "kickoff_utc": "2027-02-26T20:00:00Z",
       "matchweek": 27,
-      "xg_home": 1.12,
-      "xg_away": 1.16,
-      "p_home": 0.3367,
-      "p_draw": 0.3105,
-      "p_away": 0.3529
+      "xg_home": 1.1,
+      "xg_away": 1.25,
+      "p_home": 0.3097,
+      "p_draw": 0.3069,
+      "p_away": 0.3835
     },
     {
       "home": "Hull City",
@@ -1492,11 +1456,11 @@
       "date": "2027-02-27",
       "kickoff_utc": "2027-02-27T12:30:00Z",
       "matchweek": 27,
-      "xg_home": 1.08,
-      "xg_away": 1.24,
-      "p_home": 0.3062,
-      "p_draw": 0.3063,
-      "p_away": 0.3876
+      "xg_home": 1.0,
+      "xg_away": 1.51,
+      "p_home": 0.238,
+      "p_draw": 0.2844,
+      "p_away": 0.4776
     },
     {
       "home": "Coventry City",
@@ -1504,11 +1468,11 @@
       "date": "2027-02-27",
       "kickoff_utc": "2027-02-27T15:00:00Z",
       "matchweek": 27,
-      "xg_home": 1.14,
+      "xg_home": 1.13,
       "xg_away": 1.85,
-      "p_home": 0.2229,
-      "p_draw": 0.2471,
-      "p_away": 0.53
+      "p_home": 0.219,
+      "p_draw": 0.2492,
+      "p_away": 0.5318
     },
     {
       "home": "Crystal Palace",
@@ -1516,11 +1480,11 @@
       "date": "2027-02-27",
       "kickoff_utc": "2027-02-27T15:00:00Z",
       "matchweek": 27,
-      "xg_home": 1.32,
+      "xg_home": 1.31,
       "xg_away": 1.09,
-      "p_home": 0.4065,
-      "p_draw": 0.2987,
-      "p_away": 0.2948
+      "p_home": 0.4025,
+      "p_draw": 0.3014,
+      "p_away": 0.2961
     },
     {
       "home": "Everton",
@@ -1528,11 +1492,11 @@
       "date": "2027-02-27",
       "kickoff_utc": "2027-02-27T15:00:00Z",
       "matchweek": 27,
-      "xg_home": 1.19,
-      "xg_away": 1.05,
-      "p_home": 0.378,
-      "p_draw": 0.3123,
-      "p_away": 0.3097
+      "xg_home": 1.17,
+      "xg_away": 1.03,
+      "p_home": 0.3758,
+      "p_draw": 0.3179,
+      "p_away": 0.3062
     },
     {
       "home": "Ipswich Town",
@@ -1540,11 +1504,11 @@
       "date": "2027-02-27",
       "kickoff_utc": "2027-02-27T15:00:00Z",
       "matchweek": 27,
-      "xg_home": 0.91,
+      "xg_home": 0.9,
       "xg_away": 2.09,
-      "p_home": 0.1443,
-      "p_draw": 0.2178,
-      "p_away": 0.6378
+      "p_home": 0.1421,
+      "p_draw": 0.2197,
+      "p_away": 0.6382
     },
     {
       "home": "Newcastle United",
@@ -1552,11 +1516,11 @@
       "date": "2027-02-27",
       "kickoff_utc": "2027-02-27T15:00:00Z",
       "matchweek": 27,
-      "xg_home": 1.62,
-      "xg_away": 1.37,
-      "p_home": 0.4219,
-      "p_draw": 0.2629,
-      "p_away": 0.3153
+      "xg_home": 1.61,
+      "xg_away": 1.38,
+      "p_home": 0.4192,
+      "p_draw": 0.2652,
+      "p_away": 0.3156
     },
     {
       "home": "Tottenham Hotspur",
@@ -1564,11 +1528,11 @@
       "date": "2027-02-27",
       "kickoff_utc": "2027-02-27T17:30:00Z",
       "matchweek": 27,
-      "xg_home": 1.26,
-      "xg_away": 1.59,
-      "p_home": 0.292,
-      "p_draw": 0.2688,
-      "p_away": 0.4391
+      "xg_home": 1.25,
+      "xg_away": 1.58,
+      "p_home": 0.2902,
+      "p_draw": 0.2719,
+      "p_away": 0.4379
     },
     {
       "home": "Aston Villa",
@@ -1578,8 +1542,8 @@
       "matchweek": 27,
       "xg_home": 1.85,
       "xg_away": 1.43,
-      "p_home": 0.4661,
-      "p_draw": 0.2451,
+      "p_home": 0.464,
+      "p_draw": 0.2472,
       "p_away": 0.2887
     },
     {
@@ -1588,11 +1552,11 @@
       "date": "2027-02-28",
       "kickoff_utc": "2027-02-28T16:30:00Z",
       "matchweek": 27,
-      "xg_home": 1.01,
+      "xg_home": 1.0,
       "xg_away": 1.76,
-      "p_home": 0.2044,
-      "p_draw": 0.2559,
-      "p_away": 0.5397
+      "p_home": 0.2023,
+      "p_draw": 0.2579,
+      "p_away": 0.5398
     },
     {
       "home": "AFC Bournemouth",
@@ -1600,11 +1564,11 @@
       "date": "2027-03-03",
       "kickoff_utc": "2027-03-03T20:00:00Z",
       "matchweek": 28,
-      "xg_home": 1.56,
-      "xg_away": 1.18,
-      "p_home": 0.4501,
-      "p_draw": 0.2737,
-      "p_away": 0.2762
+      "xg_home": 1.54,
+      "xg_away": 1.17,
+      "p_home": 0.4456,
+      "p_draw": 0.2774,
+      "p_away": 0.277
     },
     {
       "home": "Arsenal",
@@ -1612,11 +1576,11 @@
       "date": "2027-03-03",
       "kickoff_utc": "2027-03-03T20:00:00Z",
       "matchweek": 28,
-      "xg_home": 2.33,
+      "xg_home": 2.32,
       "xg_away": 0.69,
-      "p_home": 0.7348,
-      "p_draw": 0.1802,
-      "p_away": 0.085
+      "p_home": 0.7331,
+      "p_draw": 0.1822,
+      "p_away": 0.0846
     },
     {
       "home": "Brentford",
@@ -1626,9 +1590,9 @@
       "matchweek": 28,
       "xg_home": 2.53,
       "xg_away": 0.82,
-      "p_home": 0.7382,
-      "p_draw": 0.1693,
-      "p_away": 0.0926
+      "p_home": 0.7378,
+      "p_draw": 0.1705,
+      "p_away": 0.0916
     },
     {
       "home": "Brighton and Hove Albion",
@@ -1636,11 +1600,11 @@
       "date": "2027-03-03",
       "kickoff_utc": "2027-03-03T20:00:00Z",
       "matchweek": 28,
-      "xg_home": 1.81,
+      "xg_home": 1.8,
       "xg_away": 0.86,
-      "p_home": 0.5895,
-      "p_draw": 0.2471,
-      "p_away": 0.1634
+      "p_home": 0.5857,
+      "p_draw": 0.2508,
+      "p_away": 0.1635
     },
     {
       "home": "Chelsea",
@@ -1648,11 +1612,11 @@
       "date": "2027-03-03",
       "kickoff_utc": "2027-03-03T20:00:00Z",
       "matchweek": 28,
-      "xg_home": 2.75,
+      "xg_home": 2.74,
       "xg_away": 0.96,
-      "p_home": 0.7409,
-      "p_draw": 0.1594,
-      "p_away": 0.0997
+      "p_home": 0.7402,
+      "p_draw": 0.1611,
+      "p_away": 0.0987
     },
     {
       "home": "Leeds United",
@@ -1660,11 +1624,11 @@
       "date": "2027-03-03",
       "kickoff_utc": "2027-03-03T20:00:00Z",
       "matchweek": 28,
-      "xg_home": 0.98,
-      "xg_away": 1.0,
-      "p_home": 0.3267,
-      "p_draw": 0.336,
-      "p_away": 0.3373
+      "xg_home": 1.3,
+      "xg_away": 0.93,
+      "p_home": 0.4374,
+      "p_draw": 0.3095,
+      "p_away": 0.2531
     },
     {
       "home": "Liverpool",
@@ -1672,11 +1636,11 @@
       "date": "2027-03-03",
       "kickoff_utc": "2027-03-03T20:00:00Z",
       "matchweek": 28,
-      "xg_home": 1.89,
-      "xg_away": 1.22,
-      "p_home": 0.5192,
-      "p_draw": 0.2443,
-      "p_away": 0.2365
+      "xg_home": 1.88,
+      "xg_away": 1.23,
+      "p_home": 0.5167,
+      "p_draw": 0.2466,
+      "p_away": 0.2367
     },
     {
       "home": "Manchester City",
@@ -1684,11 +1648,11 @@
       "date": "2027-03-03",
       "kickoff_utc": "2027-03-03T20:00:00Z",
       "matchweek": 28,
-      "xg_home": 2.12,
-      "xg_away": 0.75,
-      "p_home": 0.6812,
-      "p_draw": 0.2071,
-      "p_away": 0.1117
+      "xg_home": 2.04,
+      "xg_away": 0.73,
+      "p_home": 0.6699,
+      "p_draw": 0.2166,
+      "p_away": 0.1134
     },
     {
       "home": "Nottingham Forest",
@@ -1696,11 +1660,11 @@
       "date": "2027-03-03",
       "kickoff_utc": "2027-03-03T20:00:00Z",
       "matchweek": 28,
-      "xg_home": 1.36,
+      "xg_home": 1.35,
       "xg_away": 1.35,
-      "p_home": 0.3613,
-      "p_draw": 0.2814,
-      "p_away": 0.3573
+      "p_home": 0.3586,
+      "p_draw": 0.2839,
+      "p_away": 0.3575
     },
     {
       "home": "Sunderland",
@@ -1710,9 +1674,9 @@
       "matchweek": 28,
       "xg_home": 1.27,
       "xg_away": 1.25,
-      "p_home": 0.358,
-      "p_draw": 0.2931,
-      "p_away": 0.3489
+      "p_home": 0.357,
+      "p_draw": 0.2956,
+      "p_away": 0.3475
     },
     {
       "home": "AFC Bournemouth",
@@ -1722,9 +1686,9 @@
       "matchweek": 29,
       "xg_home": 1.52,
       "xg_away": 1.38,
-      "p_home": 0.397,
-      "p_draw": 0.2689,
-      "p_away": 0.3342
+      "p_home": 0.3942,
+      "p_draw": 0.2713,
+      "p_away": 0.3345
     },
     {
       "home": "Aston Villa",
@@ -1732,11 +1696,11 @@
       "date": "2027-03-13",
       "kickoff_utc": "2027-03-13T15:00:00Z",
       "matchweek": 29,
-      "xg_home": 1.24,
-      "xg_away": 1.1,
-      "p_home": 0.3809,
-      "p_draw": 0.3049,
-      "p_away": 0.3142
+      "xg_home": 1.53,
+      "xg_away": 1.05,
+      "p_home": 0.4707,
+      "p_draw": 0.2821,
+      "p_away": 0.2473
     },
     {
       "home": "Chelsea",
@@ -1745,10 +1709,10 @@
       "kickoff_utc": "2027-03-13T15:00:00Z",
       "matchweek": 29,
       "xg_home": 1.11,
-      "xg_away": 1.67,
-      "p_home": 0.2419,
-      "p_draw": 0.2644,
-      "p_away": 0.4937
+      "xg_away": 1.68,
+      "p_home": 0.2394,
+      "p_draw": 0.2664,
+      "p_away": 0.4942
     },
     {
       "home": "Coventry City",
@@ -1756,11 +1720,11 @@
       "date": "2027-03-13",
       "kickoff_utc": "2027-03-13T15:00:00Z",
       "matchweek": 29,
-      "xg_home": 0.87,
-      "xg_away": 2.67,
-      "p_home": 0.0918,
-      "p_draw": 0.1605,
-      "p_away": 0.7478
+      "xg_home": 0.85,
+      "xg_away": 2.63,
+      "p_home": 0.0902,
+      "p_draw": 0.1637,
+      "p_away": 0.7461
     },
     {
       "home": "Crystal Palace",
@@ -1768,11 +1732,11 @@
       "date": "2027-03-13",
       "kickoff_utc": "2027-03-13T15:00:00Z",
       "matchweek": 29,
-      "xg_home": 1.44,
+      "xg_home": 1.43,
       "xg_away": 1.2,
-      "p_home": 0.4139,
-      "p_draw": 0.2834,
-      "p_away": 0.3027
+      "p_home": 0.4115,
+      "p_draw": 0.286,
+      "p_away": 0.3025
     },
     {
       "home": "Leeds United",
@@ -1780,11 +1744,11 @@
       "date": "2027-03-13",
       "kickoff_utc": "2027-03-13T15:00:00Z",
       "matchweek": 29,
-      "xg_home": 1.17,
-      "xg_away": 1.25,
-      "p_home": 0.3308,
-      "p_draw": 0.2994,
-      "p_away": 0.3698
+      "xg_home": 1.26,
+      "xg_away": 1.23,
+      "p_home": 0.3589,
+      "p_draw": 0.2981,
+      "p_away": 0.343
     },
     {
       "home": "Liverpool",
@@ -1794,9 +1758,9 @@
       "matchweek": 29,
       "xg_home": 2.86,
       "xg_away": 0.75,
-      "p_home": 0.7998,
-      "p_draw": 0.1358,
-      "p_away": 0.0644
+      "p_home": 0.7995,
+      "p_draw": 0.1368,
+      "p_away": 0.0636
     },
     {
       "home": "Manchester United",
@@ -1804,11 +1768,11 @@
       "date": "2027-03-13",
       "kickoff_utc": "2027-03-13T15:00:00Z",
       "matchweek": 29,
-      "xg_home": 1.59,
-      "xg_away": 1.08,
-      "p_home": 0.4791,
-      "p_draw": 0.2731,
-      "p_away": 0.2478
+      "xg_home": 1.55,
+      "xg_away": 1.07,
+      "p_home": 0.4721,
+      "p_draw": 0.2791,
+      "p_away": 0.2488
     },
     {
       "home": "Sunderland",
@@ -1818,9 +1782,9 @@
       "matchweek": 29,
       "xg_home": 1.09,
       "xg_away": 1.3,
-      "p_home": 0.2973,
-      "p_draw": 0.3003,
-      "p_away": 0.4024
+      "p_home": 0.2964,
+      "p_draw": 0.3027,
+      "p_away": 0.4009
     },
     {
       "home": "Tottenham Hotspur",
@@ -1828,11 +1792,11 @@
       "date": "2027-03-13",
       "kickoff_utc": "2027-03-13T15:00:00Z",
       "matchweek": 29,
-      "xg_home": 1.43,
-      "xg_away": 1.12,
-      "p_home": 0.4293,
-      "p_draw": 0.2876,
-      "p_away": 0.2832
+      "xg_home": 1.42,
+      "xg_away": 1.11,
+      "p_home": 0.4273,
+      "p_draw": 0.2909,
+      "p_away": 0.2817
     },
     {
       "home": "Arsenal",
@@ -1840,11 +1804,11 @@
       "date": "2027-03-20",
       "kickoff_utc": "2027-03-20T15:00:00Z",
       "matchweek": 30,
-      "xg_home": 1.88,
+      "xg_home": 1.87,
       "xg_away": 0.57,
-      "p_home": 0.6801,
-      "p_draw": 0.2246,
-      "p_away": 0.0953
+      "p_home": 0.6768,
+      "p_draw": 0.2278,
+      "p_away": 0.0955
     },
     {
       "home": "Brentford",
@@ -1854,9 +1818,9 @@
       "matchweek": 30,
       "xg_home": 1.71,
       "xg_away": 1.16,
-      "p_home": 0.4934,
-      "p_draw": 0.2602,
-      "p_away": 0.2464
+      "p_home": 0.4915,
+      "p_draw": 0.2625,
+      "p_away": 0.246
     },
     {
       "home": "Brighton and Hove Albion",
@@ -1864,11 +1828,11 @@
       "date": "2027-03-20",
       "kickoff_utc": "2027-03-20T15:00:00Z",
       "matchweek": 30,
-      "xg_home": 2.66,
-      "xg_away": 0.77,
-      "p_home": 0.768,
-      "p_draw": 0.1543,
-      "p_away": 0.0777
+      "xg_home": 2.64,
+      "xg_away": 0.76,
+      "p_home": 0.7657,
+      "p_draw": 0.1571,
+      "p_away": 0.0772
     },
     {
       "home": "Everton",
@@ -1876,11 +1840,11 @@
       "date": "2027-03-20",
       "kickoff_utc": "2027-03-20T15:00:00Z",
       "matchweek": 30,
-      "xg_home": 1.25,
-      "xg_away": 1.13,
-      "p_home": 0.3762,
-      "p_draw": 0.3024,
-      "p_away": 0.3214
+      "xg_home": 1.22,
+      "xg_away": 1.11,
+      "p_home": 0.3725,
+      "p_draw": 0.3089,
+      "p_away": 0.3186
     },
     {
       "home": "Fulham",
@@ -1889,10 +1853,10 @@
       "kickoff_utc": "2027-03-20T15:00:00Z",
       "matchweek": 30,
       "xg_home": 1.09,
-      "xg_away": 1.6,
-      "p_home": 0.2483,
-      "p_draw": 0.2714,
-      "p_away": 0.4803
+      "xg_away": 1.61,
+      "p_home": 0.2459,
+      "p_draw": 0.2735,
+      "p_away": 0.4806
     },
     {
       "home": "Hull City",
@@ -1900,11 +1864,11 @@
       "date": "2027-03-20",
       "kickoff_utc": "2027-03-20T15:00:00Z",
       "matchweek": 30,
-      "xg_home": 1.47,
-      "xg_away": 1.03,
-      "p_home": 0.4626,
-      "p_draw": 0.2855,
-      "p_away": 0.2518
+      "xg_home": 1.39,
+      "xg_away": 1.27,
+      "p_home": 0.3859,
+      "p_draw": 0.2856,
+      "p_away": 0.3285
     },
     {
       "home": "Ipswich Town",
@@ -1912,11 +1876,11 @@
       "date": "2027-03-20",
       "kickoff_utc": "2027-03-20T15:00:00Z",
       "matchweek": 30,
-      "xg_home": 1.27,
+      "xg_home": 1.26,
       "xg_away": 1.66,
-      "p_home": 0.2824,
-      "p_draw": 0.2629,
-      "p_away": 0.4547
+      "p_home": 0.2786,
+      "p_draw": 0.2647,
+      "p_away": 0.4567
     },
     {
       "home": "Manchester City",
@@ -1924,11 +1888,11 @@
       "date": "2027-03-20",
       "kickoff_utc": "2027-03-20T15:00:00Z",
       "matchweek": 30,
-      "xg_home": 2.42,
-      "xg_away": 1.01,
-      "p_home": 0.6764,
-      "p_draw": 0.1905,
-      "p_away": 0.1331
+      "xg_home": 2.38,
+      "xg_away": 1.0,
+      "p_home": 0.6709,
+      "p_draw": 0.1953,
+      "p_away": 0.1337
     },
     {
       "home": "Newcastle United",
@@ -1936,11 +1900,11 @@
       "date": "2027-03-20",
       "kickoff_utc": "2027-03-20T15:00:00Z",
       "matchweek": 30,
-      "xg_home": 1.52,
-      "xg_away": 1.12,
-      "p_home": 0.4532,
-      "p_draw": 0.2786,
-      "p_away": 0.2682
+      "xg_home": 1.49,
+      "xg_away": 1.21,
+      "p_home": 0.4229,
+      "p_draw": 0.281,
+      "p_away": 0.296
     },
     {
       "home": "Nottingham Forest",
@@ -1948,11 +1912,11 @@
       "date": "2027-03-20",
       "kickoff_utc": "2027-03-20T15:00:00Z",
       "matchweek": 30,
-      "xg_home": 1.33,
-      "xg_away": 1.38,
-      "p_home": 0.3462,
-      "p_draw": 0.2809,
-      "p_away": 0.3729
+      "xg_home": 1.32,
+      "xg_away": 1.39,
+      "p_home": 0.3432,
+      "p_draw": 0.2832,
+      "p_away": 0.3735
     },
     {
       "home": "AFC Bournemouth",
@@ -1960,11 +1924,11 @@
       "date": "2027-04-10",
       "kickoff_utc": "2027-04-10T14:00:00Z",
       "matchweek": 31,
-      "xg_home": 1.17,
-      "xg_away": 1.77,
-      "p_home": 0.2412,
-      "p_draw": 0.255,
-      "p_away": 0.5038
+      "xg_home": 1.15,
+      "xg_away": 1.75,
+      "p_home": 0.2384,
+      "p_draw": 0.2594,
+      "p_away": 0.5022
     },
     {
       "home": "Aston Villa",
@@ -1974,9 +1938,9 @@
       "matchweek": 31,
       "xg_home": 1.48,
       "xg_away": 1.38,
-      "p_home": 0.3868,
-      "p_draw": 0.2716,
-      "p_away": 0.3416
+      "p_home": 0.3848,
+      "p_draw": 0.2745,
+      "p_away": 0.3407
     },
     {
       "home": "Chelsea",
@@ -1986,9 +1950,9 @@
       "matchweek": 31,
       "xg_home": 1.87,
       "xg_away": 1.07,
-      "p_home": 0.5511,
-      "p_draw": 0.2449,
-      "p_away": 0.204
+      "p_home": 0.5487,
+      "p_draw": 0.2475,
+      "p_away": 0.2039
     },
     {
       "home": "Coventry City",
@@ -1996,11 +1960,11 @@
       "date": "2027-04-10",
       "kickoff_utc": "2027-04-10T14:00:00Z",
       "matchweek": 31,
-      "xg_home": 0.7,
+      "xg_home": 0.69,
       "xg_away": 2.41,
-      "p_home": 0.0817,
-      "p_draw": 0.1724,
-      "p_away": 0.746
+      "p_home": 0.0795,
+      "p_draw": 0.1731,
+      "p_away": 0.7474
     },
     {
       "home": "Crystal Palace",
@@ -2008,11 +1972,11 @@
       "date": "2027-04-10",
       "kickoff_utc": "2027-04-10T14:00:00Z",
       "matchweek": 31,
-      "xg_home": 1.34,
-      "xg_away": 1.15,
-      "p_home": 0.3994,
-      "p_draw": 0.2932,
-      "p_away": 0.3074
+      "xg_home": 1.32,
+      "xg_away": 1.14,
+      "p_home": 0.393,
+      "p_draw": 0.2989,
+      "p_away": 0.3081
     },
     {
       "home": "Leeds United",
@@ -2020,11 +1984,11 @@
       "date": "2027-04-10",
       "kickoff_utc": "2027-04-10T14:00:00Z",
       "matchweek": 31,
-      "xg_home": 1.36,
-      "xg_away": 0.97,
-      "p_home": 0.4466,
-      "p_draw": 0.2992,
-      "p_away": 0.2543
+      "xg_home": 1.47,
+      "xg_away": 0.95,
+      "p_home": 0.4783,
+      "p_draw": 0.2904,
+      "p_away": 0.2314
     },
     {
       "home": "Liverpool",
@@ -2034,9 +1998,9 @@
       "matchweek": 31,
       "xg_home": 1.93,
       "xg_away": 1.19,
-      "p_home": 0.5363,
-      "p_draw": 0.2404,
-      "p_away": 0.2233
+      "p_home": 0.5341,
+      "p_draw": 0.2428,
+      "p_away": 0.2231
     },
     {
       "home": "Manchester United",
@@ -2044,11 +2008,11 @@
       "date": "2027-04-10",
       "kickoff_utc": "2027-04-10T14:00:00Z",
       "matchweek": 31,
-      "xg_home": 1.16,
-      "xg_away": 1.25,
-      "p_home": 0.3277,
-      "p_draw": 0.301,
-      "p_away": 0.3713
+      "xg_home": 1.42,
+      "xg_away": 1.18,
+      "p_home": 0.4125,
+      "p_draw": 0.2875,
+      "p_away": 0.3
     },
     {
       "home": "Sunderland",
@@ -2058,9 +2022,9 @@
       "matchweek": 31,
       "xg_home": 1.71,
       "xg_away": 0.82,
-      "p_home": 0.5728,
-      "p_draw": 0.2591,
-      "p_away": 0.1681
+      "p_home": 0.5736,
+      "p_draw": 0.2607,
+      "p_away": 0.1657
     },
     {
       "home": "Tottenham Hotspur",
@@ -2068,11 +2032,11 @@
       "date": "2027-04-10",
       "kickoff_utc": "2027-04-10T14:00:00Z",
       "matchweek": 31,
-      "xg_home": 1.38,
-      "xg_away": 1.41,
-      "p_home": 0.3549,
-      "p_draw": 0.2767,
-      "p_away": 0.3684
+      "xg_home": 1.37,
+      "xg_away": 1.4,
+      "p_home": 0.3529,
+      "p_draw": 0.2798,
+      "p_away": 0.3673
     },
     {
       "home": "Arsenal",
@@ -2080,11 +2044,11 @@
       "date": "2027-04-17",
       "kickoff_utc": "2027-04-17T14:00:00Z",
       "matchweek": 32,
-      "xg_home": 1.94,
+      "xg_home": 1.93,
       "xg_away": 0.87,
-      "p_home": 0.6144,
-      "p_draw": 0.2335,
-      "p_away": 0.1521
+      "p_home": 0.6122,
+      "p_draw": 0.236,
+      "p_away": 0.1518
     },
     {
       "home": "Brentford",
@@ -2092,11 +2056,11 @@
       "date": "2027-04-17",
       "kickoff_utc": "2027-04-17T14:00:00Z",
       "matchweek": 32,
-      "xg_home": 1.52,
-      "xg_away": 1.06,
-      "p_home": 0.4667,
-      "p_draw": 0.2806,
-      "p_away": 0.2527
+      "xg_home": 1.48,
+      "xg_away": 1.14,
+      "p_home": 0.4373,
+      "p_draw": 0.2837,
+      "p_away": 0.279
     },
     {
       "home": "Brighton and Hove Albion",
@@ -2104,11 +2068,11 @@
       "date": "2027-04-17",
       "kickoff_utc": "2027-04-17T14:00:00Z",
       "matchweek": 32,
-      "xg_home": 1.85,
+      "xg_home": 1.83,
       "xg_away": 1.23,
-      "p_home": 0.5083,
-      "p_draw": 0.2478,
-      "p_away": 0.2438
+      "p_home": 0.5047,
+      "p_draw": 0.251,
+      "p_away": 0.2443
     },
     {
       "home": "Everton",
@@ -2116,11 +2080,11 @@
       "date": "2027-04-17",
       "kickoff_utc": "2027-04-17T14:00:00Z",
       "matchweek": 32,
-      "xg_home": 1.22,
-      "xg_away": 1.18,
-      "p_home": 0.3586,
-      "p_draw": 0.3011,
-      "p_away": 0.3403
+      "xg_home": 1.2,
+      "xg_away": 1.16,
+      "p_home": 0.3568,
+      "p_draw": 0.3066,
+      "p_away": 0.3365
     },
     {
       "home": "Fulham",
@@ -2128,11 +2092,11 @@
       "date": "2027-04-17",
       "kickoff_utc": "2027-04-17T14:00:00Z",
       "matchweek": 32,
-      "xg_home": 1.2,
+      "xg_home": 1.19,
       "xg_away": 0.96,
-      "p_home": 0.4034,
-      "p_draw": 0.3173,
-      "p_away": 0.2793
+      "p_home": 0.3992,
+      "p_draw": 0.3204,
+      "p_away": 0.2805
     },
     {
       "home": "Hull City",
@@ -2140,11 +2104,11 @@
       "date": "2027-04-17",
       "kickoff_utc": "2027-04-17T14:00:00Z",
       "matchweek": 32,
-      "xg_home": 2.12,
-      "xg_away": 0.65,
-      "p_home": 0.7088,
-      "p_draw": 0.1994,
-      "p_away": 0.0918
+      "xg_home": 2.01,
+      "xg_away": 0.79,
+      "p_home": 0.6479,
+      "p_draw": 0.224,
+      "p_away": 0.1281
     },
     {
       "home": "Ipswich Town",
@@ -2154,9 +2118,9 @@
       "matchweek": 32,
       "xg_home": 1.19,
       "xg_away": 1.96,
-      "p_home": 0.2201,
-      "p_draw": 0.2379,
-      "p_away": 0.542
+      "p_home": 0.2164,
+      "p_draw": 0.2392,
+      "p_away": 0.5443
     },
     {
       "home": "Manchester City",
@@ -2164,11 +2128,11 @@
       "date": "2027-04-17",
       "kickoff_utc": "2027-04-17T14:00:00Z",
       "matchweek": 32,
-      "xg_home": 2.58,
-      "xg_away": 0.86,
-      "p_home": 0.7366,
-      "p_draw": 0.1678,
-      "p_away": 0.0956
+      "xg_home": 2.53,
+      "xg_away": 0.85,
+      "p_home": 0.7315,
+      "p_draw": 0.1724,
+      "p_away": 0.0961
     },
     {
       "home": "Newcastle United",
@@ -2176,11 +2140,11 @@
       "date": "2027-04-17",
       "kickoff_utc": "2027-04-17T14:00:00Z",
       "matchweek": 32,
-      "xg_home": 1.75,
+      "xg_home": 1.74,
       "xg_away": 1.17,
-      "p_home": 0.4991,
-      "p_draw": 0.2563,
-      "p_away": 0.2446
+      "p_home": 0.4947,
+      "p_draw": 0.26,
+      "p_away": 0.2453
     },
     {
       "home": "Nottingham Forest",
@@ -2190,9 +2154,9 @@
       "matchweek": 32,
       "xg_home": 1.17,
       "xg_away": 1.52,
-      "p_home": 0.2817,
-      "p_draw": 0.2775,
-      "p_away": 0.4408
+      "p_home": 0.279,
+      "p_draw": 0.2796,
+      "p_away": 0.4414
     },
     {
       "home": "AFC Bournemouth",
@@ -2202,9 +2166,9 @@
       "matchweek": 33,
       "xg_home": 0.93,
       "xg_away": 1.6,
-      "p_home": 0.209,
-      "p_draw": 0.2733,
-      "p_away": 0.5176
+      "p_home": 0.2064,
+      "p_draw": 0.2752,
+      "p_away": 0.5183
     },
     {
       "home": "Aston Villa",
@@ -2213,10 +2177,10 @@
       "kickoff_utc": "2027-04-24T14:00:00Z",
       "matchweek": 33,
       "xg_home": 2.66,
-      "xg_away": 0.9,
-      "p_home": 0.7424,
-      "p_draw": 0.1623,
-      "p_away": 0.0953
+      "xg_away": 0.89,
+      "p_home": 0.7419,
+      "p_draw": 0.1639,
+      "p_away": 0.0942
     },
     {
       "home": "Brentford",
@@ -2226,9 +2190,9 @@
       "matchweek": 33,
       "xg_home": 1.76,
       "xg_away": 0.96,
-      "p_home": 0.5519,
-      "p_draw": 0.255,
-      "p_away": 0.1932
+      "p_home": 0.5497,
+      "p_draw": 0.2575,
+      "p_away": 0.1928
     },
     {
       "home": "Chelsea",
@@ -2236,11 +2200,11 @@
       "date": "2027-04-24",
       "kickoff_utc": "2027-04-24T14:00:00Z",
       "matchweek": 33,
-      "xg_home": 1.39,
-      "xg_away": 1.85,
-      "p_home": 0.2802,
-      "p_draw": 0.2455,
-      "p_away": 0.4743
+      "xg_home": 1.37,
+      "xg_away": 1.83,
+      "p_home": 0.2774,
+      "p_draw": 0.2497,
+      "p_away": 0.4729
     },
     {
       "home": "Everton",
@@ -2248,11 +2212,11 @@
       "date": "2027-04-24",
       "kickoff_utc": "2027-04-24T14:00:00Z",
       "matchweek": 33,
-      "xg_home": 1.03,
-      "xg_away": 1.37,
-      "p_home": 0.2696,
-      "p_draw": 0.2967,
-      "p_away": 0.4338
+      "xg_home": 1.01,
+      "xg_away": 1.33,
+      "p_home": 0.2685,
+      "p_draw": 0.3032,
+      "p_away": 0.4283
     },
     {
       "home": "Leeds United",
@@ -2260,11 +2224,11 @@
       "date": "2027-04-24",
       "kickoff_utc": "2027-04-24T14:00:00Z",
       "matchweek": 33,
-      "xg_home": 1.2,
-      "xg_away": 1.38,
-      "p_home": 0.3151,
-      "p_draw": 0.2879,
-      "p_away": 0.3969
+      "xg_home": 1.3,
+      "xg_away": 1.35,
+      "p_home": 0.3429,
+      "p_draw": 0.2871,
+      "p_away": 0.37
     },
     {
       "home": "Manchester United",
@@ -2274,9 +2238,9 @@
       "matchweek": 33,
       "xg_home": 1.93,
       "xg_away": 1.24,
-      "p_home": 0.5258,
-      "p_draw": 0.2407,
-      "p_away": 0.2335
+      "p_home": 0.5237,
+      "p_draw": 0.2429,
+      "p_away": 0.2334
     },
     {
       "home": "Newcastle United",
@@ -2286,9 +2250,9 @@
       "matchweek": 33,
       "xg_home": 2.54,
       "xg_away": 0.87,
-      "p_home": 0.7287,
-      "p_draw": 0.1716,
-      "p_away": 0.0996
+      "p_home": 0.7279,
+      "p_draw": 0.1732,
+      "p_away": 0.0988
     },
     {
       "home": "Nottingham Forest",
@@ -2297,10 +2261,10 @@
       "kickoff_utc": "2027-04-24T14:00:00Z",
       "matchweek": 33,
       "xg_home": 1.28,
-      "xg_away": 0.9,
-      "p_home": 0.4402,
-      "p_draw": 0.3101,
-      "p_away": 0.2497
+      "xg_away": 0.91,
+      "p_home": 0.4359,
+      "p_draw": 0.3132,
+      "p_away": 0.2509
     },
     {
       "home": "Tottenham Hotspur",
@@ -2308,11 +2272,11 @@
       "date": "2027-04-24",
       "kickoff_utc": "2027-04-24T14:00:00Z",
       "matchweek": 33,
-      "xg_home": 1.03,
-      "xg_away": 1.15,
-      "p_home": 0.3091,
-      "p_draw": 0.3176,
-      "p_away": 0.3733
+      "xg_home": 1.26,
+      "xg_away": 1.09,
+      "p_home": 0.3885,
+      "p_draw": 0.3065,
+      "p_away": 0.305
     },
     {
       "home": "Arsenal",
@@ -2320,11 +2284,11 @@
       "date": "2027-05-01",
       "kickoff_utc": "2027-05-01T14:00:00Z",
       "matchweek": 34,
-      "xg_home": 2.03,
+      "xg_home": 2.01,
       "xg_away": 0.72,
-      "p_home": 0.6709,
-      "p_draw": 0.2159,
-      "p_away": 0.1132
+      "p_home": 0.6669,
+      "p_draw": 0.2198,
+      "p_away": 0.1134
     },
     {
       "home": "Brighton and Hove Albion",
@@ -2332,11 +2296,11 @@
       "date": "2027-05-01",
       "kickoff_utc": "2027-05-01T14:00:00Z",
       "matchweek": 34,
-      "xg_home": 1.72,
+      "xg_home": 1.71,
       "xg_away": 0.92,
-      "p_home": 0.5514,
-      "p_draw": 0.2595,
-      "p_away": 0.1891
+      "p_home": 0.5479,
+      "p_draw": 0.263,
+      "p_away": 0.189
     },
     {
       "home": "Coventry City",
@@ -2344,11 +2308,11 @@
       "date": "2027-05-01",
       "kickoff_utc": "2027-05-01T14:00:00Z",
       "matchweek": 34,
-      "xg_home": 1.26,
+      "xg_home": 1.24,
       "xg_away": 2.0,
-      "p_home": 0.2288,
-      "p_draw": 0.2347,
-      "p_away": 0.5365
+      "p_home": 0.2244,
+      "p_draw": 0.2364,
+      "p_away": 0.5392
     },
     {
       "home": "Crystal Palace",
@@ -2357,10 +2321,10 @@
       "kickoff_utc": "2027-05-01T14:00:00Z",
       "matchweek": 34,
       "xg_home": 1.36,
-      "xg_away": 1.66,
-      "p_home": 0.3038,
-      "p_draw": 0.2601,
-      "p_away": 0.4361
+      "xg_away": 1.67,
+      "p_home": 0.3013,
+      "p_draw": 0.2619,
+      "p_away": 0.4368
     },
     {
       "home": "Fulham",
@@ -2368,11 +2332,11 @@
       "date": "2027-05-01",
       "kickoff_utc": "2027-05-01T14:00:00Z",
       "matchweek": 34,
-      "xg_home": 1.22,
-      "xg_away": 1.01,
-      "p_home": 0.3972,
-      "p_draw": 0.3116,
-      "p_away": 0.2911
+      "xg_home": 1.2,
+      "xg_away": 1.0,
+      "p_home": 0.3906,
+      "p_draw": 0.3178,
+      "p_away": 0.2916
     },
     {
       "home": "Hull City",
@@ -2380,11 +2344,11 @@
       "date": "2027-05-01",
       "kickoff_utc": "2027-05-01T14:00:00Z",
       "matchweek": 34,
-      "xg_home": 1.41,
-      "xg_away": 0.86,
-      "p_home": 0.4851,
-      "p_draw": 0.2964,
-      "p_away": 0.2184
+      "xg_home": 1.33,
+      "xg_away": 1.07,
+      "p_home": 0.4138,
+      "p_draw": 0.301,
+      "p_away": 0.2852
     },
     {
       "home": "Ipswich Town",
@@ -2392,11 +2356,11 @@
       "date": "2027-05-01",
       "kickoff_utc": "2027-05-01T14:00:00Z",
       "matchweek": 34,
-      "xg_home": 0.96,
-      "xg_away": 1.66,
-      "p_home": 0.2062,
-      "p_draw": 0.2661,
-      "p_away": 0.5276
+      "xg_home": 0.93,
+      "xg_away": 1.8,
+      "p_home": 0.1815,
+      "p_draw": 0.2528,
+      "p_away": 0.5656
     },
     {
       "home": "Liverpool",
@@ -2404,10 +2368,10 @@
       "date": "2027-05-01",
       "kickoff_utc": "2027-05-01T14:00:00Z",
       "matchweek": 34,
-      "xg_home": 2.03,
+      "xg_home": 2.02,
       "xg_away": 1.26,
-      "p_home": 0.5423,
-      "p_draw": 0.2324,
+      "p_home": 0.5401,
+      "p_draw": 0.2345,
       "p_away": 0.2254
     },
     {
@@ -2416,11 +2380,11 @@
       "date": "2027-05-01",
       "kickoff_utc": "2027-05-01T14:00:00Z",
       "matchweek": 34,
-      "xg_home": 2.07,
-      "xg_away": 1.05,
-      "p_home": 0.598,
-      "p_draw": 0.2254,
-      "p_away": 0.1766
+      "xg_home": 2.03,
+      "xg_away": 1.04,
+      "p_home": 0.5929,
+      "p_draw": 0.2303,
+      "p_away": 0.1768
     },
     {
       "home": "Sunderland",
@@ -2430,9 +2394,9 @@
       "matchweek": 34,
       "xg_home": 1.15,
       "xg_away": 1.31,
-      "p_home": 0.3144,
-      "p_draw": 0.2964,
-      "p_away": 0.3891
+      "p_home": 0.3137,
+      "p_draw": 0.299,
+      "p_away": 0.3873
     },
     {
       "home": "AFC Bournemouth",
@@ -2441,10 +2405,10 @@
       "kickoff_utc": "2027-05-08T14:00:00Z",
       "matchweek": 35,
       "xg_home": 1.68,
-      "xg_away": 1.32,
-      "p_home": 0.4483,
-      "p_draw": 0.2597,
-      "p_away": 0.292
+      "xg_away": 1.33,
+      "p_home": 0.4452,
+      "p_draw": 0.2622,
+      "p_away": 0.2926
     },
     {
       "home": "Brentford",
@@ -2453,10 +2417,10 @@
       "kickoff_utc": "2027-05-08T14:00:00Z",
       "matchweek": 35,
       "xg_home": 1.67,
-      "xg_away": 1.33,
-      "p_home": 0.4431,
-      "p_draw": 0.2603,
-      "p_away": 0.2966
+      "xg_away": 1.34,
+      "p_home": 0.4406,
+      "p_draw": 0.2625,
+      "p_away": 0.297
     },
     {
       "home": "Brighton and Hove Albion",
@@ -2464,11 +2428,11 @@
       "date": "2027-05-08",
       "kickoff_utc": "2027-05-08T14:00:00Z",
       "matchweek": 35,
-      "xg_home": 1.66,
+      "xg_home": 1.65,
       "xg_away": 0.78,
-      "p_home": 0.5743,
-      "p_draw": 0.2632,
-      "p_away": 0.1625
+      "p_home": 0.569,
+      "p_draw": 0.2675,
+      "p_away": 0.1636
     },
     {
       "home": "Everton",
@@ -2476,11 +2440,11 @@
       "date": "2027-05-08",
       "kickoff_utc": "2027-05-08T14:00:00Z",
       "matchweek": 35,
-      "xg_home": 0.86,
-      "xg_away": 1.09,
-      "p_home": 0.2707,
-      "p_draw": 0.3358,
-      "p_away": 0.3935
+      "xg_home": 1.04,
+      "xg_away": 1.02,
+      "p_home": 0.3412,
+      "p_draw": 0.3317,
+      "p_away": 0.3271
     },
     {
       "home": "Fulham",
@@ -2489,10 +2453,10 @@
       "kickoff_utc": "2027-05-08T14:00:00Z",
       "matchweek": 35,
       "xg_home": 1.88,
-      "xg_away": 0.9,
-      "p_home": 0.5943,
-      "p_draw": 0.2409,
-      "p_away": 0.1648
+      "xg_away": 0.89,
+      "p_home": 0.5932,
+      "p_draw": 0.2432,
+      "p_away": 0.1636
     },
     {
       "home": "Leeds United",
@@ -2500,11 +2464,11 @@
       "date": "2027-05-08",
       "kickoff_utc": "2027-05-08T14:00:00Z",
       "matchweek": 35,
-      "xg_home": 0.85,
-      "xg_away": 1.41,
-      "p_home": 0.2151,
-      "p_draw": 0.2957,
-      "p_away": 0.4891
+      "xg_home": 0.92,
+      "xg_away": 1.39,
+      "p_home": 0.2352,
+      "p_draw": 0.3001,
+      "p_away": 0.4647
     },
     {
       "home": "Manchester City",
@@ -2512,10 +2476,10 @@
       "date": "2027-05-08",
       "kickoff_utc": "2027-05-08T14:00:00Z",
       "matchweek": 35,
-      "xg_home": 1.89,
-      "xg_away": 1.19,
-      "p_home": 0.5279,
-      "p_draw": 0.2437,
+      "xg_home": 1.86,
+      "xg_away": 1.18,
+      "p_home": 0.523,
+      "p_draw": 0.2486,
       "p_away": 0.2284
     },
     {
@@ -2524,11 +2488,11 @@
       "date": "2027-05-08",
       "kickoff_utc": "2027-05-08T14:00:00Z",
       "matchweek": 35,
-      "xg_home": 2.59,
-      "xg_away": 0.92,
-      "p_home": 0.7271,
-      "p_draw": 0.1697,
-      "p_away": 0.1033
+      "xg_home": 2.58,
+      "xg_away": 0.91,
+      "p_home": 0.7261,
+      "p_draw": 0.1716,
+      "p_away": 0.1022
     },
     {
       "home": "Nottingham Forest",
@@ -2537,10 +2501,10 @@
       "kickoff_utc": "2027-05-08T14:00:00Z",
       "matchweek": 35,
       "xg_home": 1.59,
-      "xg_away": 1.09,
-      "p_home": 0.4779,
-      "p_draw": 0.2724,
-      "p_away": 0.2497
+      "xg_away": 1.1,
+      "p_home": 0.4751,
+      "p_draw": 0.275,
+      "p_away": 0.2499
     },
     {
       "home": "Tottenham Hotspur",
@@ -2548,11 +2512,11 @@
       "date": "2027-05-08",
       "kickoff_utc": "2027-05-08T14:00:00Z",
       "matchweek": 35,
-      "xg_home": 1.53,
+      "xg_home": 1.52,
       "xg_away": 1.49,
-      "p_home": 0.3771,
-      "p_draw": 0.2631,
-      "p_away": 0.3598
+      "p_home": 0.3753,
+      "p_draw": 0.2661,
+      "p_away": 0.3586
     },
     {
       "home": "Arsenal",
@@ -2560,11 +2524,11 @@
       "date": "2027-05-15",
       "kickoff_utc": "2027-05-15T14:00:00Z",
       "matchweek": 36,
-      "xg_home": 1.94,
+      "xg_home": 1.93,
       "xg_away": 0.67,
-      "p_home": 0.6654,
-      "p_draw": 0.2238,
-      "p_away": 0.1109
+      "p_home": 0.6637,
+      "p_draw": 0.2261,
+      "p_away": 0.1102
     },
     {
       "home": "Aston Villa",
@@ -2574,9 +2538,9 @@
       "matchweek": 36,
       "xg_home": 1.76,
       "xg_away": 1.35,
-      "p_home": 0.4621,
-      "p_draw": 0.2532,
-      "p_away": 0.2847
+      "p_home": 0.46,
+      "p_draw": 0.2555,
+      "p_away": 0.2845
     },
     {
       "home": "Chelsea",
@@ -2584,11 +2548,11 @@
       "date": "2027-05-15",
       "kickoff_utc": "2027-05-15T14:00:00Z",
       "matchweek": 36,
-      "xg_home": 1.75,
-      "xg_away": 1.03,
-      "p_home": 0.5328,
-      "p_draw": 0.2566,
-      "p_away": 0.2106
+      "xg_home": 1.71,
+      "xg_away": 1.02,
+      "p_home": 0.5252,
+      "p_draw": 0.2628,
+      "p_away": 0.212
     },
     {
       "home": "Coventry City",
@@ -2596,11 +2560,11 @@
       "date": "2027-05-15",
       "kickoff_utc": "2027-05-15T14:00:00Z",
       "matchweek": 36,
-      "xg_home": 1.17,
-      "xg_away": 1.78,
-      "p_home": 0.2394,
-      "p_draw": 0.2543,
-      "p_away": 0.5063
+      "xg_home": 1.14,
+      "xg_away": 1.77,
+      "p_home": 0.2343,
+      "p_draw": 0.2571,
+      "p_away": 0.5086
     },
     {
       "home": "Crystal Palace",
@@ -2610,9 +2574,9 @@
       "matchweek": 36,
       "xg_home": 1.17,
       "xg_away": 1.66,
-      "p_home": 0.2584,
-      "p_draw": 0.2648,
-      "p_away": 0.4768
+      "p_home": 0.2566,
+      "p_draw": 0.2676,
+      "p_away": 0.4759
     },
     {
       "home": "Hull City",
@@ -2620,11 +2584,11 @@
       "date": "2027-05-15",
       "kickoff_utc": "2027-05-15T14:00:00Z",
       "matchweek": 36,
-      "xg_home": 1.45,
-      "xg_away": 0.72,
-      "p_home": 0.5349,
-      "p_draw": 0.2913,
-      "p_away": 0.1737
+      "xg_home": 1.37,
+      "xg_away": 0.89,
+      "p_home": 0.4676,
+      "p_draw": 0.303,
+      "p_away": 0.2294
     },
     {
       "home": "Ipswich Town",
@@ -2632,11 +2596,11 @@
       "date": "2027-05-15",
       "kickoff_utc": "2027-05-15T14:00:00Z",
       "matchweek": 36,
-      "xg_home": 0.83,
-      "xg_away": 2.61,
-      "p_home": 0.0886,
-      "p_draw": 0.1624,
-      "p_away": 0.749
+      "xg_home": 0.81,
+      "xg_away": 2.58,
+      "p_home": 0.0873,
+      "p_draw": 0.1653,
+      "p_away": 0.7475
     },
     {
       "home": "Liverpool",
@@ -2646,8 +2610,8 @@
       "matchweek": 36,
       "xg_home": 1.82,
       "xg_away": 1.19,
-      "p_home": 0.5119,
-      "p_draw": 0.2503,
+      "p_home": 0.5097,
+      "p_draw": 0.2525,
       "p_away": 0.2378
     },
     {
@@ -2656,11 +2620,11 @@
       "date": "2027-05-15",
       "kickoff_utc": "2027-05-15T14:00:00Z",
       "matchweek": 36,
-      "xg_home": 1.46,
-      "xg_away": 1.24,
-      "p_home": 0.4105,
-      "p_draw": 0.28,
-      "p_away": 0.3095
+      "xg_home": 1.43,
+      "xg_away": 1.34,
+      "p_home": 0.3804,
+      "p_draw": 0.2799,
+      "p_away": 0.3398
     },
     {
       "home": "Sunderland",
@@ -2668,11 +2632,11 @@
       "date": "2027-05-15",
       "kickoff_utc": "2027-05-15T14:00:00Z",
       "matchweek": 36,
-      "xg_home": 1.15,
+      "xg_home": 1.16,
       "xg_away": 1.16,
-      "p_home": 0.3443,
-      "p_draw": 0.308,
-      "p_away": 0.3478
+      "p_home": 0.3437,
+      "p_draw": 0.3105,
+      "p_away": 0.3458
     },
     {
       "home": "AFC Bournemouth",
@@ -2681,10 +2645,10 @@
       "kickoff_utc": "2027-05-23T14:00:00Z",
       "matchweek": 37,
       "xg_home": 1.6,
-      "xg_away": 1.46,
-      "p_home": 0.3995,
-      "p_draw": 0.2605,
-      "p_away": 0.34
+      "xg_away": 1.47,
+      "p_home": 0.3967,
+      "p_draw": 0.2628,
+      "p_away": 0.3405
     },
     {
       "home": "Brentford",
@@ -2692,11 +2656,11 @@
       "date": "2027-05-23",
       "kickoff_utc": "2027-05-23T14:00:00Z",
       "matchweek": 37,
-      "xg_home": 1.2,
-      "xg_away": 1.06,
-      "p_home": 0.3791,
-      "p_draw": 0.3106,
-      "p_away": 0.3103
+      "xg_home": 1.48,
+      "xg_away": 1.01,
+      "p_home": 0.4675,
+      "p_draw": 0.2875,
+      "p_away": 0.245
     },
     {
       "home": "Brighton and Hove Albion",
@@ -2704,11 +2668,11 @@
       "date": "2027-05-23",
       "kickoff_utc": "2027-05-23T14:00:00Z",
       "matchweek": 37,
-      "xg_home": 1.52,
+      "xg_home": 1.51,
       "xg_away": 1.31,
-      "p_home": 0.4111,
-      "p_draw": 0.2726,
-      "p_away": 0.3163
+      "p_home": 0.4075,
+      "p_draw": 0.2757,
+      "p_away": 0.3168
     },
     {
       "home": "Everton",
@@ -2716,11 +2680,11 @@
       "date": "2027-05-23",
       "kickoff_utc": "2027-05-23T14:00:00Z",
       "matchweek": 37,
-      "xg_home": 0.75,
-      "xg_away": 1.54,
-      "p_home": 0.1698,
-      "p_draw": 0.279,
-      "p_away": 0.5512
+      "xg_home": 0.73,
+      "xg_away": 1.51,
+      "p_home": 0.169,
+      "p_draw": 0.285,
+      "p_away": 0.546
     },
     {
       "home": "Fulham",
@@ -2728,11 +2692,11 @@
       "date": "2027-05-23",
       "kickoff_utc": "2027-05-23T14:00:00Z",
       "matchweek": 37,
-      "xg_home": 1.92,
-      "xg_away": 0.95,
-      "p_home": 0.5911,
-      "p_draw": 0.2379,
-      "p_away": 0.171
+      "xg_home": 1.91,
+      "xg_away": 0.94,
+      "p_home": 0.59,
+      "p_draw": 0.2407,
+      "p_away": 0.1693
     },
     {
       "home": "Leeds United",
@@ -2740,11 +2704,11 @@
       "date": "2027-05-23",
       "kickoff_utc": "2027-05-23T14:00:00Z",
       "matchweek": 37,
-      "xg_home": 1.32,
-      "xg_away": 0.82,
-      "p_home": 0.4715,
-      "p_draw": 0.3082,
-      "p_away": 0.2203
+      "xg_home": 1.42,
+      "xg_away": 0.81,
+      "p_home": 0.5009,
+      "p_draw": 0.298,
+      "p_away": 0.2011
     },
     {
       "home": "Manchester City",
@@ -2752,11 +2716,11 @@
       "date": "2027-05-23",
       "kickoff_utc": "2027-05-23T14:00:00Z",
       "matchweek": 37,
-      "xg_home": 2.14,
-      "xg_away": 1.09,
-      "p_home": 0.6063,
-      "p_draw": 0.219,
-      "p_away": 0.1746
+      "xg_home": 2.11,
+      "xg_away": 1.07,
+      "p_home": 0.601,
+      "p_draw": 0.224,
+      "p_away": 0.175
     },
     {
       "home": "Newcastle United",
@@ -2766,9 +2730,9 @@
       "matchweek": 37,
       "xg_home": 2.01,
       "xg_away": 1.12,
-      "p_home": 0.5711,
-      "p_draw": 0.232,
-      "p_away": 0.1968
+      "p_home": 0.5686,
+      "p_draw": 0.2344,
+      "p_away": 0.1969
     },
     {
       "home": "Nottingham Forest",
@@ -2778,9 +2742,9 @@
       "matchweek": 37,
       "xg_home": 2.01,
       "xg_away": 0.85,
-      "p_home": 0.635,
-      "p_draw": 0.2244,
-      "p_away": 0.1406
+      "p_home": 0.6339,
+      "p_draw": 0.2265,
+      "p_away": 0.1396
     },
     {
       "home": "Tottenham Hotspur",
@@ -2788,11 +2752,11 @@
       "date": "2027-05-23",
       "kickoff_utc": "2027-05-23T14:00:00Z",
       "matchweek": 37,
-      "xg_home": 1.61,
-      "xg_away": 1.35,
-      "p_home": 0.4253,
-      "p_draw": 0.2641,
-      "p_away": 0.3107
+      "xg_home": 1.6,
+      "xg_away": 1.34,
+      "p_home": 0.4229,
+      "p_draw": 0.2673,
+      "p_away": 0.3098
     },
     {
       "home": "Arsenal",
@@ -2800,11 +2764,11 @@
       "date": "2027-05-30",
       "kickoff_utc": "2027-05-30T15:00:00Z",
       "matchweek": 38,
-      "xg_home": 1.67,
-      "xg_away": 0.87,
-      "p_home": 0.5524,
-      "p_draw": 0.2646,
-      "p_away": 0.183
+      "xg_home": 1.66,
+      "xg_away": 0.86,
+      "p_home": 0.5499,
+      "p_draw": 0.2679,
+      "p_away": 0.1822
     },
     {
       "home": "Aston Villa",
@@ -2812,11 +2776,11 @@
       "date": "2027-05-30",
       "kickoff_utc": "2027-05-30T15:00:00Z",
       "matchweek": 38,
-      "xg_home": 1.8,
-      "xg_away": 1.15,
-      "p_home": 0.5164,
-      "p_draw": 0.2522,
-      "p_away": 0.2315
+      "xg_home": 1.79,
+      "xg_away": 1.14,
+      "p_home": 0.5124,
+      "p_draw": 0.2556,
+      "p_away": 0.2319
     },
     {
       "home": "Chelsea",
@@ -2825,10 +2789,10 @@
       "kickoff_utc": "2027-05-30T15:00:00Z",
       "matchweek": 38,
       "xg_home": 1.71,
-      "xg_away": 1.44,
-      "p_home": 0.4304,
-      "p_draw": 0.2542,
-      "p_away": 0.3155
+      "xg_away": 1.45,
+      "p_home": 0.4278,
+      "p_draw": 0.2563,
+      "p_away": 0.3159
     },
     {
       "home": "Coventry City",
@@ -2836,11 +2800,11 @@
       "date": "2027-05-30",
       "kickoff_utc": "2027-05-30T15:00:00Z",
       "matchweek": 38,
-      "xg_home": 1.11,
+      "xg_home": 1.1,
       "xg_away": 1.65,
-      "p_home": 0.2457,
-      "p_draw": 0.2665,
-      "p_away": 0.4878
+      "p_home": 0.2416,
+      "p_draw": 0.2689,
+      "p_away": 0.4895
     },
     {
       "home": "Crystal Palace",
@@ -2848,11 +2812,11 @@
       "date": "2027-05-30",
       "kickoff_utc": "2027-05-30T15:00:00Z",
       "matchweek": 38,
-      "xg_home": 1.23,
-      "xg_away": 1.32,
-      "p_home": 0.3352,
-      "p_draw": 0.2909,
-      "p_away": 0.3739
+      "xg_home": 1.21,
+      "xg_away": 1.42,
+      "p_home": 0.3068,
+      "p_draw": 0.2864,
+      "p_away": 0.4068
     },
     {
       "home": "Hull City",
@@ -2860,11 +2824,11 @@
       "date": "2027-05-30",
       "kickoff_utc": "2027-05-30T15:00:00Z",
       "matchweek": 38,
-      "xg_home": 1.4,
-      "xg_away": 0.97,
-      "p_home": 0.4572,
-      "p_draw": 0.2945,
-      "p_away": 0.2483
+      "xg_home": 1.33,
+      "xg_away": 1.2,
+      "p_home": 0.383,
+      "p_draw": 0.2946,
+      "p_away": 0.3225
     },
     {
       "home": "Ipswich Town",
@@ -2872,11 +2836,11 @@
       "date": "2027-05-30",
       "kickoff_utc": "2027-05-30T15:00:00Z",
       "matchweek": 38,
-      "xg_home": 1.04,
-      "xg_away": 1.45,
-      "p_home": 0.2596,
-      "p_draw": 0.2872,
-      "p_away": 0.4532
+      "xg_home": 1.02,
+      "xg_away": 1.44,
+      "p_home": 0.2537,
+      "p_draw": 0.292,
+      "p_away": 0.4544
     },
     {
       "home": "Liverpool",
@@ -2886,9 +2850,9 @@
       "matchweek": 38,
       "xg_home": 1.93,
       "xg_away": 1.06,
-      "p_home": 0.5681,
-      "p_draw": 0.2386,
-      "p_away": 0.1933
+      "p_home": 0.5663,
+      "p_draw": 0.2408,
+      "p_away": 0.1929
     },
     {
       "home": "Manchester United",
@@ -2896,11 +2860,11 @@
       "date": "2027-05-30",
       "kickoff_utc": "2027-05-30T15:00:00Z",
       "matchweek": 38,
-      "xg_home": 1.7,
+      "xg_home": 1.69,
       "xg_away": 1.13,
-      "p_home": 0.4961,
-      "p_draw": 0.2621,
-      "p_away": 0.2418
+      "p_home": 0.4938,
+      "p_draw": 0.2648,
+      "p_away": 0.2414
     },
     {
       "home": "Sunderland",
@@ -2908,11 +2872,11 @@
       "date": "2027-05-30",
       "kickoff_utc": "2027-05-30T15:00:00Z",
       "matchweek": 38,
-      "xg_home": 0.88,
-      "xg_away": 1.67,
-      "p_home": 0.1865,
-      "p_draw": 0.2644,
-      "p_away": 0.5491
+      "xg_home": 0.87,
+      "xg_away": 1.65,
+      "p_home": 0.1857,
+      "p_draw": 0.2695,
+      "p_away": 0.5448
     }
   ],
   "backtest": [
@@ -3102,25 +3066,25 @@
     {
       "season": 2026,
       "label": "2026/27",
-      "n": 170,
+      "n": 173,
       "models": {
         "plpredict model": {
-          "brier": 0.6172,
-          "rps": 0.2056,
-          "log_loss": 1.0315
+          "brier": 0.6213,
+          "rps": 0.2061,
+          "log_loss": 1.0373
         },
         "climatology baseline": {
-          "brier": 0.6602,
-          "rps": 0.2244,
-          "log_loss": 1.0915
+          "brier": 0.6632,
+          "rps": 0.2242,
+          "log_loss": 1.096
         }
       }
     }
   ],
   "calibration": {
     "model": {
-      "ece": 0.0095,
-      "n_outcomes": 10770,
+      "ece": 0.0098,
+      "n_outcomes": 10779,
       "bins": [
         {
           "bin_low": 0.0,
@@ -3132,37 +3096,37 @@
         {
           "bin_low": 0.1,
           "bin_high": 0.2,
-          "count": 1630,
+          "count": 1629,
           "mean_pred": 0.1581,
-          "obs_freq": 0.162
+          "obs_freq": 0.1621
         },
         {
           "bin_low": 0.2,
           "bin_high": 0.3,
-          "count": 3907,
+          "count": 3912,
           "mean_pred": 0.252,
-          "obs_freq": 0.2593
+          "obs_freq": 0.2597
         },
         {
           "bin_low": 0.3,
           "bin_high": 0.4,
-          "count": 1724,
+          "count": 1727,
           "mean_pred": 0.344,
-          "obs_freq": 0.33
+          "obs_freq": 0.3295
         },
         {
           "bin_low": 0.4,
           "bin_high": 0.5,
-          "count": 1195,
-          "mean_pred": 0.4508,
-          "obs_freq": 0.4494
+          "count": 1196,
+          "mean_pred": 0.4509,
+          "obs_freq": 0.449
         },
         {
           "bin_low": 0.5,
           "bin_high": 0.6,
-          "count": 807,
+          "count": 808,
           "mean_pred": 0.5477,
-          "obs_freq": 0.518
+          "obs_freq": 0.5173
         },
         {
           "bin_low": 0.6,
@@ -3273,14 +3237,53 @@
   },
   "track_record": {
     "summary": {
-      "n": 170,
+      "n": 173,
       "hits": 82,
-      "accuracy": 0.4824,
-      "brier": 0.6172,
-      "rps": 0.2056,
-      "log_loss": 1.0315
+      "accuracy": 0.474,
+      "brier": 0.6213,
+      "rps": 0.2061,
+      "log_loss": 1.0373
     },
     "matches": [
+      {
+        "date": "2026-12-29",
+        "home": "Everton",
+        "away": "Manchester City",
+        "home_goals": 0,
+        "away_goals": 0,
+        "result": "D",
+        "p_home": 0.2055,
+        "p_draw": 0.2659,
+        "p_away": 0.5286,
+        "top_pick": "A",
+        "hit": false
+      },
+      {
+        "date": "2026-12-29",
+        "home": "Hull City",
+        "away": "Leeds United",
+        "home_goals": 0,
+        "away_goals": 5,
+        "result": "A",
+        "p_home": 0.4679,
+        "p_draw": 0.3072,
+        "p_away": 0.2248,
+        "top_pick": "H",
+        "hit": false
+      },
+      {
+        "date": "2026-12-29",
+        "home": "Tottenham Hotspur",
+        "away": "Brighton and Hove Albion",
+        "home_goals": 1,
+        "away_goals": 1,
+        "result": "D",
+        "p_home": 0.3401,
+        "p_draw": 0.2785,
+        "p_away": 0.3814,
+        "top_pick": "A",
+        "hit": false
+      },
       {
         "date": "2026-12-27",
         "home": "Coventry City",
@@ -3433,7 +3436,7 @@
         "result": "H",
         "p_home": 0.685,
         "p_draw": 0.2013,
-        "p_away": 0.1136,
+        "p_away": 0.1137,
         "top_pick": "H",
         "hit": true
       },
@@ -3550,7 +3553,7 @@
         "result": "H",
         "p_home": 0.4989,
         "p_draw": 0.2871,
-        "p_away": 0.2139,
+        "p_away": 0.214,
         "top_pick": "H",
         "hit": true
       },
@@ -3679,7 +3682,7 @@
         "away_goals": 2,
         "result": "D",
         "p_home": 0.4153,
-        "p_draw": 0.3046,
+        "p_draw": 0.3045,
         "p_away": 0.2801,
         "top_pick": "H",
         "hit": false
@@ -3717,7 +3720,7 @@
         "home_goals": 0,
         "away_goals": 2,
         "result": "A",
-        "p_home": 0.4439,
+        "p_home": 0.4438,
         "p_draw": 0.3021,
         "p_away": 0.254,
         "top_pick": "H",
@@ -3743,9 +3746,9 @@
         "home_goals": 1,
         "away_goals": 1,
         "result": "D",
-        "p_home": 0.2692,
-        "p_draw": 0.248,
-        "p_away": 0.4829,
+        "p_home": 0.2691,
+        "p_draw": 0.2479,
+        "p_away": 0.483,
         "top_pick": "A",
         "hit": false
       },
@@ -3770,7 +3773,7 @@
         "away_goals": 1,
         "result": "H",
         "p_home": 0.5948,
-        "p_draw": 0.226,
+        "p_draw": 0.2261,
         "p_away": 0.1791,
         "top_pick": "H",
         "hit": true
@@ -3782,9 +3785,9 @@
         "home_goals": 3,
         "away_goals": 1,
         "result": "H",
-        "p_home": 0.6329,
-        "p_draw": 0.2093,
-        "p_away": 0.1578,
+        "p_home": 0.6328,
+        "p_draw": 0.2094,
+        "p_away": 0.1579,
         "top_pick": "H",
         "hit": true
       },
@@ -3797,7 +3800,7 @@
         "result": "D",
         "p_home": 0.3233,
         "p_draw": 0.2758,
-        "p_away": 0.4008,
+        "p_away": 0.4009,
         "top_pick": "A",
         "hit": false
       },
@@ -3810,7 +3813,7 @@
         "result": "D",
         "p_home": 0.4376,
         "p_draw": 0.2731,
-        "p_away": 0.2892,
+        "p_away": 0.2893,
         "top_pick": "H",
         "hit": false
       },
@@ -3821,9 +3824,9 @@
         "home_goals": 0,
         "away_goals": 0,
         "result": "D",
-        "p_home": 0.3682,
+        "p_home": 0.3681,
         "p_draw": 0.2615,
-        "p_away": 0.3703,
+        "p_away": 0.3704,
         "top_pick": "A",
         "hit": false
       },
@@ -3849,7 +3852,7 @@
         "result": "D",
         "p_home": 0.2252,
         "p_draw": 0.2697,
-        "p_away": 0.5051,
+        "p_away": 0.5052,
         "top_pick": "A",
         "hit": false
       },
@@ -3860,7 +3863,7 @@
         "home_goals": 2,
         "away_goals": 1,
         "result": "H",
-        "p_home": 0.5903,
+        "p_home": 0.5904,
         "p_draw": 0.2247,
         "p_away": 0.1849,
         "top_pick": "H",
@@ -3875,7 +3878,7 @@
         "result": "D",
         "p_home": 0.3937,
         "p_draw": 0.3268,
-        "p_away": 0.2795,
+        "p_away": 0.2794,
         "top_pick": "H",
         "hit": false
       },
@@ -3887,8 +3890,8 @@
         "away_goals": 1,
         "result": "H",
         "p_home": 0.6426,
-        "p_draw": 0.2203,
-        "p_away": 0.1371,
+        "p_draw": 0.2202,
+        "p_away": 0.1372,
         "top_pick": "H",
         "hit": true
       },
@@ -3899,8 +3902,8 @@
         "home_goals": 2,
         "away_goals": 0,
         "result": "H",
-        "p_home": 0.6715,
-        "p_draw": 0.2039,
+        "p_home": 0.6716,
+        "p_draw": 0.2038,
         "p_away": 0.1246,
         "top_pick": "H",
         "hit": true
@@ -3939,8 +3942,8 @@
         "away_goals": 2,
         "result": "D",
         "p_home": 0.4728,
-        "p_draw": 0.2765,
-        "p_away": 0.2507,
+        "p_draw": 0.2764,
+        "p_away": 0.2508,
         "top_pick": "H",
         "hit": false
       },
@@ -3966,7 +3969,7 @@
         "result": "A",
         "p_home": 0.3443,
         "p_draw": 0.3228,
-        "p_away": 0.3329,
+        "p_away": 0.333,
         "top_pick": "H",
         "hit": false
       },
@@ -3978,8 +3981,8 @@
         "away_goals": 1,
         "result": "D",
         "p_home": 0.2837,
-        "p_draw": 0.2785,
-        "p_away": 0.4378,
+        "p_draw": 0.2784,
+        "p_away": 0.4379,
         "top_pick": "A",
         "hit": false
       },
@@ -4003,9 +4006,9 @@
         "home_goals": 0,
         "away_goals": 2,
         "result": "A",
-        "p_home": 0.3634,
-        "p_draw": 0.2913,
-        "p_away": 0.3454,
+        "p_home": 0.3635,
+        "p_draw": 0.2912,
+        "p_away": 0.3453,
         "top_pick": "H",
         "hit": false
       },
@@ -4029,8 +4032,8 @@
         "home_goals": 3,
         "away_goals": 0,
         "result": "H",
-        "p_home": 0.5547,
-        "p_draw": 0.254,
+        "p_home": 0.5546,
+        "p_draw": 0.2541,
         "p_away": 0.1913,
         "top_pick": "H",
         "hit": true
@@ -4083,7 +4086,7 @@
         "result": "H",
         "p_home": 0.3092,
         "p_draw": 0.3115,
-        "p_away": 0.3793,
+        "p_away": 0.3794,
         "top_pick": "A",
         "hit": false
       },
@@ -4120,7 +4123,7 @@
         "home_goals": 0,
         "away_goals": 0,
         "result": "D",
-        "p_home": 0.5419,
+        "p_home": 0.5418,
         "p_draw": 0.2582,
         "p_away": 0.2,
         "top_pick": "H",
@@ -4133,7 +4136,7 @@
         "home_goals": 1,
         "away_goals": 4,
         "result": "A",
-        "p_home": 0.5157,
+        "p_home": 0.5158,
         "p_draw": 0.2536,
         "p_away": 0.2306,
         "top_pick": "H",
@@ -4148,7 +4151,7 @@
         "result": "H",
         "p_home": 0.3625,
         "p_draw": 0.2769,
-        "p_away": 0.3606,
+        "p_away": 0.3605,
         "top_pick": "H",
         "hit": true
       },
@@ -4159,7 +4162,7 @@
         "home_goals": 1,
         "away_goals": 1,
         "result": "D",
-        "p_home": 0.6794,
+        "p_home": 0.6795,
         "p_draw": 0.1994,
         "p_away": 0.1212,
         "top_pick": "H",
@@ -4185,9 +4188,9 @@
         "home_goals": 2,
         "away_goals": 0,
         "result": "H",
-        "p_home": 0.6191,
+        "p_home": 0.619,
         "p_draw": 0.2051,
-        "p_away": 0.1758,
+        "p_away": 0.1759,
         "top_pick": "H",
         "hit": true
       },
@@ -4199,8 +4202,8 @@
         "away_goals": 0,
         "result": "H",
         "p_home": 0.4745,
-        "p_draw": 0.2546,
-        "p_away": 0.2709,
+        "p_draw": 0.2545,
+        "p_away": 0.271,
         "top_pick": "H",
         "hit": true
       },
@@ -4237,9 +4240,9 @@
         "home_goals": 4,
         "away_goals": 4,
         "result": "D",
-        "p_home": 0.4616,
+        "p_home": 0.4615,
         "p_draw": 0.2598,
-        "p_away": 0.2786,
+        "p_away": 0.2787,
         "top_pick": "H",
         "hit": false
       },
@@ -4263,8 +4266,8 @@
         "home_goals": 1,
         "away_goals": 0,
         "result": "H",
-        "p_home": 0.5565,
-        "p_draw": 0.2878,
+        "p_home": 0.5564,
+        "p_draw": 0.2879,
         "p_away": 0.1557,
         "top_pick": "H",
         "hit": true
@@ -4278,7 +4281,7 @@
         "result": "D",
         "p_home": 0.3699,
         "p_draw": 0.2699,
-        "p_away": 0.3601,
+        "p_away": 0.3602,
         "top_pick": "H",
         "hit": false
       },
@@ -4302,7 +4305,7 @@
         "home_goals": 3,
         "away_goals": 1,
         "result": "H",
-        "p_home": 0.1876,
+        "p_home": 0.1875,
         "p_draw": 0.2499,
         "p_away": 0.5626,
         "top_pick": "A",
@@ -4317,7 +4320,7 @@
         "result": "H",
         "p_home": 0.4895,
         "p_draw": 0.3103,
-        "p_away": 0.2003,
+        "p_away": 0.2002,
         "top_pick": "H",
         "hit": true
       },
@@ -4355,8 +4358,8 @@
         "away_goals": 0,
         "result": "H",
         "p_home": 0.4393,
-        "p_draw": 0.2739,
-        "p_away": 0.2868,
+        "p_draw": 0.2738,
+        "p_away": 0.2869,
         "top_pick": "H",
         "hit": true
       },
@@ -4380,7 +4383,7 @@
         "home_goals": 2,
         "away_goals": 0,
         "result": "H",
-        "p_home": 0.4903,
+        "p_home": 0.4902,
         "p_draw": 0.2658,
         "p_away": 0.2439,
         "top_pick": "H",
@@ -4393,7 +4396,7 @@
         "home_goals": 2,
         "away_goals": 0,
         "result": "H",
-        "p_home": 0.4596,
+        "p_home": 0.4595,
         "p_draw": 0.2499,
         "p_away": 0.2905,
         "top_pick": "H",
@@ -4406,9 +4409,9 @@
         "home_goals": 3,
         "away_goals": 1,
         "result": "H",
-        "p_home": 0.3349,
-        "p_draw": 0.3323,
-        "p_away": 0.3328,
+        "p_home": 0.3348,
+        "p_draw": 0.3324,
+        "p_away": 0.3329,
         "top_pick": "H",
         "hit": true
       },
@@ -4445,7 +4448,7 @@
         "home_goals": 2,
         "away_goals": 0,
         "result": "H",
-        "p_home": 0.4367,
+        "p_home": 0.4366,
         "p_draw": 0.2722,
         "p_away": 0.2911,
         "top_pick": "H",
@@ -4523,9 +4526,9 @@
         "home_goals": 2,
         "away_goals": 0,
         "result": "H",
-        "p_home": 0.6457,
+        "p_home": 0.6456,
         "p_draw": 0.2402,
-        "p_away": 0.1141,
+        "p_away": 0.1142,
         "top_pick": "H",
         "hit": true
       },
@@ -4538,7 +4541,7 @@
         "result": "H",
         "p_home": 0.2188,
         "p_draw": 0.2475,
-        "p_away": 0.5336,
+        "p_away": 0.5337,
         "top_pick": "A",
         "hit": false
       },
@@ -4588,7 +4591,7 @@
         "home_goals": 3,
         "away_goals": 1,
         "result": "H",
-        "p_home": 0.5043,
+        "p_home": 0.5044,
         "p_draw": 0.2792,
         "p_away": 0.2164,
         "top_pick": "H",
@@ -4601,7 +4604,7 @@
         "home_goals": 2,
         "away_goals": 0,
         "result": "H",
-        "p_home": 0.4784,
+        "p_home": 0.4783,
         "p_draw": 0.2797,
         "p_away": 0.2419,
         "top_pick": "H",
@@ -4719,8 +4722,8 @@
         "away_goals": 1,
         "result": "H",
         "p_home": 0.0769,
-        "p_draw": 0.2127,
-        "p_away": 0.7104,
+        "p_draw": 0.2128,
+        "p_away": 0.7103,
         "top_pick": "A",
         "hit": false
       },
@@ -4745,8 +4748,8 @@
         "away_goals": 2,
         "result": "D",
         "p_home": 0.4531,
-        "p_draw": 0.3617,
-        "p_away": 0.1851,
+        "p_draw": 0.3618,
+        "p_away": 0.1852,
         "top_pick": "H",
         "hit": false
       },
@@ -4758,7 +4761,7 @@
         "away_goals": 3,
         "result": "A",
         "p_home": 0.3131,
-        "p_draw": 0.2646,
+        "p_draw": 0.2645,
         "p_away": 0.4224,
         "top_pick": "A",
         "hit": true
@@ -4810,8 +4813,8 @@
         "away_goals": 1,
         "result": "H",
         "p_home": 0.2546,
-        "p_draw": 0.2578,
-        "p_away": 0.4876,
+        "p_draw": 0.2579,
+        "p_away": 0.4875,
         "top_pick": "A",
         "hit": false
       },
@@ -4850,7 +4853,7 @@
         "result": "A",
         "p_home": 0.3187,
         "p_draw": 0.2579,
-        "p_away": 0.4233,
+        "p_away": 0.4234,
         "top_pick": "A",
         "hit": true
       },
@@ -4863,7 +4866,7 @@
         "result": "D",
         "p_home": 0.3468,
         "p_draw": 0.2786,
-        "p_away": 0.3745,
+        "p_away": 0.3746,
         "top_pick": "A",
         "hit": false
       },
@@ -4876,7 +4879,7 @@
         "result": "D",
         "p_home": 0.4625,
         "p_draw": 0.2768,
-        "p_away": 0.2606,
+        "p_away": 0.2607,
         "top_pick": "H",
         "hit": false
       },
@@ -4928,7 +4931,7 @@
         "result": "H",
         "p_home": 0.3235,
         "p_draw": 0.3411,
-        "p_away": 0.3355,
+        "p_away": 0.3354,
         "top_pick": "D",
         "hit": false
       },
@@ -4939,8 +4942,8 @@
         "home_goals": 0,
         "away_goals": 1,
         "result": "A",
-        "p_home": 0.7409,
-        "p_draw": 0.2034,
+        "p_home": 0.7408,
+        "p_draw": 0.2035,
         "p_away": 0.0557,
         "top_pick": "H",
         "hit": false
@@ -4978,7 +4981,7 @@
         "home_goals": 4,
         "away_goals": 1,
         "result": "H",
-        "p_home": 0.3447,
+        "p_home": 0.3448,
         "p_draw": 0.2642,
         "p_away": 0.391,
         "top_pick": "A",
@@ -5030,7 +5033,7 @@
         "home_goals": 1,
         "away_goals": 2,
         "result": "A",
-        "p_home": 0.475,
+        "p_home": 0.4751,
         "p_draw": 0.2664,
         "p_away": 0.2585,
         "top_pick": "H",
@@ -5045,7 +5048,7 @@
         "result": "D",
         "p_home": 0.4799,
         "p_draw": 0.3243,
-        "p_away": 0.1959,
+        "p_away": 0.1958,
         "top_pick": "H",
         "hit": false
       },
@@ -5056,8 +5059,8 @@
         "home_goals": 2,
         "away_goals": 3,
         "result": "A",
-        "p_home": 0.6398,
-        "p_draw": 0.2247,
+        "p_home": 0.6399,
+        "p_draw": 0.2246,
         "p_away": 0.1355,
         "top_pick": "H",
         "hit": false
@@ -5071,7 +5074,7 @@
         "result": "D",
         "p_home": 0.5987,
         "p_draw": 0.2255,
-        "p_away": 0.1759,
+        "p_away": 0.1758,
         "top_pick": "H",
         "hit": false
       },
@@ -5084,7 +5087,7 @@
         "result": "A",
         "p_home": 0.1775,
         "p_draw": 0.2858,
-        "p_away": 0.5367,
+        "p_away": 0.5366,
         "top_pick": "A",
         "hit": true
       },
@@ -5135,8 +5138,8 @@
         "away_goals": 1,
         "result": "D",
         "p_home": 0.4706,
-        "p_draw": 0.2831,
-        "p_away": 0.2463,
+        "p_draw": 0.283,
+        "p_away": 0.2464,
         "top_pick": "H",
         "hit": false
       },
@@ -5175,7 +5178,7 @@
         "result": "D",
         "p_home": 0.2919,
         "p_draw": 0.3503,
-        "p_away": 0.3577,
+        "p_away": 0.3578,
         "top_pick": "A",
         "hit": false
       },
@@ -5290,9 +5293,9 @@
         "home_goals": 1,
         "away_goals": 0,
         "result": "H",
-        "p_home": 0.3892,
+        "p_home": 0.3893,
         "p_draw": 0.3112,
-        "p_away": 0.2996,
+        "p_away": 0.2995,
         "top_pick": "H",
         "hit": true
       },
@@ -5329,8 +5332,8 @@
         "home_goals": 2,
         "away_goals": 2,
         "result": "D",
-        "p_home": 0.5836,
-        "p_draw": 0.2285,
+        "p_home": 0.5837,
+        "p_draw": 0.2284,
         "p_away": 0.1879,
         "top_pick": "H",
         "hit": false
@@ -5355,7 +5358,7 @@
         "home_goals": 1,
         "away_goals": 4,
         "result": "A",
-        "p_home": 0.1846,
+        "p_home": 0.1847,
         "p_draw": 0.2502,
         "p_away": 0.5652,
         "top_pick": "A",
@@ -5382,7 +5385,7 @@
         "away_goals": 0,
         "result": "H",
         "p_home": 0.4141,
-        "p_draw": 0.2692,
+        "p_draw": 0.2691,
         "p_away": 0.3167,
         "top_pick": "H",
         "hit": true
@@ -5394,7 +5397,7 @@
         "home_goals": 2,
         "away_goals": 1,
         "result": "H",
-        "p_home": 0.671,
+        "p_home": 0.6711,
         "p_draw": 0.1999,
         "p_away": 0.129,
         "top_pick": "H",
@@ -5433,7 +5436,7 @@
         "home_goals": 2,
         "away_goals": 0,
         "result": "H",
-        "p_home": 0.4088,
+        "p_home": 0.4089,
         "p_draw": 0.308,
         "p_away": 0.2831,
         "top_pick": "H",
@@ -5446,7 +5449,7 @@
         "home_goals": 2,
         "away_goals": 0,
         "result": "H",
-        "p_home": 0.2856,
+        "p_home": 0.2855,
         "p_draw": 0.3471,
         "p_away": 0.3673,
         "top_pick": "A",
@@ -5624,6 +5627,10 @@
       {
         "n": 170,
         "pct": 8.4
+      },
+      {
+        "n": 173,
+        "pct": 8.08
       }
     ]
   }
